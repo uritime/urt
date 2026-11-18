@@ -10,7 +10,6 @@ import argparse
 import base64
 from contextlib import contextmanager
 import hashlib
-from importlib import metadata as importlib_metadata
 import io
 import json
 from pathlib import Path
@@ -20,6 +19,8 @@ import sys
 import types
 from typing import Any, Iterator
 from zoneinfo import ZoneInfo
+
+import rfc8785
 
 if __package__ in (None, ""):
     _pkg_name = "uritime_urt"
@@ -304,7 +305,7 @@ def run_conformance(manifest_path: Path, tzif_bundle_path: Path) -> dict[str, An
         "iana": iana,
         "toolchain": {
             "python": platform.python_version(),
-            "rfc8785": importlib_metadata.version("rfc8785"),
+            "rfc8785": rfc8785.__version__,
             "tzdata_bundle": tzdata_ver,
         },
         "total_cases": len(results),
