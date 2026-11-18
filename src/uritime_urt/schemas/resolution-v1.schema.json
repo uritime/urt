@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uritime:schema:urt.resolution.v1",
+  "title": "URT TemporalResolution v1",
+  "type": "object",
+  "required": ["schema", "resolution_id", "intent_ref", "status", "resolved_urt"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "urt.resolution/v1"},
+    "resolution_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "intent_ref": {"type": "string", "minLength": 1, "maxLength": 512},
+    "intent_revision": {"type": "integer", "minimum": 1},
+    "intent_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "source_text": {"type": "string", "maxLength": 16384},
+    "status": {"enum": ["resolved", "waiting", "needs_clarification", "rejected"]},
+    "resolved_at": {"type": "string", "minLength": 20, "maxLength": 200},
+    "original_reference_now": {"type": "string", "minLength": 20, "maxLength": 200},
+    "evidence": {"type": "array"},
+    "context_streams": {"type": "array"},
+    "descriptor": {"type": ["object", "null"]},
+    "resolved_urt": {"type": ["string", "null"]},
+    "eligibility": {"type": "object"},
+    "reason": {"type": "string", "minLength": 1, "maxLength": 256},
+    "missing": {"type": "string", "minLength": 1, "maxLength": 512},
+    "dispatch_allowed": {"type": "boolean"},
+    "explanation": {"type": "string", "maxLength": 4096},
+    "policy_ref": {"type": "string", "minLength": 1, "maxLength": 512},
+    "resolver_version": {"type": "string", "minLength": 1, "maxLength": 128}
+  }
+}

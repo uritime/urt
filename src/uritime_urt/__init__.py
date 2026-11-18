@@ -2,13 +2,35 @@
 __version__ = "0.2.0"
 
 from .errors import URTError
-from .model import normalize, make_schedule
-from .occurrences import Occurrence, expand, contains
-from .references import to_uri, parse_uri
+from .intents import intent_digest, validate_temporal_intent, validate_temporal_monitor
+from .links import bind_resource
+from .model import make_schedule, normalize
+from .occurrences import Occurrence, contains, expand
+from .references import parse_uri, to_uri
 from .registry import Registry
 from .relations import relate
-from .links import bind_resource
+from .resolution import resolve_temporal_intent
+from .selectors import select_next_event, select_previous_event, validate_event_selector, validate_plan_anchor
 
-__all__ = ["URTError", "normalize", "make_schedule", "Occurrence", "expand", "contains",
-           "to_uri", "parse_uri", "Registry", "relate", "bind_resource", "__version__"]
-
+__all__ = [
+    "URTError",
+    "normalize",
+    "make_schedule",
+    "Occurrence",
+    "expand",
+    "contains",
+    "to_uri",
+    "parse_uri",
+    "Registry",
+    "relate",
+    "bind_resource",
+    "validate_event_selector",
+    "validate_plan_anchor",
+    "select_next_event",
+    "select_previous_event",
+    "validate_temporal_intent",
+    "intent_digest",
+    "validate_temporal_monitor",
+    "resolve_temporal_intent",
+    "__version__",
+]
