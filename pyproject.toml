@@ -19,3 +19,11 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 uritime_urt = ["schemas/*.json", "py.typed"]
+
+[tool.wellmanifest]
+standard = "0.20.160"
+revision = "2b2b470ab9c720cc5e613199ee19a60b0715b8c0"
+gate = "project/governance-check.sh"
+
+[tool.pytest.ini_options]
+addopts = "-p wellmanifest_governance"

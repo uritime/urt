@@ -18,3 +18,13 @@ dist/
 .planfile/sprints/index/
 .planfile/events/.logs.*
 .autodo-import.lock
+
+# Repository-local worktrees and operational state
+/.worktrees/
+/.subactor/leases/
+/.subactor/sessions/
+/.subactor/recovery/
+/.subactor/receipts/
+/.subactor/cache/
+/.subactor/snapshots/
+*.egg
