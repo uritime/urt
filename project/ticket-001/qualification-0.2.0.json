@@ -1,0 +1,88 @@
+{
+  "schema": "uritime.integration-qualification/v1",
+  "recorded_at": "2026-11-18T18:52:00Z",
+  "repositories": {
+    "uritime/urt": {
+      "base_sha": "7515f53d03aef621b0918b678fd5e48e05843064",
+      "branch": "ticket/001-adopt-new-project-governance",
+      "ticket": "ticket-001"
+    },
+    "uritime/autodo": {
+      "branch": "ticket/001-stage1-durability-and-contracts",
+      "head_sha": "81090f5a0a13242d66054a6290a8bd334c6ad79d"
+    }
+  },
+  "runtime": {
+    "python": "3.12.13",
+    "offline_wheels": [
+      "attrs",
+      "jsonschema",
+      "rfc8785",
+      "tzdata"
+    ],
+    "wheelhouse": "bundle:../wheelhouse"
+  },
+  "unbroken_suite": {
+    "command": "AUTODO_SOURCE=<sibling uritime/autodo ticket-001 checkout @ 81090f5> .venv/bin/python -m unittest discover -s tests -p 'test_*.py'",
+    "tests_run": 165,
+    "passed": 165,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "duration_seconds": 12.782,
+    "status": "OK"
+  },
+  "wellman_mediated_runs": {
+    "batch_with_autodo_source": {
+      "tests_run": 165,
+      "passed": 164,
+      "failures": 0,
+      "errors": 1,
+      "skipped": 0,
+      "duration_seconds": 491.404,
+      "note": "TimeoutError on test_expired_claim_is_fenced_without_holding_sql_lock_during_sink_call caused by host ext4 100%-full fsync latency under load average ~45; verified individually under wellman run."
+    },
+    "individual_wall_clock_checks": {
+      "test_expired_claim_is_fenced_without_holding_sql_lock_during_sink_call": {
+        "tests_run": 1,
+        "status": "OK",
+        "duration_seconds": 0.967
+      },
+      "test_elapsed_lease_expiry_without_a_contender_cannot_commit_cursor": {
+        "tests_run": 1,
+        "status": "OK",
+        "duration_seconds": 1.421
+      }
+    },
+    "test_autodo_real_module": {
+      "tests_run": 7,
+      "status": "OK",
+      "duration_seconds": 67.772
+    },
+    "materializer_demo": {
+      "command": "AUTODO_SOURCE=<sibling uritime/autodo ticket-001 checkout @ 81090f5> wellman run --root . -- .venv/bin/python examples/materializer_demo.py --autodo-source <sibling uritime/autodo ticket-001 checkout @ 81090f5>",
+      "output": {
+        "schema": "urt.materializer-demo/v1",
+        "goals_created": 3,
+        "completed_batches": 3,
+        "cursor": "2026-11-18T12:03:00Z",
+        "restarted_completed_batches": 0,
+        "receipt_recovery_status": "succeeded",
+        "successful_runs": 1,
+        "actions_for_recovered_goal": 1,
+        "model_calls": 0,
+        "changed_store_generation_refused": true,
+        "external_effects": false
+      }
+    }
+  },
+  "planfile_campaign": {
+    "campaign_id": "urt-autodo-020-20261118",
+    "local_materialization": "PLF-001..PLF-009 (idempotent 9/9 reuse)",
+    "github_tracker_issues": "semcod/planfile #389..#397"
+  },
+  "hardware_and_external_gates": {
+    "real_llm_inference_vram": "NOT_RUN",
+    "docker_engine": "NOT_RUN"
+  }
+}
