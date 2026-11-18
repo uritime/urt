@@ -1,0 +1,137 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-004",
+  "summary": "Build portable URT v1 conformance suite and independent runner (URT-001)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-004/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "evidence/urt-001-conformance-v1.json",
+    "planning/adr/ADR-001-urt-v1-portable-conformance-suite.md",
+    "src/uritime_urt/conformance.py",
+    "tests/test_conformance_v1.py",
+    "tests/vectors/conformance-v1.json",
+    "tests/vectors/tzif-2026f.json",
+    "tools/urt_conformance_runner.mjs"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "4af22ed52a310f649f608c748cfd439b1caa5a66",
+    "outcome": "Portable versioned URT v1 conformance manifest and pinned TZif bundle verified byte-for-byte by an isolated Python reference runner and an independent zero-dependency Node.js runner, with ADR-001, conformance tests, and dual-runner qualification evidence.",
+    "complexity": "L",
+    "estimatedMinutes": 90,
+    "budgets": {
+      "maxImplementationFiles": 10,
+      "maxAffectedComponents": 4,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "nonGoals": [
+      "Do not modify docs/**, pyproject.toml, package.json, go.mod, Cargo.toml, or existing URT v1 core hashes/semantics.",
+      "Do not import Autodo Store, Materializer, SQLite, network clients, or LLM runtimes in conformance runners."
+    ],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Represent URT v1 test vectors and pinned TZif zone bytes as closed, digest-verified JSON artifacts (urt.conformance-suite/v1 and urt.tzif-bundle/v1), verify them with an isolated Python module runner (src/uritime_urt/conformance.py) and an independent zero-dependency Node.js ES module runner (tools/urt_conformance_runner.mjs), and forbid fallback to host TZPATH or Autodo imports.",
+      "components": [
+        {
+          "name": "conformance-adr",
+          "paths": [
+            "planning/adr/ADR-001-urt-v1-portable-conformance-suite.md"
+          ]
+        },
+        {
+          "name": "conformance-vectors",
+          "paths": [
+            "tests/vectors/tzif-2026f.json",
+            "tests/vectors/conformance-v1.json"
+          ]
+        },
+        {
+          "name": "conformance-runners",
+          "paths": [
+            "src/uritime_urt/conformance.py",
+            "tools/urt_conformance_runner.mjs"
+          ]
+        },
+        {
+          "name": "conformance-tests-and-evidence",
+          "paths": [
+            "tests/test_conformance_v1.py",
+            "evidence/urt-001-conformance-v1.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-004 PR; core uritime_urt modules, descriptor-v1 hashes, and existing tests/vectors/recurrence.json remain untouched."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "wellman run --root . -- python -m unittest tests/test_conformance_v1.py -v"
+        ],
+        "evidence": "PASS: tests/vectors/conformance-v1.json (73 cases across jcs, instant/interval/relative/rate/schedule descriptors, uri, and error categories) and tests/vectors/tzif-2026f.json verified."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "wellman run --root . -- python src/uritime_urt/conformance.py --manifest tests/vectors/conformance-v1.json --tzif-bundle tests/vectors/tzif-2026f.json",
+          "node tools/urt_conformance_runner.mjs --manifest tests/vectors/conformance-v1.json --tzif-bundle tests/vectors/tzif-2026f.json"
+        ],
+        "evidence": "PASS: 73/73 Python reference runner and 73/73 Node.js v20.19.5 runner match byte-for-byte (parity digest 58ebc9d251be270936435fd262c3b90885991566ae40b1d791fce7b985104f79)."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "wellman run --root . -- python -m unittest tests/test_conformance_v1.py -v"
+        ],
+        "evidence": "PASS: DST gaps/folds, COUNT before EXDATE, inclusive UNTIL, half-open intervals, signed BYMONTHDAY, 1us trimming, unsafe integers, lexical floats, duplicate keys, and unknown fields verified."
+      },
+      {
+        "criterion": "AC-04",
+        "commands": [
+          "wellman run --root . -- python -m unittest tests/test_conformance_v1.py -v"
+        ],
+        "evidence": "PASS: Identical outputs under conflicting TZ/TZDIR/TZPATH/LC_ALL environments; missing/corrupted TZif bundle fails closed with timezone_unavailable and tzif_bundle_mismatch."
+      },
+      {
+        "criterion": "AC-05",
+        "commands": [
+          "wellman run --root . -- python -m unittest tests/test_conformance_v1.py -v"
+        ],
+        "evidence": "PASS: Isolated runner avoids Autodo/SQLite/network/LLM imports and records explicit non_claims in evidence/urt-001-conformance-v1.json."
+      },
+      {
+        "criterion": "AC-06",
+        "commands": [
+          "wellman run --root . -- python -m unittest discover -s tests -p 'test_*.py' -v",
+          "./project/governance-check.sh --base origin/main",
+          "wellman check --root ."
+        ],
+        "evidence": "PASS: 174 tests in standalone mode (150 passed, 24 optional AUTODO_SOURCE skipped, 0 failures, 0 errors) and 174/174 passed with 0 skipped when sibling AUTODO_SOURCE is provided."
+      }
+    ]
+  }
+}
