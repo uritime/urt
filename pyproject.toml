@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uritime-urt"
+version = "0.2.0"
+description = "Experimental temporal URI profile, calendar resolution and durable Autodo adapter"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = ["tzdata==2026.6", "rfc8785==0.1.4"]
+
+[project.scripts]
+urt = "uritime_urt.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+uritime_urt = ["schemas/*.json", "py.typed"]

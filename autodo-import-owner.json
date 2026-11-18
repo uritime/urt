@@ -1,0 +1,7 @@
+{
+  "campaign_digest": "sha256:6ccc0ed7ea2e5f114b41fc8a9a6c7aa716e3709bb2d3420dfe67c4ca8469ee9a",
+  "campaign_id": "urt-autodo-020-20261118",
+  "planfile_revision": "123d5224d866d3d1543f604307b74fcc52f944f6",
+  "root": ".",
+  "schema": "autodo.planfile-import-owner/v1"
+}

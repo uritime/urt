@@ -1,0 +1,72 @@
+{
+  "autodo_version": "0.1.1",
+  "original_archive": "uritime-autodo-0.1.1.zip",
+  "source_files_compared": 16,
+  "all_equal": true,
+  "files": [
+    {
+      "file": "src/autodo/__main__.py",
+      "sha256": "1c99d9f4e6b431252a3d2ed1bab0d4db92944cffd2a5c0b2fe05ccb75ae9639b"
+    },
+    {
+      "file": "src/autodo/__init__.py",
+      "sha256": "c666b22e0a50bb9bc41374242b00ad4bd05cf26a076c2eba71824e0f608d590b"
+    },
+    {
+      "file": "src/subactor_autonomy/llm.py",
+      "sha256": "6d2760e696de0ebf1463dc85a7089e277b5ab5d549409b751bf179be8dcb3454"
+    },
+    {
+      "file": "src/subactor_autonomy/store.py",
+      "sha256": "a7bb457ca2dfc9ca1bc9e608cd93a4c1299d82eda6c19db32725f47edcea06e7"
+    },
+    {
+      "file": "src/subactor_autonomy/execution.py",
+      "sha256": "068910711f2a3e2771f611e1c300d2ff8a90f6dc9950399849303f6b20fe8cdd"
+    },
+    {
+      "file": "src/subactor_autonomy/bridge.py",
+      "sha256": "d973f71676796805b8100afa09c6163c8eadabed79fa3df66cf5e16857003eab"
+    },
+    {
+      "file": "src/subactor_autonomy/engine.py",
+      "sha256": "7e3c5ab553f4f39d53fff5910b69fce1b0397d05f7b2dc2d4050e5c3c7d761bf"
+    },
+    {
+      "file": "src/subactor_autonomy/demo.py",
+      "sha256": "f511bc9135056e71100fea97dcdb20eb819d9bb1877657c805ef71f96efbe14e"
+    },
+    {
+      "file": "src/subactor_autonomy/__main__.py",
+      "sha256": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d"
+    },
+    {
+      "file": "src/subactor_autonomy/models.py",
+      "sha256": "fa05fd8df016193a532d7de7729b8a06465aabc3af8e90bff55516265e391998"
+    },
+    {
+      "file": "src/subactor_autonomy/api.py",
+      "sha256": "e9e6ea299384ad5d0a1895c232ccdbb8591e4b3405250d73f43b44d48c1642a2"
+    },
+    {
+      "file": "src/subactor_autonomy/registry.py",
+      "sha256": "3dfb37144d4e923276ce339c0b47bc1938aec2de4f80826a38e6b8f24acaffc8"
+    },
+    {
+      "file": "src/subactor_autonomy/__init__.py",
+      "sha256": "f63114ac663c59551a8bbd6bfc88e5398c6c4000f1d0876729d6db53d72825c0"
+    },
+    {
+      "file": "src/subactor_autonomy/config.py",
+      "sha256": "1bdfa6d5a132d4b4f958bb14617d87a2d1a59dfd353818074f85e19ad6b57065"
+    },
+    {
+      "file": "src/subactor_autonomy/jsonutil.py",
+      "sha256": "732ac1fe66f0726795e3614ffbc88618d5871a28f62200eabdabd2ddc6080aee"
+    },
+    {
+      "file": "src/subactor_autonomy/cli.py",
+      "sha256": "99e15ee373f2579c8b535233bf2b075476e7f2f70af558e4eb554dd7aed3c8d3"
+    }
+  ]
+}

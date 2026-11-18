@@ -1,0 +1,36 @@
+{
+  "schema": "uritime.review-findings/v1",
+  "scope": "Independent local code review of the new 0.2.0 materializer, Store identity, migration, deadline and receipt-recovery boundaries. No full upstream/model qualification implied.",
+  "findings": [
+    {
+      "id": "REVIEW-001",
+      "severity": "blocking",
+      "component": "URT terminal batch recovery",
+      "reproduction": "Confirmed acknowledged binding input.a=2; a new materializer with the same binding ID and input.a=999 refused first tick but previously advanced cursor on second tick using only an old self-consistent receipt.",
+      "fix": "Read-only verified snapshot checks canonical frozen binding, descriptor, anchor context and target together with receipt rows; materializer additionally checks binding ID and expected spec digest.",
+      "regressions": [
+        "changed input at same binding ID: both ticks refuse",
+        "changed misfire policy with unchanged goal spec: both ticks refuse",
+        "changed relative anchor producing empty horizon: both ticks refuse"
+      ],
+      "independent_recheck": "Original probe after fix: binding_conflict on both ticks; unchanged cursor; one original sink call."
+    },
+    {
+      "id": "REVIEW-002",
+      "severity": "high",
+      "component": "Autodo completion crossing deadline",
+      "reproduction": "Receipt committed at t=101 before deadline=102, complete called at102; failure handler previously terminalized failed and blocked later recovery.",
+      "fix": "Failure handler attempts verified completion recovery before terminal deadline failure, preserving lease and identity refusals.",
+      "regressions": [
+        "timely receipt 101 -> completion102: succeeded, one dispatch",
+        "receipt exactly102: failed, zero successes",
+        "planner reaches102 withoutreceipt: failed, zero dispatch"
+      ],
+      "independent_recheck": "Original full tick probe now succeeds with success_contract_recovered, successful_runs1, no goal.failed and one dispatch; six selected controls also passed."
+    }
+  ],
+  "limitations": [
+    "Review is bounded to the new guarantees; no claim that every backlog item is fixed.",
+    "Tests with synthetic model ports and local SQLite/pure execution do not qualify an actual model or external connector."
+  ]
+}

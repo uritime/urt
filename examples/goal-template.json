@@ -1,0 +1,15 @@
+{
+  "objective": "Oblicz sumę a i b dla tego wystąpienia harmonogramu.",
+  "input": {
+    "a": 2,
+    "b": 3
+  },
+  "success": {
+    "path": "/result",
+    "equals": 5
+  },
+  "allowed_operations": [
+    "math.add"
+  ],
+  "max_steps": 6
+}

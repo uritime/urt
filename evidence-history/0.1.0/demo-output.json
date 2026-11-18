@@ -1,0 +1,59 @@
+{
+  "demo": "urt/v1",
+  "external_effects": false,
+  "schedule": {
+    "urt": "1",
+    "kind": "schedule",
+    "dtstart": "2026-03-28T09:00:00",
+    "tzid": "Europe/Warsaw",
+    "tzdb": {
+      "iana": "2026f",
+      "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+    },
+    "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=3"
+  },
+  "reference": "urt:v1:sha256:5eccd3c28fcf1b6bbd7903c5b16bf37065eaa722931d18f44f63a0006e404ea4",
+  "warsaw_09_local_across_dst": [
+    {
+      "reference": "urt:v1:sha256:5eccd3c28fcf1b6bbd7903c5b16bf37065eaa722931d18f44f63a0006e404ea4",
+      "occurrence_id": "urt:v1:occurrence:415f27b4ea4716a7b852e9a07435613a261ae8a502e356b88262ff3c733d743a",
+      "due": "2026-03-28T08:00:00Z",
+      "end": null,
+      "nominal": "2026-03-28T09:00:00",
+      "ordinal": 0
+    },
+    {
+      "reference": "urt:v1:sha256:5eccd3c28fcf1b6bbd7903c5b16bf37065eaa722931d18f44f63a0006e404ea4",
+      "occurrence_id": "urt:v1:occurrence:2924211db5fd0f623fc28df3498aca01bf287e39a1de79304b78db8b049834d2",
+      "due": "2026-03-29T07:00:00Z",
+      "end": null,
+      "nominal": "2026-03-29T09:00:00",
+      "ordinal": 1
+    },
+    {
+      "reference": "urt:v1:sha256:5eccd3c28fcf1b6bbd7903c5b16bf37065eaa722931d18f44f63a0006e404ea4",
+      "occurrence_id": "urt:v1:occurrence:59a496ae32952951e59a08bd0d2e8053ec0d250a22ffe5c93f5e7fcb99e32d5d",
+      "due": "2026-03-30T07:00:00Z",
+      "end": null,
+      "nominal": "2026-03-30T09:00:00",
+      "ordinal": 2
+    }
+  ],
+  "relative_ten_minutes": [
+    {
+      "reference": "urt:v1:sha256:916a0dfc289472fb9d9b6b83fe528ed71440319d2f13e53a7a3fd78576216a7d",
+      "occurrence_id": "urt:v1:occurrence:7da9279e00dda3bf427e0e37267b92c5f9fdc54a165f2d762cf5aedaf57c90a0",
+      "due": "2026-11-18T12:10:00Z",
+      "end": null,
+      "nominal": null,
+      "ordinal": 0
+    }
+  ],
+  "inline_instant": "urt:v1:instant:2026-11-18T14:00:00Z",
+  "resource_link": {
+    "schema": "urt.resource-time/v1",
+    "resource": "https://example.org/reports/daily",
+    "when": "urt:v1:sha256:5eccd3c28fcf1b6bbd7903c5b16bf37065eaa722931d18f44f63a0006e404ea4",
+    "relation": "scheduled_for"
+  }
+}

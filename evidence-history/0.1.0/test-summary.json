@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-18",
+  "python": "3.12.14",
+  "tests": 111,
+  "passed": 111,
+  "skipped": 0,
+  "failures": 0,
+  "errors": 0,
+  "runner_seconds": 6.075,
+  "groups": {
+    "test_core": 18,
+    "test_recurrence": 34,
+    "test_regressions": 8,
+    "test_autodo": 36,
+    "test_autodo_real": 7,
+    "test_cli": 8
+  },
+  "real_store_tests_including_cli": 8,
+  "worker_started": false,
+  "llm_started": false,
+  "autodo_source_unchanged": true
+}

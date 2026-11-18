@@ -1,0 +1,123 @@
+{
+  "schema": "urt.recurrence-vectors/v1",
+  "profile": "URT v1: gap skip, first fold, UTC inclusive UNTIL, COUNT before EXDATE",
+  "tzdata": "2026.6",
+  "iana": "2026f",
+  "zones": {
+    "Europe/Warsaw": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c",
+    "Australia/Lord_Howe": "f368bd25659c0293d02bb79ec7dac7d5b73a92dffafce14b4dd2ffb8ba11aada",
+    "Pacific/Apia": "dc70c47c80ab2c87a1ab754bab8febfc38508059e249dfe55e73a3759808ea14",
+    "UTC": "fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93"
+  },
+  "cases": [
+    {
+      "name": "warsaw_gap_2026_count_not_consumed",
+      "tzid": "Europe/Warsaw", "dtstart": "2026-03-28T02:30:00", "rrule": "FREQ=DAILY;COUNT=3",
+      "after": "2026-03-27T00:00:00Z", "before": "2026-04-01T00:00:00Z",
+      "expected": ["2026-03-28T01:30:00Z", "2026-03-30T00:30:00Z", "2026-03-31T00:30:00Z"]
+    },
+    {
+      "name": "warsaw_gap_2027_count_not_consumed",
+      "tzid": "Europe/Warsaw", "dtstart": "2027-03-27T02:30:00", "rrule": "FREQ=DAILY;COUNT=3",
+      "after": "2027-03-26T00:00:00Z", "before": "2027-04-01T00:00:00Z",
+      "expected": ["2027-03-27T01:30:00Z", "2027-03-29T00:30:00Z", "2027-03-30T00:30:00Z"]
+    },
+    {
+      "name": "warsaw_fold_2026_first_only",
+      "tzid": "Europe/Warsaw", "dtstart": "2026-10-24T02:30:00", "rrule": "FREQ=DAILY;COUNT=3",
+      "after": "2026-10-24T00:00:00Z", "before": "2026-10-27T00:00:00Z",
+      "expected": ["2026-10-24T00:30:00Z", "2026-10-25T00:30:00Z", "2026-10-26T01:30:00Z"]
+    },
+    {
+      "name": "warsaw_fold_2027_first_only",
+      "tzid": "Europe/Warsaw", "dtstart": "2027-10-30T02:30:00", "rrule": "FREQ=DAILY;COUNT=3",
+      "after": "2027-10-30T00:00:00Z", "before": "2027-11-02T00:00:00Z",
+      "expected": ["2027-10-30T00:30:00Z", "2027-10-31T00:30:00Z", "2027-11-01T01:30:00Z"]
+    },
+    {
+      "name": "spring_civil_day_has_23_elapsed_hours",
+      "tzid": "Europe/Warsaw", "dtstart": "2026-03-28T09:00:00", "rrule": "FREQ=DAILY;COUNT=2",
+      "after": "2026-03-28T00:00:00Z", "before": "2026-03-30T00:00:00Z",
+      "expected": ["2026-03-28T08:00:00Z", "2026-03-29T07:00:00Z"]
+    },
+    {
+      "name": "autumn_civil_day_has_25_elapsed_hours",
+      "tzid": "Europe/Warsaw", "dtstart": "2026-10-24T09:00:00", "rrule": "FREQ=DAILY;COUNT=2",
+      "after": "2026-10-24T00:00:00Z", "before": "2026-10-26T00:00:00Z",
+      "expected": ["2026-10-24T07:00:00Z", "2026-10-25T08:00:00Z"]
+    },
+    {
+      "name": "monthly_31_skips_invalid_dates",
+      "tzid": "UTC", "dtstart": "2026-01-31T09:00:00", "rrule": "FREQ=MONTHLY;COUNT=3",
+      "after": "2026-01-01T00:00:00Z", "before": "2026-07-01T00:00:00Z",
+      "expected": ["2026-01-31T09:00:00Z", "2026-03-31T09:00:00Z", "2026-05-31T09:00:00Z"]
+    },
+    {
+      "name": "monthly_negative_last_day",
+      "tzid": "UTC", "dtstart": "2026-01-31T09:00:00", "rrule": "FREQ=MONTHLY;BYMONTHDAY=-1;COUNT=3",
+      "after": "2026-01-01T00:00:00Z", "before": "2026-04-01T00:00:00Z",
+      "expected": ["2026-01-31T09:00:00Z", "2026-02-28T09:00:00Z", "2026-03-31T09:00:00Z"]
+    },
+    {
+      "name": "selector_aliases_do_not_duplicate_or_consume_count",
+      "tzid": "UTC", "dtstart": "2026-01-31T09:00:00", "rrule": "FREQ=MONTHLY;BYMONTHDAY=31,-1;COUNT=3",
+      "after": "2026-01-01T00:00:00Z", "before": "2026-04-01T00:00:00Z",
+      "expected": ["2026-01-31T09:00:00Z", "2026-02-28T09:00:00Z", "2026-03-31T09:00:00Z"]
+    },
+    {
+      "name": "leap_day_every_twelve_months",
+      "tzid": "UTC", "dtstart": "2024-02-29T09:00:00", "rrule": "FREQ=MONTHLY;INTERVAL=12;COUNT=3",
+      "after": "2024-01-01T00:00:00Z", "before": "2033-01-01T00:00:00Z",
+      "expected": ["2024-02-29T09:00:00Z", "2028-02-29T09:00:00Z", "2032-02-29T09:00:00Z"]
+    },
+    {
+      "name": "gregorian_century_2100_is_not_leap",
+      "tzid": "UTC", "dtstart": "2096-02-29T09:00:00", "rrule": "FREQ=MONTHLY;INTERVAL=12;COUNT=2",
+      "after": "2096-01-01T00:00:00Z", "before": "2105-01-01T00:00:00Z",
+      "expected": ["2096-02-29T09:00:00Z", "2104-02-29T09:00:00Z"]
+    },
+    {
+      "name": "weekly_interval_preserves_monday_phase_through_dst",
+      "tzid": "Europe/Warsaw", "dtstart": "2026-03-23T09:00:00", "rrule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;COUNT=4",
+      "after": "2026-03-23T00:00:00Z", "before": "2026-04-09T00:00:00Z",
+      "expected": ["2026-03-23T08:00:00Z", "2026-03-25T08:00:00Z", "2026-04-06T07:00:00Z", "2026-04-08T07:00:00Z"]
+    },
+    {
+      "name": "until_is_inclusive_and_gap_is_skipped",
+      "tzid": "Europe/Warsaw", "dtstart": "2026-03-28T02:30:00", "rrule": "FREQ=DAILY;UNTIL=20260330T003000Z",
+      "after": "2026-03-27T00:00:00Z", "before": "2026-04-01T00:00:00Z",
+      "expected": ["2026-03-28T01:30:00Z", "2026-03-30T00:30:00Z"]
+    },
+    {
+      "name": "until_one_second_before_occurrence",
+      "tzid": "Europe/Warsaw", "dtstart": "2026-03-28T02:30:00", "rrule": "FREQ=DAILY;UNTIL=20260330T002959Z",
+      "after": "2026-03-27T00:00:00Z", "before": "2026-04-01T00:00:00Z",
+      "expected": ["2026-03-28T01:30:00Z"]
+    },
+    {
+      "name": "exdate_does_not_extend_count",
+      "tzid": "Europe/Warsaw", "dtstart": "2026-03-28T02:30:00", "rrule": "FREQ=DAILY;COUNT=3",
+      "exdates": ["2026-03-30T00:30:00Z"],
+      "after": "2026-03-27T00:00:00Z", "before": "2026-04-02T00:00:00Z",
+      "expected": ["2026-03-28T01:30:00Z", "2026-03-31T00:30:00Z"], "ordinals": [0, 2]
+    },
+    {
+      "name": "lord_howe_thirty_minute_gap",
+      "tzid": "Australia/Lord_Howe", "dtstart": "2026-10-03T02:15:00", "rrule": "FREQ=DAILY;COUNT=2",
+      "after": "2026-10-01T00:00:00Z", "before": "2026-10-06T00:00:00Z",
+      "expected": ["2026-10-02T15:45:00Z", "2026-10-04T15:15:00Z"]
+    },
+    {
+      "name": "lord_howe_thirty_minute_fold_first_only",
+      "tzid": "Australia/Lord_Howe", "dtstart": "2026-04-04T01:45:00", "rrule": "FREQ=DAILY;COUNT=3",
+      "after": "2026-04-02T00:00:00Z", "before": "2026-04-07T00:00:00Z",
+      "expected": ["2026-04-03T14:45:00Z", "2026-04-04T14:45:00Z", "2026-04-05T15:15:00Z"]
+    },
+    {
+      "name": "apia_entire_missing_day",
+      "tzid": "Pacific/Apia", "dtstart": "2011-12-29T12:00:00", "rrule": "FREQ=DAILY;COUNT=3",
+      "after": "2011-12-28T00:00:00Z", "before": "2012-01-02T00:00:00Z",
+      "expected": ["2011-12-29T22:00:00Z", "2011-12-30T22:00:00Z", "2011-12-31T22:00:00Z"]
+    }
+  ]
+}

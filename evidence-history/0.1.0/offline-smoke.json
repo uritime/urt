@@ -1,0 +1,55 @@
+{
+  "checked_at": "2026-11-18T12:16:50.536395+00:00",
+  "offline_install": true,
+  "no_index": true,
+  "isolated_venv": true,
+  "imported_from_installed_wheel": true,
+  "versions": {
+    "python": "3.12.14",
+    "urt": "0.1.0",
+    "tzdata": "2026.6",
+    "iana": "2026f",
+    "rfc8785": "0.1.4",
+    "autodo_present": false
+  },
+  "cli_and_demo_checks": [
+    "offline_install",
+    "installed_versions",
+    "cli_version",
+    "validate",
+    "expand",
+    "binding",
+    "plan_without_autodo",
+    "demo"
+  ],
+  "weekday_occurrences": 5,
+  "dst_expected_utc_confirmed": true,
+  "relative_anchor_confirmed": true,
+  "autodo_required_for_plan": false,
+  "json_schema_examples": [
+    "instant.json",
+    "interval.json",
+    "rate.json",
+    "relative.json",
+    "warsaw-dst.json",
+    "warsaw-weekdays.json"
+  ],
+  "wheel_source_files_match": 16,
+  "wheels": [
+    {
+      "file": "rfc8785-0.1.4-py3-none-any.whl",
+      "bytes": 9240,
+      "sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48"
+    },
+    {
+      "file": "tzdata-2026.6-py2.py3-none-any.whl",
+      "bytes": 348210,
+      "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec"
+    },
+    {
+      "file": "uritime_urt-0.1.0-py3-none-any.whl",
+      "bytes": 39534,
+      "sha256": "2e073ab9d95506a42272aed937f09f05e57bbe4bb95d04283c9e8c905577b0d7"
+    }
+  ]
+}

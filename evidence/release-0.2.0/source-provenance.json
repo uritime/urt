@@ -1,0 +1,103 @@
+{
+  "schema": "uritime.release-source/v1",
+  "versions": {
+    "urt": "0.2.0",
+    "autodo": "0.2.0"
+  },
+  "git_revision": null,
+  "git_revision_note": "Local release copies; no invented commit SHA or remote publication.",
+  "temporal_v1_unchanged": [
+    {
+      "file": "src/uritime_urt/canonical.py",
+      "identical_to_0_1_0": true,
+      "sha256": "956103fee0e415e827889d8c45753663895a222b4bfc6dbdefb40725781bbbf2"
+    },
+    {
+      "file": "src/uritime_urt/links.py",
+      "identical_to_0_1_0": true,
+      "sha256": "b233b1fddad74091e607ba1cf768a538a2ca4c1c915ef591a1c2f6a132ed0828"
+    },
+    {
+      "file": "src/uritime_urt/model.py",
+      "identical_to_0_1_0": true,
+      "sha256": "be8f719e762ac65f32fdd85c58444567a5be83ff26614342c566fb0f42d199a2"
+    },
+    {
+      "file": "src/uritime_urt/occurrences.py",
+      "identical_to_0_1_0": true,
+      "sha256": "cc8e21c2fb5676901e3526469e09d151f00ef1533201a81ba0b03e0dec4568a0"
+    },
+    {
+      "file": "src/uritime_urt/recurrence.py",
+      "identical_to_0_1_0": true,
+      "sha256": "bd18a9d7995804a1d14199a31d75b1adcdcf457563524edccc334eb7668bbfff"
+    },
+    {
+      "file": "src/uritime_urt/references.py",
+      "identical_to_0_1_0": true,
+      "sha256": "2812bd70c89365cdb95f1477e556145ac3148cf2015d53e8ef51ebb0093e916b"
+    },
+    {
+      "file": "src/uritime_urt/registry.py",
+      "identical_to_0_1_0": true,
+      "sha256": "b35218727e3020cd461c4c60e923fc4986716d8c049c9d78a3672e04c0a98233"
+    },
+    {
+      "file": "src/uritime_urt/relations.py",
+      "identical_to_0_1_0": true,
+      "sha256": "def9dee45ce31057e1e4862cedf5574c941fa333561cade43d65ce0d005e7d76"
+    },
+    {
+      "file": "src/uritime_urt/timeutil.py",
+      "identical_to_0_1_0": true,
+      "sha256": "67cde11ed8cf8cf3f79a37b66b691e7214edc962ee1c36da100a72f421390de9"
+    },
+    {
+      "file": "src/uritime_urt/errors.py",
+      "identical_to_0_1_0": true,
+      "sha256": "a9726e823575107831f4dd8c49adfa25c5aa5b01efa5c8bfe1d290e75d2f8105"
+    },
+    {
+      "file": "src/uritime_urt/schemas/descriptor-v1.schema.json",
+      "identical_to_0_1_0": true,
+      "sha256": "29304bd43d7af02d3f7d81a70e35757cac1b5b992148f79cf050d7d503f3ee18"
+    }
+  ],
+  "historical_planfile_campaign_unchanged": {
+    "file": "autodo/planning/proposals.json",
+    "sha256": "0f6996918ad8f6f637659e05d7d7b18534de23ec68faff425b76ea9d4503a487"
+  },
+  "source_sha256": {
+    "urt/src/uritime_urt/__init__.py": "7c9c596ce009a66c364f2d1bfdb881c133a10a8fa4e3a8da49d779df57cec544",
+    "urt/src/uritime_urt/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+    "urt/src/uritime_urt/autodo.py": "cfe9d1259010c1e4cddd6101b658336ca8bb4ebc52c0cf17b118debd4308a85f",
+    "urt/src/uritime_urt/canonical.py": "956103fee0e415e827889d8c45753663895a222b4bfc6dbdefb40725781bbbf2",
+    "urt/src/uritime_urt/cli.py": "3e20f94031406d5b822743190f977a80d39e5416f02a9b698f98be8a67bc32f6",
+    "urt/src/uritime_urt/errors.py": "a9726e823575107831f4dd8c49adfa25c5aa5b01efa5c8bfe1d290e75d2f8105",
+    "urt/src/uritime_urt/links.py": "b233b1fddad74091e607ba1cf768a538a2ca4c1c915ef591a1c2f6a132ed0828",
+    "urt/src/uritime_urt/materializer.py": "50fa6051c4a38ea0695ff981fb492a5122ae14389f359763c3851fb2fca0a905",
+    "urt/src/uritime_urt/model.py": "be8f719e762ac65f32fdd85c58444567a5be83ff26614342c566fb0f42d199a2",
+    "urt/src/uritime_urt/occurrences.py": "cc8e21c2fb5676901e3526469e09d151f00ef1533201a81ba0b03e0dec4568a0",
+    "urt/src/uritime_urt/recurrence.py": "bd18a9d7995804a1d14199a31d75b1adcdcf457563524edccc334eb7668bbfff",
+    "urt/src/uritime_urt/references.py": "2812bd70c89365cdb95f1477e556145ac3148cf2015d53e8ef51ebb0093e916b",
+    "urt/src/uritime_urt/registry.py": "b35218727e3020cd461c4c60e923fc4986716d8c049c9d78a3672e04c0a98233",
+    "urt/src/uritime_urt/relations.py": "def9dee45ce31057e1e4862cedf5574c941fa333561cade43d65ce0d005e7d76",
+    "urt/src/uritime_urt/timeutil.py": "67cde11ed8cf8cf3f79a37b66b691e7214edc962ee1c36da100a72f421390de9",
+    "autodo/src/autodo/__init__.py": "c666b22e0a50bb9bc41374242b00ad4bd05cf26a076c2eba71824e0f608d590b",
+    "autodo/src/autodo/__main__.py": "1c99d9f4e6b431252a3d2ed1bab0d4db92944cffd2a5c0b2fe05ccb75ae9639b",
+    "autodo/src/subactor_autonomy/__init__.py": "c8519798fa662b641cd790b54b664ea111f8ac8c0c067e954286d9258b68f660",
+    "autodo/src/subactor_autonomy/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+    "autodo/src/subactor_autonomy/api.py": "e9e6ea299384ad5d0a1895c232ccdbb8591e4b3405250d73f43b44d48c1642a2",
+    "autodo/src/subactor_autonomy/bridge.py": "d973f71676796805b8100afa09c6163c8eadabed79fa3df66cf5e16857003eab",
+    "autodo/src/subactor_autonomy/cli.py": "1d3a31c1cc1bdf8e63e304a84838ec4705a82c4f8a96cd88643b65bfa3d0a114",
+    "autodo/src/subactor_autonomy/config.py": "1bdfa6d5a132d4b4f958bb14617d87a2d1a59dfd353818074f85e19ad6b57065",
+    "autodo/src/subactor_autonomy/demo.py": "f511bc9135056e71100fea97dcdb20eb819d9bb1877657c805ef71f96efbe14e",
+    "autodo/src/subactor_autonomy/engine.py": "e32a5f9e54376a27eaebab44dd8044941fd1da71448b3d4c6f79ab6baa0be7e7",
+    "autodo/src/subactor_autonomy/execution.py": "068910711f2a3e2771f611e1c300d2ff8a90f6dc9950399849303f6b20fe8cdd",
+    "autodo/src/subactor_autonomy/jsonutil.py": "732ac1fe66f0726795e3614ffbc88618d5871a28f62200eabdabd2ddc6080aee",
+    "autodo/src/subactor_autonomy/llm.py": "6d2760e696de0ebf1463dc85a7089e277b5ab5d549409b751bf179be8dcb3454",
+    "autodo/src/subactor_autonomy/models.py": "fa05fd8df016193a532d7de7729b8a06465aabc3af8e90bff55516265e391998",
+    "autodo/src/subactor_autonomy/registry.py": "3dfb37144d4e923276ce339c0b47bc1938aec2de4f80826a38e6b8f24acaffc8",
+    "autodo/src/subactor_autonomy/store.py": "ff76cbb9f1fccf26223d267c156ddacc84fe068d30e719f65ed7d0917eb0fac6"
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "schema": "uritime.offline-install/v1",
+  "created_at": "2026-11-18T13:26:19.979138+00:00",
+  "python": "3.12.14",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "install_mode": "fresh venv, --no-index, supplied wheelhouse only",
+  "source_imports_disabled": true,
+  "successful": true,
+  "model_calls": 0,
+  "external_connector_effects": false,
+  "installed": {
+    "versions": {
+      "uritime-urt": "0.2.0",
+      "uritime-autodo": "0.2.0"
+    },
+    "module_paths": {
+      "autodo": "/tmp/urt-autodo-offline-263cbbza/venv/lib/python3.12/site-packages/autodo/__init__.py",
+      "subactor_autonomy": "/tmp/urt-autodo-offline-263cbbza/venv/lib/python3.12/site-packages/subactor_autonomy/__init__.py",
+      "uritime_urt": "/tmp/urt-autodo-offline-263cbbza/venv/lib/python3.12/site-packages/uritime_urt/__init__.py"
+    },
+    "all_imported_from_fresh_venv": true
+  },
+  "materializer_demo": {
+    "schema": "urt.materializer-demo/v1",
+    "goals_created": 3,
+    "completed_batches": 3,
+    "cursor": "2026-11-18T12:03:00Z",
+    "restarted_completed_batches": 0,
+    "receipt_recovery_status": "succeeded",
+    "successful_runs": 1,
+    "actions_for_recovered_goal": 1,
+    "model_calls": 0,
+    "changed_store_generation_refused": true,
+    "external_effects": false
+  },
+  "cli_goals_after_restart_and_run": 3,
+  "checks": [
+    {
+      "check": "create_fresh_venv",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "check": "offline_wheel_install",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "stdout": "Looking in links: /workspace/scratch/5826d9eeb7ba/continuation/wheelhouse\nProcessing /workspace/scratch/5826d9eeb7ba/continuation/wheelhouse/uritime_urt-0.2.0-py3-none-any.whl (from -r /workspace/scratch/5826d9eeb7ba/continuation/requirements-offline.txt (line 1))\nProcessing /workspace/scratch/5826d9eeb7ba/continuation/wheelhouse/uritime_autodo-0.2.0-py3-none-any.whl (from -r /workspace/scratch/5826d9eeb7ba/continuation/requirements-offline.txt (line 2))\nProcessing /workspace/scratch/5826d9eeb7ba/continuation/wheelhouse/tzdata-2026.6-py2.py3-none-any.whl (from -r /workspace/scratch/5826d9eeb7ba/continuation/requirements-offline.txt (line 3))\nProcessing /workspace/scratch/5826d9eeb7ba/continuation/wheelhouse/rfc8785-0.1.4-py3-none-any.whl (from -r /workspace/scratch/5826d9eeb7ba/continuation/requirements-offline.txt (line 4))\nProcessing /workspace/scratch/5826d9eeb7ba/continuation/wheelhouse/jsonschema-4.26.0-py3-none-any.whl (from -r /workspace/scratch/5826d9eeb7ba/continuation/requirements-offline.txt (line 5))\nProcessing /workspace/scratch/5826d9eeb7ba/continuation/wheelhouse/attrs-26.1.0-py3-none-any.whl (from -r /workspace/scratch/5826d9eeb7ba/continuation/requirements-offline.txt (line 6))\nProcessing /workspace/scratch/5826d9eeb7ba/continuation/wheelhouse/referencing-0.37.0-py3-none-any.whl (from -r /workspace/scratch/5826d9eeb7ba/continuation/requirements-offline.txt (line 7))\nProcessing /workspace/scratch/5826d9eeb7ba/continuation/wheelhouse/rpds_py-2026.6.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from -r /workspace/scratch/5826d9eeb7ba/continuation/requirements-offline.txt (line 8))\nProcessing /workspace/scratch/5826d9eeb7ba/continuation/wheelhouse/jsonschema_specifications-2025.9.1-py3-none-any.whl (from -r /workspace/scratch/5826d9eeb7ba/continuation/requirements-offline.txt (line 9))\nProcessing /workspace/scratch/5826d9eeb7ba/continuation/wheelhouse/typing_extensions-4.16.0-py3-none-any.whl (from -r /workspace/scratch/5826d9eeb7ba/continuation/requirements-offline.txt (line 10))\nInstalling collected packages: tzdata, typing-extensions, rpds-py, rfc8785, attrs, uritime-urt, referencing, jsonschema-specifications, jsonschema, uritime-autodo\nSuccessfully installed attrs-26.1.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 referencing-0.37.0 rfc8785-0.1.4 rpds-py-2026.6.3 typing-extensions-4.16.0 tzdata-2026.6 uritime-autodo-0.2.0 uritime-urt-0.2.0\n",
+      "stderr": ""
+    },
+    {
+      "check": "installed_versions_and_origin",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "stdout": "{\"versions\": {\"uritime-urt\": \"0.2.0\", \"uritime-autodo\": \"0.2.0\"}, \"module_paths\": {\"autodo\": \"/tmp/urt-autodo-offline-263cbbza/venv/lib/python3.12/site-packages/autodo/__init__.py\", \"subactor_autonomy\": \"/tmp/urt-autodo-offline-263cbbza/venv/lib/python3.12/site-packages/subactor_autonomy/__init__.py\", \"uritime_urt\": \"/tmp/urt-autodo-offline-263cbbza/venv/lib/python3.12/site-packages/uritime_urt/__init__.py\"}, \"all_imported_from_fresh_venv\": true}\n",
+      "stderr": ""
+    },
+    {
+      "check": "materializer_and_recovery_demo",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "stdout": "{\n  \"schema\": \"urt.materializer-demo/v1\",\n  \"goals_created\": 3,\n  \"completed_batches\": 3,\n  \"cursor\": \"2026-11-18T12:03:00Z\",\n  \"restarted_completed_batches\": 0,\n  \"receipt_recovery_status\": \"succeeded\",\n  \"successful_runs\": 1,\n  \"actions_for_recovered_goal\": 1,\n  \"model_calls\": 0,\n  \"changed_store_generation_refused\": true,\n  \"external_effects\": false\n}\n",
+      "stderr": ""
+    },
+    {
+      "check": "temporal_demo",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "stdout": "{\n  \"demo\": \"urt/v1\",\n  \"external_effects\": false,\n  \"schedule\": {\n    \"urt\": \"1\",\n    \"kind\": \"schedule\",\n    \"dtstart\": \"2026-03-28T09:00:00\",\n    \"tzid\": \"Europe/Warsaw\",\n    \"tzdb\": {\n      \"iana\": \"2026f\",\n      \"sha256\": \"e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c\"\n    },\n    \"rrule\": \"FREQ=DAILY;INTERVAL=1;COUNT=3\"\n  },\n  \"reference\": \"urt:v1:sha256:5eccd3c28fcf1b6bbd7903c5b16bf37065eaa722931d18f44f63a0006e404ea4\",\n  \"warsaw_09_local_across_dst\": [\n    {\n      \"reference\": \"urt:v1:sha256:5eccd3c28fcf1b6bbd7903c5b16bf37065eaa722931d18f44f63a0006e404ea4\",\n      \"occurrence_id\": \"urt:v1:occurrence:415f27b4ea4716a7b852e9a07435613a261ae8a502e356b88262ff3c733d743a\",\n      \"due\": \"2026-03-28T08:00:00Z\",\n      \"end\": null,\n      \"nominal\": \"2026-03-28T09:00:00\",\n      \"ordinal\": 0\n    },\n    {\n      \"reference\": \"urt:v1:sha256:5eccd3c28fcf1b6bbd7903c5b16bf37065eaa722931d18f44f63a0006e404ea4\",\n      \"occurrence_id\": \"urt:v1:occurrence:2924211db5fd0f623fc28df3498aca01bf287e39a1de79304b78db8b049834d2\",\n      \"due\": \"2026-03-29T07:00:00Z\",\n      \"end\": null,\n      \"nominal\": \"2026-03-29T09:00:00\",\n      \"ordinal\": 1\n    },\n    {\n      \"reference\": \"urt:v1:sha256:5eccd3c28fcf1b6bbd7903c5b16bf37065eaa722931d18f44f63a0006e404ea4\",\n      \"occurrence_id\": \"urt:v1:occurrence:59a496ae32952951e59a08bd0d2e8053ec0d250a22ffe5c93f5e7fcb99e32d5d\",\n      \"due\": \"2026-03-30T07:00:00Z\",\n      \"end\": null,\n      \"nominal\": \"2026-03-30T09:00:00\",\n      \"ordinal\": 2\n    }\n  ],\n  \"relative_ten_minutes\": [\n    {\n      \"reference\": \"urt:v1:sha256:916a0dfc289472fb9d9b6b83fe528ed71440319d2f13e53a7a3fd78576216a7d\",\n      \"occurrence_id\": \"urt:v1:occurrence:7da9279e00dda3bf427e0e37267b92c5f9fdc54a165f2d762cf5aedaf57c90a0\",\n      \"due\": \"2026-11-18T12:10:00Z\",\n      \"end\": null,\n      \"nominal\": null,\n      \"ordinal\": 0\n    }\n  ],\n  \"inline_instant\": \"urt:v1:instant:2026-11-18T14:00:00Z\",\n  \"resource_link\": {\n    \"schema\": \"urt.resource-time/v1\",\n    \"resource\": \"https://example.org/reports/daily\",\n    \"when\": \"urt:v1:sha256:5eccd3c28fcf1b6bbd7903c5b16bf37065eaa722931d18f44f63a0006e404ea4\",\n    \"relation\": \"scheduled_for\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "check": "autodo_init",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "stdout": "{\n  \"status\": \"initialized\",\n  \"database\": \"/tmp/urt-autodo-offline-263cbbza/autodo/autonomy.db\",\n  \"identity\": {\n    \"schema\": \"autodo.store-identity/v1\",\n    \"database_uuid\": \"6a09931d-b066-4ff7-82a8-8d663181544a\",\n    \"generation\": 1\n  },\n  \"operations\": [\n    {\n      \"id\": \"math.add\",\n      \"version\": 1,\n      \"digest\": \"742665188bd22fcd6de7d90278df3b300508190737a80496a8b4e08d9e79da94\",\n      \"description\": \"Add two finite numbers a and b.\",\n      \"input_schema\": {\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"a\": {\n            \"type\": \"number\"\n          },\n          \"b\": {\n            \"type\": \"number\"\n          }\n        },\n        \"required\": [\n          \"a\",\n          \"b\"\n        ],\n        \"type\": \"object\"\n      },\n      \"output_schema\": {\n        \"type\": \"number\"\n      },\n      \"effect\": \"pure\",\n      \"assurance\": \"independent_examples\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "check": "urt_identity",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "stdout": "{\n  \"target_id\": \"autodo-store/v1:6a09931d-b066-4ff7-82a8-8d663181544a:1\",\n  \"identity\": {\n    \"schema\": \"autodo.store-identity/v1\",\n    \"database_uuid\": \"6a09931d-b066-4ff7-82a8-8d663181544a\",\n    \"generation\": 1\n  },\n  \"legacy_path_target_id\": \"autodo-sqlite-path/v1:file:///tmp/urt-autodo-offline-263cbbza/autodo/autonomy.db\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "check": "urt_binding",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "check": "materializer_config",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "check": "materializer_init",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "stdout": "{\n  \"schema\": \"urt.materializer-status/v1\",\n  \"id\": \"offline-cli\",\n  \"config_digest\": \"618723263099d2f08ac3bb02e908235494146c73d988c1cbe9b1ed971e7a007f\",\n  \"target_id\": \"autodo-store/v1:6a09931d-b066-4ff7-82a8-8d663181544a:1\",\n  \"cursor\": \"2026-11-18T13:26:16Z\",\n  \"completed_batches\": 0,\n  \"active_batch\": null,\n  \"lease\": null,\n  \"fence\": 0,\n  \"ledger_path\": null,\n  \"last_error\": null\n}\n",
+      "stderr": ""
+    },
+    {
+      "check": "materializer_tick",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "stdout": "{\n  \"schema\": \"urt.materializer-tick/v1\",\n  \"id\": \"offline-cli\",\n  \"now\": \"2026-11-18T13:26:16Z\",\n  \"ceiling\": \"2026-11-18T13:29:16Z\",\n  \"cursor\": \"2026-11-18T13:29:16Z\",\n  \"completed_batches\": 3,\n  \"stop_reason\": \"caught_up\",\n  \"results\": [\n    {\n      \"batch_id\": \"urt-batch-e60fc5ee81827b3440c4d16497ebc7e6d1e92405cfa33b9754cf6bfbfe1858b6\",\n      \"after\": \"2026-11-18T13:26:16Z\",\n      \"before\": \"2026-11-18T13:27:16Z\",\n      \"terminal_replay\": false,\n      \"planned\": 1,\n      \"submitted\": 1,\n      \"replayed\": 0,\n      \"recovered\": 0,\n      \"decisions\": {\n        \"submit\": 1,\n        \"expired\": 0,\n        \"skipped\": 0,\n        \"coalesced\": 0\n      }\n    },\n    {\n      \"batch_id\": \"urt-batch-a7ffe9b9cbaace720d4a2323da099e843715937623369da35e1d5fc9417decdd\",\n      \"after\": \"2026-11-18T13:27:16Z\",\n      \"before\": \"2026-11-18T13:28:16Z\",\n      \"terminal_replay\": false,\n      \"planned\": 1,\n      \"submitted\": 1,\n      \"replayed\": 0,\n      \"recovered\": 0,\n      \"decisions\": {\n        \"submit\": 1,\n        \"expired\": 0,\n        \"skipped\": 0,\n        \"coalesced\": 0\n      }\n    },\n    {\n      \"batch_id\": \"urt-batch-5fce8fbe028414399d4448b20e66a6b7a8fd19c655b6987413ab7e19f5ee2130\",\n      \"after\": \"2026-11-18T13:28:16Z\",\n      \"before\": \"2026-11-18T13:29:16Z\",\n      \"terminal_replay\": false,\n      \"planned\": 1,\n      \"submitted\": 1,\n      \"replayed\": 0,\n      \"recovered\": 0,\n      \"decisions\": {\n        \"submit\": 1,\n        \"expired\": 0,\n        \"skipped\": 0,\n        \"coalesced\": 0\n      }\n    }\n  ],\n  \"status\": {\n    \"schema\": \"urt.materializer-status/v1\",\n    \"id\": \"offline-cli\",\n    \"config_digest\": \"618723263099d2f08ac3bb02e908235494146c73d988c1cbe9b1ed971e7a007f\",\n    \"target_id\": \"autodo-store/v1:6a09931d-b066-4ff7-82a8-8d663181544a:1\",\n    \"cursor\": \"2026-11-18T13:29:16Z\",\n    \"completed_batches\": 3,\n    \"active_batch\": null,\n    \"lease\": null,\n    \"fence\": 3,\n    \"ledger_path\": \"/tmp/urt-autodo-offline-263cbbza/deliveries.sqlite\",\n    \"last_error\": null\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "check": "materializer_restart",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "stdout": "{\n  \"schema\": \"urt.materializer-tick/v1\",\n  \"id\": \"offline-cli\",\n  \"now\": \"2026-11-18T13:26:16Z\",\n  \"ceiling\": \"2026-11-18T13:29:16Z\",\n  \"cursor\": \"2026-11-18T13:29:16Z\",\n  \"completed_batches\": 0,\n  \"stop_reason\": \"caught_up\",\n  \"results\": [],\n  \"status\": {\n    \"schema\": \"urt.materializer-status/v1\",\n    \"id\": \"offline-cli\",\n    \"config_digest\": \"618723263099d2f08ac3bb02e908235494146c73d988c1cbe9b1ed971e7a007f\",\n    \"target_id\": \"autodo-store/v1:6a09931d-b066-4ff7-82a8-8d663181544a:1\",\n    \"cursor\": \"2026-11-18T13:29:16Z\",\n    \"completed_batches\": 3,\n    \"active_batch\": null,\n    \"lease\": null,\n    \"fence\": 3,\n    \"ledger_path\": \"/tmp/urt-autodo-offline-263cbbza/deliveries.sqlite\",\n    \"last_error\": null\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "check": "materializer_status",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "stdout": "{\n  \"schema\": \"urt.materializer-status/v1\",\n  \"id\": \"offline-cli\",\n  \"config_digest\": \"618723263099d2f08ac3bb02e908235494146c73d988c1cbe9b1ed971e7a007f\",\n  \"target_id\": \"autodo-store/v1:6a09931d-b066-4ff7-82a8-8d663181544a:1\",\n  \"cursor\": \"2026-11-18T13:29:16Z\",\n  \"completed_batches\": 3,\n  \"active_batch\": null,\n  \"lease\": null,\n  \"fence\": 3,\n  \"ledger_path\": \"/tmp/urt-autodo-offline-263cbbza/deliveries.sqlite\",\n  \"last_error\": null\n}\n",
+      "stderr": ""
+    },
+    {
+      "check": "materializer_bounded_run",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "stdout": "{\"schema\":\"urt.materializer-tick/v1\",\"id\":\"offline-cli\",\"now\":\"2026-11-18T13:26:18.590536Z\",\"ceiling\":\"2026-11-18T13:29:18.590536Z\",\"cursor\":\"2026-11-18T13:29:18.590536Z\",\"completed_batches\":1,\"stop_reason\":\"caught_up\",\"results\":[{\"batch_id\":\"urt-batch-aeabd7c614c1c3bdef47d1313ff46ec8f7a77ddb5968500e443c43db8a075151\",\"after\":\"2026-11-18T13:29:16Z\",\"before\":\"2026-11-18T13:29:18.590536Z\",\"terminal_replay\":false,\"planned\":0,\"submitted\":0,\"replayed\":0,\"recovered\":0,\"decisions\":{\"submit\":0,\"expired\":0,\"skipped\":0,\"coalesced\":0}}],\"status\":{\"schema\":\"urt.materializer-status/v1\",\"id\":\"offline-cli\",\"config_digest\":\"618723263099d2f08ac3bb02e908235494146c73d988c1cbe9b1ed971e7a007f\",\"target_id\":\"autodo-store/v1:6a09931d-b066-4ff7-82a8-8d663181544a:1\",\"cursor\":\"2026-11-18T13:29:18.590536Z\",\"completed_batches\":4,\"active_batch\":null,\"lease\":null,\"fence\":4,\"ledger_path\":\"/tmp/urt-autodo-offline-263cbbza/deliveries.sqlite\",\"last_error\":null}}\n{\"schema\":\"urt.materializer-tick/v1\",\"id\":\"offline-cli\",\"now\":\"2026-11-18T13:26:18.654822Z\",\"ceiling\":\"2026-11-18T13:29:18.654822Z\",\"cursor\":\"2026-11-18T13:29:18.654822Z\",\"completed_batches\":1,\"stop_reason\":\"caught_up\",\"results\":[{\"batch_id\":\"urt-batch-3737687064f24e6e5eb8fb87966d5207a338a45501adab44286917f098a24a51\",\"after\":\"2026-11-18T13:29:18.590536Z\",\"before\":\"2026-11-18T13:29:18.654822Z\",\"terminal_replay\":false,\"planned\":0,\"submitted\":0,\"replayed\":0,\"recovered\":0,\"decisions\":{\"submit\":0,\"expired\":0,\"skipped\":0,\"coalesced\":0}}],\"status\":{\"schema\":\"urt.materializer-status/v1\",\"id\":\"offline-cli\",\"config_digest\":\"618723263099d2f08ac3bb02e908235494146c73d988c1cbe9b1ed971e7a007f\",\"target_id\":\"autodo-store/v1:6a09931d-b066-4ff7-82a8-8d663181544a:1\",\"cursor\":\"2026-11-18T13:29:18.654822Z\",\"completed_batches\":5,\"active_batch\":null,\"lease\":null,\"fence\":5,\"ledger_path\":\"/tmp/urt-autodo-offline-263cbbza/deliveries.sqlite\",\"last_error\":null}}\n",
+      "stderr": ""
+    },
+    {
+      "check": "store_advance_generation",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "stdout": "{\n  \"schema\": \"autodo.store-identity/v1\",\n  \"database_uuid\": \"6a09931d-b066-4ff7-82a8-8d663181544a\",\n  \"generation\": 2\n}\n",
+      "stderr": ""
+    },
+    {
+      "check": "materializer_refuses_new_generation",
+      "exit_code": 2,
+      "expected_exit_code": 2,
+      "stdout": "",
+      "stderr": "{\"ok\": false, \"code\": \"target_conflict\", \"message\": \"Materializer configuration belongs to a different Store identity\"}\n"
+    }
+  ]
+}

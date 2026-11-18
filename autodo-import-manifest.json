@@ -1,0 +1,91 @@
+{
+  "bindings": {
+    "URT-001": {
+      "blocked_by": [],
+      "proposal_digest": "sha256:8204cfcb76036700dc3d25dfc43b08250646d1f1de22ebdd4c754bda2413d134",
+      "repository": "uritime/urt",
+      "ticket_id": "PLF-001"
+    },
+    "URT-002": {
+      "blocked_by": [
+        "PLF-002"
+      ],
+      "proposal_digest": "sha256:a1785520cd4ec39d0925d1c87ccc5ac865727cf1eb8922a9be0f770effe7e4b8",
+      "repository": "uritime/urt",
+      "ticket_id": "PLF-003"
+    },
+    "URT-003": {
+      "blocked_by": [],
+      "proposal_digest": "sha256:9f5f3eab49265b9f0abddeb79e71deee518b291ea47ff24781c95e0e0a636958",
+      "repository": "uritime/autodo",
+      "ticket_id": "PLF-002"
+    },
+    "URT-004": {
+      "blocked_by": [
+        "PLF-001"
+      ],
+      "proposal_digest": "sha256:23e1b0fe5566535ea4329745fd288ed5689bde8c17dc3d5b89597b2d9b6d078f",
+      "repository": "uritime/urt",
+      "ticket_id": "PLF-004"
+    },
+    "URT-005": {
+      "blocked_by": [
+        "PLF-001"
+      ],
+      "proposal_digest": "sha256:bca242db0f99c73c6ee229542a73357b04682354f605c343394e603e41c06e6b",
+      "repository": "uritime/urt",
+      "ticket_id": "PLF-005"
+    },
+    "URT-006": {
+      "blocked_by": [
+        "PLF-002"
+      ],
+      "proposal_digest": "sha256:5d78c1be7826e6c7da3fa3c2cf44a3db52ed95b607ca0cb829312eedc4532e1f",
+      "repository": "uritime/urt",
+      "ticket_id": "PLF-006"
+    },
+    "URT-007": {
+      "blocked_by": [
+        "PLF-001"
+      ],
+      "proposal_digest": "sha256:3ef7894dafb3f5f368b57826d6501aec9ba020726761431f8f75bd29c7e3a093",
+      "repository": "uritime/urt",
+      "ticket_id": "PLF-007"
+    },
+    "URT-008": {
+      "blocked_by": [
+        "PLF-003",
+        "PLF-002",
+        "PLF-006"
+      ],
+      "proposal_digest": "sha256:d6390b5b2f567c805db731b6b100a27abb1435dc088d3ac5d9e96bd8c581b1b6",
+      "repository": "uritime/urt",
+      "ticket_id": "PLF-009"
+    },
+    "URT-009": {
+      "blocked_by": [
+        "PLF-001"
+      ],
+      "proposal_digest": "sha256:f2eb2684a249afa32df2449a22a01aee0df8b2a5279cd86d23ede0b43c3f082c",
+      "repository": "uritime/urt",
+      "ticket_id": "PLF-008"
+    }
+  },
+  "created_at": "2026-11-18T18:19:47.291629+00:00",
+  "owner": {
+    "campaign_digest": "sha256:6ccc0ed7ea2e5f114b41fc8a9a6c7aa716e3709bb2d3420dfe67c4ca8469ee9a",
+    "campaign_id": "urt-autodo-020-20261118",
+    "planfile_revision": "123d5224d866d3d1543f604307b74fcc52f944f6",
+    "root": ".",
+    "schema": "autodo.planfile-import-owner/v1"
+  },
+  "runtime": {
+    "distribution_version": "0.1.127",
+    "module_version": "0.1.126",
+    "revision": "123d5224d866d3d1543f604307b74fcc52f944f6",
+    "source": "/tmp/planfile-pinned-123d522",
+    "version_note": "At this pinned SHA pyproject is 0.1.127 while __version__ is 0.1.126; SHA is the contract pin."
+  },
+  "schema": "autodo.planfile-materialization/v1",
+  "status": "complete"
+}

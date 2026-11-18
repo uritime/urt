@@ -1,0 +1,11 @@
+{
+  "urt": "1",
+  "kind": "schedule",
+  "dtstart": "2026-03-28T09:00:00",
+  "tzid": "Europe/Warsaw",
+  "tzdb": {
+    "iana": "2026f",
+    "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+  },
+  "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=3"
+}

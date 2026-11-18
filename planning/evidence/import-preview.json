@@ -1,0 +1,33 @@
+{
+  "campaign_digest": "sha256:6ccc0ed7ea2e5f114b41fc8a9a6c7aa716e3709bb2d3420dfe67c4ca8469ee9a",
+  "campaign_id": "urt-autodo-020-20261118",
+  "external_effects": [],
+  "known_bindings": {},
+  "mode": "dry-run",
+  "new_ticket_ids": "Allocated only by Planfile during explicit local apply.",
+  "note": "Input and target preflight only; no live store or model/runtime health claim.",
+  "ok": true,
+  "order": [
+    "URT-001",
+    "URT-003",
+    "URT-002",
+    "URT-004",
+    "URT-005",
+    "URT-006",
+    "URT-007",
+    "URT-009",
+    "URT-008"
+  ],
+  "proposal_count": 9,
+  "repositories": [
+    "uritime/autodo",
+    "uritime/urt"
+  ],
+  "root": "/tmp/urt-planfile-preview-kmq_xq64/store",
+  "runtime": {
+    "required_revision": "123d5224d866d3d1543f604307b74fcc52f944f6"
+  },
+  "schema": "autodo.planfile-import/v1",
+  "sdk_imported": false,
+  "target_mutated": false
+}

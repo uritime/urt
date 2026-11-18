@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "URT v1 temporal descriptor — structural input profile",
+  "description": "Closed input structure for the experimental URT v1 temporal model. A structurally valid document is not necessarily a semantically valid or executable URT value.",
+  "$comment": "Call uritime_urt.normalize after JSON parsing and structural validation. The runtime enforces real calendar dates, UTC conversion range, named-zone existence and offset consistency, DST rules, exact tzdb identity, RRULE meaning and COUNT/UNTIL constraints, interval and until ordering, positive/bounded elapsed seconds, exact integer API types, and a maximum canonical descriptor size of 65536 bytes. This schema does not authorize or execute tasks. JSON duplicate keys must be rejected before constructing objects. Date patterns deliberately check lexical shape only; they are not calendar validators. This is an input schema, so duplicate EXDATE values are accepted and normalized by the runtime.",
+  "type": "object",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/instant"
+    },
+    {
+      "$ref": "#/$defs/interval"
+    },
+    {
+      "$ref": "#/$defs/relative"
+    },
+    {
+      "$ref": "#/$defs/rate"
+    },
+    {
+      "$ref": "#/$defs/schedule"
+    }
+  ],
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 200,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})(?:\\[!?[A-Za-z0-9_+./-]+\\])?$(?![\\s\\S])",
+      "description": "Offset-bearing timestamp, seconds with optional 1–6 fractional digits, optionally followed by one IANA zone annotation. Normal form is UTC with Z.",
+      "$comment": "Shape only. Runtime rejects invalid dates, leap seconds, unknown -00:00 offset, impossible offset/zone pairs, unavailable zones, and UTC conversion overflow. Only the named IANA-zone annotation subset of RFC9557 is supported."
+    },
+    "localTimestamp": {
+      "type": "string",
+      "minLength": 19,
+      "maxLength": 19,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$(?![\\s\\S])",
+      "description": "Local calendar DTSTART at whole-second precision; no UTC offset or fractional seconds.",
+      "$comment": "Shape only. Runtime validates calendar fields, resolves the pinned zone, rejects nonexistent DTSTART and chooses the first occurrence of an ambiguous DTSTART."
+    },
+    "elapsedDuration": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 80,
+      "pattern": "^PT(?=[0-9])(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?$(?![\\s\\S])",
+      "description": "Elapsed whole-second duration using PT hours, minutes and/or seconds; canonicalized to PT<number>S.",
+      "$comment": "Runtime calculates the total and enforces 0 <= seconds <= 315576000. The rate.every field additionally requires seconds > 0. No calendar days, months, years or fractions."
+    },
+    "signedElapsedDuration": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 80,
+      "pattern": "^-?PT(?=[0-9])(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?$(?![\\s\\S])",
+      "description": "Possibly negative elapsed whole-second duration for an anchored relative value.",
+      "$comment": "Runtime enforces abs(total seconds) <= 315576000; zero is allowed. Calendar durations and fractional seconds are not supported."
+    },
+    "anchor": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 2048,
+      "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[\\x21-\\x7e]+$(?![\\s\\S])",
+      "allOf": [
+        {
+          "not": {
+            "pattern": "[<>\"{}|\\\\^`]"
+          }
+        },
+        {
+          "not": {
+            "pattern": "%(?![0-9A-Fa-f]{2})"
+          }
+        }
+      ],
+      "description": "Bounded absolute ASCII anchor identifier. Its observed timestamp is supplied separately by an explicit anchor store or mapping.",
+      "$comment": "A lexical absolute identifier does not imply an accessible resource or permission to perform an operation. The runtime never resolves anchors over the network and does not interpret moving now."
+    },
+    "exdates": {
+      "type": "array",
+      "maxItems": 1024,
+      "items": {
+        "$ref": "#/$defs/timestamp"
+      },
+      "description": "Excluded instants. Input order and duplicates are accepted; normalization sorts and deduplicates resolved UTC instants and omits an empty list.",
+      "$comment": "EXDATE does not extend COUNT. Presence of a valid exclusion does not guarantee it belongs to the generated set."
+    },
+    "tzid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^[A-Za-z0-9_.+-]+(?:/[A-Za-z0-9_.+-]+)*$(?![\\s\\S])",
+      "not": {
+        "pattern": "(^|/)\\.{1,2}(/|$)"
+      },
+      "description": "Relative IANA zone key without empty, dot or parent-traversal segments.",
+      "$comment": "Runtime loads the actual zone from the pinned tzdata wheel; syntactic shape does not prove that the zone exists."
+    },
+    "tzdb": {
+      "type": "object",
+      "required": [
+        "iana",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "iana": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 32,
+          "pattern": "^[0-9]{4}[a-z]+$(?![\\s\\S])",
+          "description": "IANA tzdb release identifier of the actual installed data source."
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])",
+          "description": "SHA-256 of the TZif bytes actually used for this tzid."
+        }
+      },
+      "$comment": "The runtime requires exact equality with zone_metadata(tzid), not merely a correctly shaped version and digest. Mismatches require an explicit descriptor migration."
+    },
+    "rrule": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^[A-Za-z0-9=;,+-]+$(?![\\s\\S])",
+      "description": "URT's bounded RFC5545 subset: DAILY, WEEKLY or MONTHLY; INTERVAL 1..10000; optional COUNT 1..100000 or inclusive UTC UNTIL. WEEKLY supports nonordinal BYDAY and WKST=MO; MONTHLY supports BYMONTHDAY -31..-1 or 1..31.",
+      "$comment": "Shape only. Runtime rejects unknown/duplicate keys, COUNT with UNTIL, UNTIL before the resolved DTSTART, incompatible BY* fields, invalid values, unsupported frequencies and nonmatching DTSTART. RRULE keys/values are case-insensitive on input and normalized to a deterministic uppercase order. This is not full iCalendar."
+    },
+    "instant": {
+      "type": "object",
+      "title": "URT instant descriptor",
+      "required": [
+        "urt",
+        "kind",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "urt": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "instant"
+        },
+        "at": {
+          "$ref": "#/$defs/timestamp",
+          "description": "One resolved temporal point."
+        }
+      }
+    },
+    "interval": {
+      "type": "object",
+      "title": "URT interval descriptor",
+      "required": [
+        "urt",
+        "kind",
+        "start",
+        "end"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "urt": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "interval"
+        },
+        "start": {
+          "$ref": "#/$defs/timestamp",
+          "description": "Inclusive start."
+        },
+        "end": {
+          "$ref": "#/$defs/timestamp",
+          "description": "Exclusive end."
+        }
+      },
+      "$comment": "Runtime requires start < end after UTC normalization. Interval semantics are finite and half-open [start,end)."
+    },
+    "relative": {
+      "type": "object",
+      "title": "URT relative descriptor",
+      "required": [
+        "urt",
+        "kind",
+        "anchor",
+        "offset"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "urt": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "relative"
+        },
+        "anchor": {
+          "$ref": "#/$defs/anchor"
+        },
+        "offset": {
+          "$ref": "#/$defs/signedElapsedDuration"
+        }
+      },
+      "$comment": "Resolving requires an explicit immutable anchor timestamp. No implicit now, network resolution or task execution."
+    },
+    "rate": {
+      "type": "object",
+      "title": "URT rate descriptor",
+      "required": [
+        "urt",
+        "kind",
+        "start",
+        "every"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "urt": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "rate"
+        },
+        "start": {
+          "$ref": "#/$defs/timestamp",
+          "description": "First candidate instant."
+        },
+        "every": {
+          "$ref": "#/$defs/elapsedDuration",
+          "description": "Strictly positive elapsed duration; distinct from a civil calendar day."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000,
+          "description": "Total generated candidate count before EXDATE and query-window filtering."
+        },
+        "until": {
+          "$ref": "#/$defs/timestamp",
+          "description": "Inclusive end of the generated set; runtime requires until >= start."
+        },
+        "exdates": {
+          "$ref": "#/$defs/exdates"
+        }
+      },
+      "$comment": "Runtime enforces a positive interval, bounded total seconds, exact integer type for count and temporal ordering. An omitted count/until does not permit unbounded expansion; callers must supply a bounded horizon and work/result budgets.",
+      "not": {
+        "required": [
+          "count",
+          "until"
+        ]
+      }
+    },
+    "schedule": {
+      "type": "object",
+      "title": "URT schedule descriptor",
+      "required": [
+        "urt",
+        "kind",
+        "dtstart",
+        "tzid",
+        "tzdb",
+        "rrule"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "urt": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "schedule"
+        },
+        "dtstart": {
+          "$ref": "#/$defs/localTimestamp"
+        },
+        "tzid": {
+          "$ref": "#/$defs/tzid"
+        },
+        "tzdb": {
+          "$ref": "#/$defs/tzdb"
+        },
+        "rrule": {
+          "$ref": "#/$defs/rrule"
+        },
+        "exdates": {
+          "$ref": "#/$defs/exdates"
+        }
+      },
+      "$comment": "Runtime applies the declared RRULE subset, real tzdb and DST semantics. Invalid generated calendar dates and local-time gaps are skipped; folds select the first occurrence. COUNT is evaluated before EXDATE and query filtering; UNTIL is inclusive."
+    }
+  }
+}
