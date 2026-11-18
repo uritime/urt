@@ -1,0 +1,99 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-002",
+  "summary": "Add typed TemporalIntent, event selectors, deterministic resolution and monitor contracts",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P0",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-002/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/uritime_urt/**",
+    "tests/**"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "6d61760962a1c20ce99df2337662a311d47bdb9f",
+    "outcome": "Deliver pure, model-free and I/O-free TemporalIntent, event selector, deterministic TemporalResolution, and TemporalMonitor schemas and helpers layered above unchanged URT v1 core.",
+    "complexity": "L",
+    "estimatedMinutes": 60,
+    "budgets": {
+      "maxImplementationFiles": 12,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "nonGoals": [
+      "No modification of URT v1 descriptor grammar, canonicalization, or historical URI hashes.",
+      "No network calls, SubLLM calls, or Autodo database writes inside uritime_urt intent/resolution modules."
+    ],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Layer pure temporal-intent-v1, resolution-v1, and temporal-monitor-v1 contracts above URT v1 without mutating descriptor-v1 or core URIs.",
+      "components": [
+        {
+          "name": "urt-temporal-intents",
+          "paths": [
+            "src/uritime_urt/intents.py",
+            "src/uritime_urt/selectors.py",
+            "src/uritime_urt/resolution.py",
+            "src/uritime_urt/__init__.py",
+            "src/uritime_urt/schemas/**"
+          ]
+        },
+        {
+          "name": "urt-intent-tests",
+          "paths": [
+            "tests/test_temporal_intents.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Export validate_temporal_intent, intent_digest, validate_temporal_monitor, validate_event_selector, select_next_event, select_previous_event, and resolve_temporal_intent from uritime_urt."
+      ],
+      "dataChanges": [
+        {
+          "kind": "component-local-state",
+          "component": "urt-temporal-intents",
+          "description": "Add separate urt.temporal-intent/v1, urt.resolution/v1, and urt.temporal-monitor/v1 JSON schemas outside descriptor-v1.schema.json."
+        }
+      ],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-002 PR; existing URT v1 descriptors and materializer state remain untouched."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "wellman run -- .venv/bin/python -m unittest discover -s tests -p 'test_*.py'"
+        ],
+        "evidence": "All existing 165 URT tests plus new temporal-intent, selector, resolution, DST, and monitor tests pass."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh --base origin/main",
+          "wellman check --json"
+        ],
+        "evidence": "GOV-PASS and zero Wellman findings."
+      }
+    ]
+  }
+}

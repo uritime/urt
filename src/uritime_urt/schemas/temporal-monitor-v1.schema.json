@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uritime:schema:urt.temporal-monitor.v1",
+  "title": "URT TemporalMonitor v1",
+  "type": "object",
+  "required": ["schema", "monitor_id", "plan_id", "plan_revision", "state", "trigger", "guard", "restart_policy", "cancellation_policy", "policy_ref"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "urt.temporal-monitor/v1"},
+    "monitor_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "plan_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "plan_revision": {"type": "integer", "minimum": 1},
+    "state": {"enum": ["proposal_only", "active", "paused", "cancelled", "completed", "expired"]},
+    "trigger": {
+      "type": "object",
+      "required": ["mode", "predicate", "observation_max_age", "poll_interval", "unknown_policy"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {"enum": ["edge", "level", "latch"]},
+        "predicate": {
+          "type": "object",
+          "required": ["observation_type", "source_binding", "scope", "field", "equals"],
+          "additionalProperties": false,
+          "properties": {
+            "observation_type": {"type": "string", "minLength": 1, "maxLength": 256},
+            "source_binding": {"type": "string", "minLength": 1, "maxLength": 256},
+            "scope": {"type": "object"},
+            "field": {"type": "string", "minLength": 1, "maxLength": 256},
+            "equals": {}
+          }
+        },
+        "observation_max_age": {"type": "string", "minLength": 3, "maxLength": 80},
+        "poll_interval": {"type": "string", "minLength": 3, "maxLength": 80},
+        "stability_window": {"type": "string", "minLength": 3, "maxLength": 80},
+        "unknown_policy": {"enum": ["suspend_new_dispatch", "fail", "retry_observe"]}
+      }
+    },
+    "guard": {
+      "type": "object",
+      "required": ["maximum_duration", "maximum_dispatches", "maximum_inflight"],
+      "additionalProperties": false,
+      "properties": {
+        "until": {"type": "object"},
+        "maximum_duration": {"type": "string", "minLength": 3, "maxLength": 80},
+        "maximum_dispatches": {"type": "integer", "minimum": 1, "maximum": 100000},
+        "minimum_dispatch_interval": {"type": "string", "minLength": 3, "maxLength": 80},
+        "maximum_inflight": {"type": "integer", "minimum": 1, "maximum": 64}
+      }
+    },
+    "restart_policy": {"type": "string", "minLength": 1, "maxLength": 256},
+    "cancellation_policy": {"type": "string", "minLength": 1, "maxLength": 256},
+    "policy_ref": {"type": "string", "minLength": 1, "maxLength": 512}
+  }
+}
