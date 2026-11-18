@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import os
-import sqlite3
 import time
 from contextlib import contextmanager
 from copy import deepcopy
@@ -16,6 +15,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from ._sqlite import sqlite_connection
 from .autodo import DeliveryLedger, normalize_binding, plan_goals
 from .canonical import canonical_bytes, digest, read_json
 from .errors import URTError
@@ -258,23 +258,11 @@ class Materializer:
     def _connection(self, *, write=False, guard=True):
         if self.path.is_symlink():
             _fail("materializer_path", "State path became a symlink")
-        db = None
-        try:
-            db = sqlite3.connect(self.path.as_uri() + ("?mode=rw" if write else "?mode=ro"),
-                                 uri=True, timeout=10, isolation_level=None)
-            db.row_factory = sqlite3.Row
-            if write:
-                db.execute("PRAGMA synchronous=FULL")
-            else:
-                db.execute("BEGIN")
+        mode = "rw" if write else "ro"
+        with sqlite_connection(self.path, mode=mode, error_code="materializer_io") as db:
             if guard:
                 self._guard(db)
             yield db
-        except sqlite3.Error as exc:
-            raise URTError("materializer_io", str(exc)) from exc
-        finally:
-            if db is not None:
-                db.close()
 
     @contextmanager
     def _transaction(self):

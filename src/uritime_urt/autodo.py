@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
+from ._sqlite import sqlite_connection
 from .canonical import canonical_bytes, digest, reference_uri
 from .errors import URTError
 from .model import normalize
@@ -544,23 +545,11 @@ class DeliveryLedger:
 
     @contextmanager
     def _connection(self, *, write: bool = False):
-        db = None
-        try:
-            mode = "rw" if write else "ro"
-            db = sqlite3.connect(self.path.as_uri() + "?mode=" + mode, uri=True,
-                                 timeout=10, isolation_level=None)
-            db.row_factory = sqlite3.Row
-            if write:
-                db.execute("PRAGMA synchronous=FULL")
-            else:
-                db.execute("BEGIN")
+        mode = "rw" if write else "ro"
+        with sqlite_connection(self.path, mode=mode, error_code="ledger_io") as db:
+            if not write:
                 self._guard(db)
             yield db
-        except sqlite3.Error as exc:
-            raise URTError("ledger_io", str(exc)) from exc
-        finally:
-            if db is not None:
-                db.close()
 
     @contextmanager
     def _transaction(self):

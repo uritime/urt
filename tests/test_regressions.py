@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from uritime_urt import bind_resource, to_uri
+from uritime_urt.autodo import DeliveryLedger
 from uritime_urt.canonical import read_json
 from uritime_urt.errors import URTError
 from uritime_urt.registry import Registry
@@ -26,6 +27,32 @@ _INSTANT = {"urt": "1", "kind": "instant", "at": "2026-11-18T09:00:00Z"}
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class SQLiteConnectionRegressionTests(unittest.TestCase):
+    def test_paths_with_sqlite_uri_delimiters_round_trip(self):
+        with TemporaryDirectory(prefix="urt-sqlite-path-") as directory:
+            registry_path = Path(directory) / "registry#%.sqlite"
+            registry = Registry(registry_path)
+            reference = registry.put(_INSTANT)
+            self.assertEqual(Registry(registry_path, create=False).get(reference), _INSTANT)
+
+    def test_missing_databases_report_store_io_errors_without_recreating_files(self):
+        with TemporaryDirectory(prefix="urt-sqlite-missing-") as directory:
+            root = Path(directory)
+            registry = Registry(root / "registry.sqlite")
+            reference = registry.put(_INSTANT)
+            ledger = DeliveryLedger(root / "ledger.sqlite")
+            for path, read, code in (
+                (registry.path, lambda: registry.get(reference), "registry_io"),
+                (ledger.path, ledger.deliveries, "ledger_io"),
+            ):
+                with self.subTest(code=code):
+                    path.unlink()
+                    with self.assertRaises(URTError) as raised:
+                        read()
+                    self.assertEqual(raised.exception.code, code)
+                    self.assertFalse(path.exists())
 
 
 class RegistryRegressionTests(unittest.TestCase):
