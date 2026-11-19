@@ -307,6 +307,102 @@ class TemporalIntentConformanceTests(unittest.TestCase):
         self.assertEqual(rev2["descriptor"]["at"], "2026-11-18T10:25:00Z")
         self.assertNotEqual(rev1["resolution_id"], rev2["resolution_id"])
 
+    def test_selector_anchor_key_isolates_op_and_fail_closed_knowledge_cutoff(self) -> None:
+        base_sel = {
+            "domain": "observed_event",
+            "source": "https://autodo.example.org/events",
+            "stream": "backup:host-a",
+            "scope": {"host": "host-a"},
+            "event_type": "BackupCompleted",
+            "result": "succeeded",
+            "order": "stream_sequence",
+            "start_cursor": {
+                "store_id": "urn:uuid:b6506864-aa44-5c59-8a4e-c2f768145483",
+                "generation": 1,
+                "sequence": 10,
+            },
+            "late_policy": "exclude_events_before_reference",
+            "tie_breaker": "stream_sequence",
+            "on_missing": "fail",
+        }
+        next_node = {"op": "next", "selector": copy.deepcopy(base_sel)}
+        prev_node = {"op": "previous", "selector": copy.deepcopy(base_sel)}
+        k_next = selector_anchor_key(next_node)
+        k_prev = selector_anchor_key(prev_node)
+        self.assertNotEqual(k_next, k_prev)
+
+        # Resolve a range combining previous + next over identical selectors with separate pinned anchors.
+        range_intent = _base_intent({"op": "range", "start": prev_node, "end": next_node})
+        pinned = {
+            k_prev: {
+                "id": "urn:uuid:prev-1",
+                "source": "https://autodo.example.org/events",
+                "stream": "backup:host-a",
+                "store_id": "urn:uuid:b6506864-aa44-5c59-8a4e-c2f768145483",
+                "generation": 1,
+                "sequence": 9,
+                "occurred_at": "2026-11-18T08:00:00Z",
+            },
+            k_next: {
+                "id": "urn:uuid:next-1",
+                "source": "https://autodo.example.org/events",
+                "stream": "backup:host-a",
+                "store_id": "urn:uuid:b6506864-aa44-5c59-8a4e-c2f768145483",
+                "generation": 1,
+                "sequence": 11,
+                "occurred_at": "2026-11-18T10:00:00Z",
+            },
+        }
+        res_range = resolve_temporal_intent(range_intent, observed_events=[], pinned_anchors=pinned)
+        self.assertEqual(res_range["status"], "resolved")
+        self.assertEqual(res_range["descriptor"]["start"], "2026-11-18T08:00:00Z")
+        self.assertEqual(res_range["descriptor"]["end"], "2026-11-18T10:00:00Z")
+
+        # knowledge_cutoff must fail closed when recorded_at is missing on both single-source and multi-source selectors.
+        sel_cutoff = {
+            **base_sel,
+            "start_cursor": {**base_sel["start_cursor"], "sequence": 50},
+            "knowledge_cutoff": "2026-11-18T09:05:00Z",
+        }
+        ev_missing_rec = _event(eid="missing-rec", seq=12, occurred_at="2026-11-18T09:01:00Z", recorded_at=None)
+        ev_valid_rec = _event(
+            eid="valid-rec",
+            seq=13,
+            occurred_at="2026-11-18T09:02:00Z",
+            recorded_at="2026-11-18T09:04:00Z",
+        )
+        matched_single = select_previous_event(sel_cutoff, [ev_missing_rec])
+        self.assertIsNone(matched_single)
+        matched_valid = select_previous_event(sel_cutoff, [ev_missing_rec, ev_valid_rec])
+        self.assertIsNotNone(matched_valid)
+        self.assertEqual(matched_valid["id"], "valid-rec")
+
+        multi_cutoff = {
+            "domain": "observed_event",
+            "sources": [
+                {
+                    "source": "https://autodo.example.org/events",
+                    "stream": "backup:host-a",
+                    "start_cursor": {
+                        "store_id": "urn:uuid:b6506864-aa44-5c59-8a4e-c2f768145483",
+                        "generation": 1,
+                        "sequence": 0,
+                    },
+                }
+            ],
+            "scope": {"host": "host-a"},
+            "event_type": "BackupCompleted",
+            "order": "occurred_at",
+            "tie_breaker": "source_order_then_sequence_then_id",
+            "knowledge_cutoff": "2026-11-18T09:05:00Z",
+            "late_policy": "include_within_watermark",
+            "on_missing": "fail",
+        }
+        self.assertIsNone(select_across_sources(multi_cutoff, [ev_missing_rec], direction="next"))
+        multi_ok = select_across_sources(multi_cutoff, [ev_missing_rec, ev_valid_rec], direction="next")
+        self.assertIsNotNone(multi_ok)
+        self.assertEqual(multi_ok["id"], "valid-rec")
+
 
 if __name__ == "__main__":
     unittest.main()

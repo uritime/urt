@@ -210,7 +210,7 @@ def _match_single_source_event(
 
     if knowledge_cutoff_dt is not None:
         raw_rec = _event_field(event, "recorded_at")
-        if isinstance(raw_rec, str) and parse_instant(raw_rec) > knowledge_cutoff_dt:
+        if not isinstance(raw_rec, str) or not raw_rec.strip() or parse_instant(raw_rec) > knowledge_cutoff_dt:
             return None
 
     raw_occ = _event_field(event, "occurred_at") or event.get("time")
