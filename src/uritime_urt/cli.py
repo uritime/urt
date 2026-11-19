@@ -291,6 +291,18 @@ def parser():
     sup_exec.add_argument("--expected-old-fence", type=int)
     sup_exec.add_argument("--new-state")
     sup_exec.add_argument("--output")
+    reg_cmd = commands.add_parser("registration", help="Inspect scheme name evaluation, dual-runner parity, and RFC 7595 draft")
+    reg_modes = reg_cmd.add_subparsers(dest="registration_command", required=True)
+    reg_eval = reg_modes.add_parser("evaluate")
+    reg_eval.add_argument("--output")
+    reg_interop = reg_modes.add_parser("interoperability")
+    reg_interop.add_argument("--manifest")
+    reg_interop.add_argument("--tzif-bundle")
+    reg_interop.add_argument("--output")
+    reg_draft = reg_modes.add_parser("draft")
+    reg_draft.add_argument("--markdown", action="store_true")
+    reg_draft.add_argument("--with-interoperability", action="store_true")
+    reg_draft.add_argument("--output")
     return root
 
 
@@ -628,6 +640,41 @@ def _supersede_command(args):
         return
 
 
+def _registration_command(args):
+    from .registration import (
+        build_rfc7595_registration_draft,
+        evaluate_uri_scheme_name,
+        render_rfc7595_markdown,
+        verify_dual_implementation_conformance,
+    )
+
+    mode = args.registration_command
+    if mode == "evaluate":
+        _emit(evaluate_uri_scheme_name(), args.output)
+        return
+    if mode == "interoperability":
+        _emit(
+            verify_dual_implementation_conformance(
+                manifest_path=args.manifest,
+                tzif_bundle_path=args.tzif_bundle,
+            ),
+            args.output,
+        )
+        return
+    if mode == "draft":
+        interop = verify_dual_implementation_conformance() if args.with_interoperability else None
+        draft = build_rfc7595_registration_draft(interop_report=interop)
+        if args.markdown:
+            rendered = render_rfc7595_markdown(draft)
+            if args.output:
+                Path(args.output).write_text(rendered, encoding="utf-8")
+            else:
+                sys.stdout.write(rendered)
+        else:
+            _emit(draft, args.output)
+        return
+
+
 def main(argv=None) -> int:
     args = parser().parse_args(argv)
     try:
@@ -648,6 +695,9 @@ def main(argv=None) -> int:
             return 0
         if args.command == "supersede":
             _supersede_command(args)
+            return 0
+        if args.command == "registration":
+            _registration_command(args)
             return 0
         if args.command == "autodo" and args.mode in {"identity", "upgrade-target"}:
             if args.mode == "identity":
