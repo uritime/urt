@@ -1,0 +1,125 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-012",
+  "summary": "URT-006: Add explicit migrations and reproducible recovery for URT registry, ledger, and state",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-012/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/uritime_urt/__init__.py",
+    "src/uritime_urt/recovery.py",
+    "src/uritime_urt/cli.py",
+    "tests/test_urt_006_recovery.py",
+    "evidence/urt-006-recovery-qualification.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "937c29d90f3b8b21919d9075720d97b17711ab65",
+    "targetBranch": "main",
+    "outcome": "Deliver URT-006 (semcod/planfile#394): implement read-only preflight, verified pre-mutation backup manifest, durable journaled migration with fault recovery and idempotent replay, URT-003 UUID/generation-verified restore and handoff gating, byte-verified rollback, CLI urt recovery subcommands, tests, and qualification evidence.",
+    "nonGoals": [
+      "Do not alter current v1 Registry, v2 DeliveryLedger, or v1 Materializer table schemas or URT v1 canonical hashes.",
+      "Do not assume cross-database transactions across separate SQLite files or auto-adopt foreign/unknown databases.",
+      "Do not add external runtime dependencies or modify docs/** or legacy worktrees ticket-001..ticket-009."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 60,
+    "budgets": {
+      "maxImplementationFiles": 6,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep current store classes immutable and add stdlib orchestration module src/uritime_urt/recovery.py using URI read-only connections for preflight, atomic file replacement + SHA-256 manifests for backup/restore/rollback, durable step-journal files for multi-store migration recovery, and explicit StoreSink UUID/generation readback verification before enabling post-restore handoff.",
+      "components": [
+        {
+          "name": "recovery-and-migration-engine",
+          "paths": [
+            "src/uritime_urt/__init__.py",
+            "src/uritime_urt/recovery.py",
+            "src/uritime_urt/cli.py"
+          ]
+        },
+        {
+          "name": "tests-and-evidence",
+          "paths": [
+            "tests/test_urt_006_recovery.py",
+            "evidence/urt-006-recovery-qualification.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Additive uritime_urt Python exports: preflight_urt_stores, backup_urt_stores, migrate_urt_stores, restore_urt_stores, rollback_urt_stores",
+        "Additive CLI subcommands: urt recovery {preflight,backup,migrate,restore,rollback}"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Remove additive uritime_urt.recovery exports and urt recovery CLI subcommands while keeping existing SQLite stores, pre-migration backups, and receipts intact."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m unittest tests/test_urt_006_recovery.py -v"
+        ],
+        "evidence": "Read-only preflight inspects registry, ledger, state, and optional Autodo Store without changing bytes, SHA-256, journal mode, or creating missing files."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m unittest tests/test_urt_006_recovery.py -v"
+        ],
+        "evidence": "Known schema migration writes verified backup manifest before first DDL and deterministically resumes or rolls back after faults injected at every store step."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python -m unittest tests/test_urt_006_recovery.py -v"
+        ],
+        "evidence": "Foreign SQLite DBs, unknown versions, and incomplete/tampered manifests fail closed without DDL, without adopting files, and without deleting sole backups."
+      },
+      {
+        "criterion": "AC-04",
+        "commands": [
+          "AUTODO_SOURCE=../autodo python -m unittest tests/test_urt_006_recovery.py -v"
+        ],
+        "evidence": "Restore preserves cursor, pending range, all acknowledged/not_submitted/unconfirmed rows, binding/context digests, and blocks handoff until URT-003 UUID/generation readback proof completes."
+      },
+      {
+        "criterion": "AC-05",
+        "commands": [
+          "python -m unittest tests/test_urt_006_recovery.py -v"
+        ],
+        "evidence": "Re-running completed migration returns already_migrated=True with zero new logical IDs allocated and zero create_goal calls."
+      },
+      {
+        "criterion": "AC-06",
+        "commands": [
+          "AUTODO_SOURCE=../autodo python -m unittest discover -s tests -v",
+          "./project/governance-check.sh --base origin/main"
+        ],
+        "evidence": "Rollback report records exact restored paths and SHA-256 hashes, verifies unchanged sink effect count on replay, 210+ full tests pass, and governance passes after commit."
+      }
+    ]
+  }
+}

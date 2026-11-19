@@ -12,6 +12,13 @@ from .plan_handoff import (
     build_plan_handoff_binding,
     build_plan_materializer_config,
 )
+from .recovery import (
+    backup_urt_stores,
+    migrate_urt_stores,
+    preflight_urt_stores,
+    restore_urt_stores,
+    rollback_urt_stores,
+)
 from .references import parse_uri, to_uri
 from .registry import Registry
 from .relations import relate
@@ -62,5 +69,10 @@ __all__ = [
     "parse_ics",
     "import_ics",
     "export_ics",
+    "preflight_urt_stores",
+    "backup_urt_stores",
+    "migrate_urt_stores",
+    "restore_urt_stores",
+    "rollback_urt_stores",
     "__version__",
 ]

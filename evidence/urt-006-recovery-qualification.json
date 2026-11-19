@@ -1,0 +1,57 @@
+{
+  "schema": "urt.qualification-evidence/v1",
+  "proposal": "URT-006",
+  "source_issue": "semcod/planfile#394",
+  "ticket": "ticket-012",
+  "base_commit": "937c29d90f3b8b21919d9075720d97b17711ab65",
+  "runtime": {
+    "python": "3.13.12",
+    "tzdata": "2026.6",
+    "rfc8785": "0.1.4",
+    "jsonschema": "4.25.1"
+  },
+  "artifacts": {
+    "src/uritime_urt/recovery.py": {
+      "sha256": "2dc3dc30644773ab128033127d12bac60ef0e760a59e11c5b57eb9cb4fdb7bb6",
+      "bytes": 44316
+    },
+    "tests/test_urt_006_recovery.py": {
+      "sha256": "fa55f5f53a6c218479e1bfb834c8728e1469bfc31dc1985b73f4e74c4daa9e68",
+      "bytes": 25025
+    }
+  },
+  "qualification_summary": {
+    "atomic_cross_db_transaction": false,
+    "initial_versions": {
+      "registry": "0",
+      "ledger": "1",
+      "state": "0"
+    },
+    "migrated_versions": {
+      "registry": "1",
+      "ledger": "2",
+      "state": "1"
+    },
+    "fault_injections_resumed": [
+      "before_ddl:ledger",
+      "after_ddl_before_journal:ledger"
+    ],
+    "resumed": true,
+    "idempotent_replay_already_migrated": true,
+    "original_store_sha256": {
+      "registry": "06d3550211ee2599fd3b8a0fe4cc79dc11388309f6f8c429694d2a0a4a3753f2",
+      "ledger": "9d25f08e718896bb8a59fceebd41b8fd371328a588ca7472f27c144559cc6f31",
+      "state": "0e337c4433084fdb9a16d0402fc0ccd562a745216abd0d0b89d69d6acd12c56a"
+    },
+    "rolled_back_store_sha256": {
+      "registry": "06d3550211ee2599fd3b8a0fe4cc79dc11388309f6f8c429694d2a0a4a3753f2",
+      "ledger": "9d25f08e718896bb8a59fceebd41b8fd371328a588ca7472f27c144559cc6f31",
+      "state": "0e337c4433084fdb9a16d0402fc0ccd562a745216abd0d0b89d69d6acd12c56a"
+    },
+    "rollback_matches_original_exact_hashes": true
+  },
+  "limitations": [
+    "Each SQLite file migrates in its own ACID transaction coordinated by a filesystem backup manifest and step journal rather than a single cross-database SQLite transaction.",
+    "Post-restore target UUID/generation rebinding requires explicit StoreSink identity() and full readback verification of every acknowledged/unconfirmed goal."
+  ]
+}

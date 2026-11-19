@@ -229,6 +229,26 @@ def parser():
     ics_export.add_argument("--summary")
     ics_export.add_argument("--prodid", default="-//uritime//urt-0.2//EN")
     ics_export.add_argument("--output")
+    rec_cmd = commands.add_parser("recovery", help="Preflight, back up, migrate, restore, and roll back URT SQLite stores")
+    rec_modes = rec_cmd.add_subparsers(dest="recovery_command", required=True)
+    for sub in ("preflight", "backup", "migrate", "restore", "rollback"):
+        p = rec_modes.add_parser(sub)
+        p.add_argument("--registry")
+        p.add_argument("--ledger")
+        p.add_argument("--state")
+        if sub == "preflight":
+            p.add_argument("--autodo-db")
+        elif sub == "backup":
+            p.add_argument("--backup-dir", required=True)
+        elif sub == "migrate":
+            p.add_argument("--work-dir", required=True)
+        elif sub in ("restore", "rollback"):
+            p.add_argument("--manifest", required=True)
+            if sub == "restore":
+                p.add_argument("--autodo-db")
+                p.add_argument("--expected-old-target")
+                p.add_argument("--rebind", action="store_true")
+        p.add_argument("--output")
     return root
 
 
@@ -411,6 +431,77 @@ def _ics_command(args):
         return
 
 
+def _recovery_command(args):
+    from .recovery import (
+        backup_urt_stores,
+        migrate_urt_stores,
+        preflight_urt_stores,
+        restore_urt_stores,
+        rollback_urt_stores,
+    )
+
+    mode = args.recovery_command
+    if mode == "preflight":
+        _emit(
+            preflight_urt_stores(
+                registry_path=args.registry,
+                ledger_path=args.ledger,
+                state_path=args.state,
+                autodo_db_path=args.autodo_db,
+            ),
+            args.output,
+        )
+        return
+    if mode == "backup":
+        _emit(
+            backup_urt_stores(
+                backup_dir=args.backup_dir,
+                registry_path=args.registry,
+                ledger_path=args.ledger,
+                state_path=args.state,
+            ),
+            args.output,
+        )
+        return
+    if mode == "migrate":
+        _emit(
+            migrate_urt_stores(
+                work_dir=args.work_dir,
+                registry_path=args.registry,
+                ledger_path=args.ledger,
+                state_path=args.state,
+            ),
+            args.output,
+        )
+        return
+    if mode == "rollback":
+        _emit(
+            rollback_urt_stores(
+                manifest_path=args.manifest,
+                registry_path=args.registry,
+                ledger_path=args.ledger,
+                state_path=args.state,
+            ),
+            args.output,
+        )
+        return
+    if mode == "restore":
+        sink = _store_sink(args.autodo_db, create=False) if args.autodo_db else None
+        _emit(
+            restore_urt_stores(
+                manifest_path=args.manifest,
+                registry_path=args.registry,
+                ledger_path=args.ledger,
+                state_path=args.state,
+                sink=sink,
+                expected_old_target_id=args.expected_old_target,
+                rebind_on_identity_change=args.rebind,
+            ),
+            args.output,
+        )
+        return
+
+
 def main(argv=None) -> int:
     args = parser().parse_args(argv)
     try:
@@ -422,6 +513,9 @@ def main(argv=None) -> int:
             return 0
         if args.command == "ics":
             _ics_command(args)
+            return 0
+        if args.command == "recovery":
+            _recovery_command(args)
             return 0
         if args.command == "autodo" and args.mode in {"identity", "upgrade-target"}:
             if args.mode == "identity":
