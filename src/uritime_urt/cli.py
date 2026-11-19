@@ -249,6 +249,25 @@ def parser():
                 p.add_argument("--expected-old-target")
                 p.add_argument("--rebind", action="store_true")
         p.add_argument("--output")
+    res_cmd = commands.add_parser("resolver", help="Opt-in bounded HTTP content resolver and signed envelope verifier")
+    res_modes = res_cmd.add_subparsers(dest="resolver_command", required=True)
+    res_verify = res_modes.add_parser("verify", help="Verify an offline signed URT envelope against a versioned trust policy")
+    res_verify.add_argument("--envelope", required=True)
+    res_verify.add_argument("--trust-policy", required=True)
+    res_verify.add_argument("--context", default="urt.descriptor-attestation/v1")
+    res_verify.add_argument("--now")
+    res_verify.add_argument("--output")
+    res_fetch = res_modes.add_parser("resolve", help="Explicitly resolve a reference from an allowlisted origin")
+    res_fetch.add_argument("--url", required=True)
+    res_fetch.add_argument("--expected-reference", required=True)
+    res_fetch.add_argument("--allowed-origin", action="append", required=True)
+    res_fetch.add_argument("--trust-policy")
+    res_fetch.add_argument("--context", default="urt.descriptor-attestation/v1")
+    res_fetch.add_argument("--registry")
+    res_fetch.add_argument("--cache")
+    res_fetch.add_argument("--max-bytes", type=int, default=65536)
+    res_fetch.add_argument("--timeout", type=float, default=5.0)
+    res_fetch.add_argument("--output")
     return root
 
 
@@ -502,6 +521,40 @@ def _recovery_command(args):
         return
 
 
+def _resolver_command(args):
+    from .resolver import ContentResolver, verify_signed_envelope
+
+    if args.resolver_command == "verify":
+        env = _json_file(args.envelope)
+        policy = _json_file(args.trust_policy)
+        now_dt = parse_instant(args.now) if args.now else None
+        _emit(
+            verify_signed_envelope(env, trust_policy=policy, expected_context=args.context, now=now_dt),
+            args.output,
+        )
+        return
+    if args.resolver_command == "resolve":
+        policy = _json_file(args.trust_policy) if args.trust_policy else None
+        reg = Registry(args.registry) if args.registry else None
+        resolver = ContentResolver(
+            allowed_origins=args.allowed_origin,
+            max_bytes=args.max_bytes,
+            timeout_seconds=args.timeout,
+            cache_path=args.cache,
+        )
+        _emit(
+            resolver.resolve(
+                args.url,
+                expected_reference=args.expected_reference,
+                registry=reg,
+                trust_policy=policy,
+                expected_context=args.context,
+            ),
+            args.output,
+        )
+        return
+
+
 def main(argv=None) -> int:
     args = parser().parse_args(argv)
     try:
@@ -516,6 +569,9 @@ def main(argv=None) -> int:
             return 0
         if args.command == "recovery":
             _recovery_command(args)
+            return 0
+        if args.command == "resolver":
+            _resolver_command(args)
             return 0
         if args.command == "autodo" and args.mode in {"identity", "upgrade-target"}:
             if args.mode == "identity":

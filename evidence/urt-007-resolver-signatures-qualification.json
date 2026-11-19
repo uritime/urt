@@ -1,0 +1,40 @@
+{
+  "schema": "urt.qualification-evidence/v1",
+  "proposal": "URT-007",
+  "source_issue": "semcod/planfile#395",
+  "ticket": "ticket-013",
+  "base_commit": "790b135770767f49df183a719a8cfdb8defc027d",
+  "runtime": {
+    "python": "3.13.12",
+    "tzdata": "2026.6",
+    "rfc8785": "0.1.4",
+    "jsonschema": "4.25.1"
+  },
+  "artifacts": {
+    "src/uritime_urt/resolver.py": {
+      "sha256": "e8a575b3e63fd7cf2d56a2d0ed02cb4ac8333553d5da73195d856f9bee1ef335",
+      "bytes": 26031
+    },
+    "planning/ADR-URT-007-integrity-issuer-execution.md": {
+      "sha256": "6b551a4647755e69b8748c8f3a12949c802a8e016544c9d603fbd7b044242c9b",
+      "bytes": 2301
+    },
+    "tests/test_urt_007_resolver_signatures.py": {
+      "sha256": "756a27ad2a8733b4323598db76578cad046b1f8b85c9a9ce4e62d6df3ae151bf",
+      "bytes": 16276
+    }
+  },
+  "signature_profile": {
+    "algorithm": "ed25519-rfc8032",
+    "domain_tag": "URT-SIGNATURE-V1",
+    "canonicalization": "RFC8785-JCS",
+    "rfc8032_empty_vector_verified": true,
+    "rfc8032_vector_public_hex": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+    "rfc8032_vector_sig_sha256": "a99e560bf0a0bbf8566a5a13200f1348301b6f691644d95b8ea276ae34c429e6",
+    "execution_authorized": false
+  },
+  "limitations": [
+    "Verification relies on explicit versioned local trust policies (urt.trust-policy/v1) and never fetches keys or revocation lists asynchronously during parse_uri or resolve.",
+    "Signature validation attests content integrity and issuer binding only; execution authority remains strictly external to URT resolution."
+  ]
+}
