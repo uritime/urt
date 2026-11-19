@@ -1,0 +1,174 @@
+{
+  "schema": "urt.materializer-qualification/v1",
+  "proposal_id": "URT-002",
+  "issue_ref": "semcod/planfile#390",
+  "urt_version": "0.2.0",
+  "python_version": "3.12.13",
+  "overall_passed": true,
+  "multiprocess_fault_injection": {
+    "passed": true,
+    "boundaries_verified": 4,
+    "total_duplicate_goals": 0,
+    "cases": [
+      {
+        "boundary": "state_claim_commit",
+        "passed": true,
+        "crash_exit_code": 99,
+        "cursor_after_crash": "2026-11-18T12:00:00Z",
+        "active_batch_after_crash": true,
+        "goals_after_crash": 0,
+        "cursor_after_recovery": "2026-11-18T12:01:00Z",
+        "goals_after_recovery": 1,
+        "goal_created_events": 1,
+        "duplicate_goals": 0,
+        "recovery_result": {
+          "batch_id": "urt-batch-d40e8393eed5fa27e367a843c63ed8f0788d816c2eef45647861eae32b62aee8",
+          "after": "2026-11-18T12:00:00Z",
+          "before": "2026-11-18T12:01:00Z",
+          "terminal_replay": false,
+          "planned": 1,
+          "submitted": 1,
+          "replayed": 0,
+          "recovered": 0,
+          "decisions": {
+            "submit": 1,
+            "expired": 0,
+            "skipped": 0,
+            "coalesced": 0
+          }
+        },
+        "manifest_digest": "37779f00ace775480343e4112b7429718660a0fe92552ad0c75be5e485744e13"
+      },
+      {
+        "boundary": "target_create_before_ledger_ack",
+        "passed": true,
+        "crash_exit_code": 99,
+        "cursor_after_crash": "2026-11-18T12:00:00Z",
+        "active_batch_after_crash": true,
+        "goals_after_crash": 1,
+        "cursor_after_recovery": "2026-11-18T12:01:00Z",
+        "goals_after_recovery": 1,
+        "goal_created_events": 1,
+        "duplicate_goals": 0,
+        "recovery_result": {
+          "batch_id": "urt-batch-45d074808ac7608d7923aa9af2774ed2216ac48455e3ac3a3036c7a9df70194b",
+          "after": "2026-11-18T12:00:00Z",
+          "before": "2026-11-18T12:01:00Z",
+          "terminal_replay": false,
+          "planned": 1,
+          "submitted": 0,
+          "replayed": 0,
+          "recovered": 1,
+          "decisions": {
+            "submit": 1,
+            "expired": 0,
+            "skipped": 0,
+            "coalesced": 0
+          }
+        },
+        "manifest_digest": "fdb9b69a549b6befc716d91059953a42d5d2865a668595c8e6e7a3a5408c7cb4"
+      },
+      {
+        "boundary": "ledger_ack_before_cursor_complete",
+        "passed": true,
+        "crash_exit_code": 99,
+        "cursor_after_crash": "2026-11-18T12:00:00Z",
+        "active_batch_after_crash": true,
+        "goals_after_crash": 1,
+        "cursor_after_recovery": "2026-11-18T12:01:00Z",
+        "goals_after_recovery": 1,
+        "goal_created_events": 1,
+        "duplicate_goals": 0,
+        "recovery_result": {
+          "batch_id": "urt-batch-4e8a11703f16faeced5610774caba960baf4affdff946d0ef5f5c55aaf285abe",
+          "after": "2026-11-18T12:00:00Z",
+          "before": "2026-11-18T12:01:00Z",
+          "terminal_replay": true,
+          "planned": 1,
+          "submitted": 0,
+          "replayed": 1,
+          "recovered": 0,
+          "decisions": {
+            "submit": 1,
+            "expired": 0,
+            "skipped": 0,
+            "coalesced": 0
+          }
+        },
+        "manifest_digest": "0051d523f55facfc41990b9f763035d928eea578892aec05e28971edd10bb4bd"
+      },
+      {
+        "boundary": "after_cursor_complete",
+        "passed": true,
+        "crash_exit_code": 99,
+        "cursor_after_crash": "2026-11-18T12:01:00Z",
+        "active_batch_after_crash": false,
+        "goals_after_crash": 1,
+        "cursor_after_recovery": "2026-11-18T12:01:31Z",
+        "goals_after_recovery": 1,
+        "goal_created_events": 1,
+        "duplicate_goals": 0,
+        "recovery_result": {
+          "batch_id": "urt-batch-4e855d5b9c9cdec023353f00791d99b1839f7cef72bcc653303d97643730e8db",
+          "after": "2026-11-18T12:01:00Z",
+          "before": "2026-11-18T12:01:31Z",
+          "terminal_replay": false,
+          "planned": 0,
+          "submitted": 0,
+          "replayed": 0,
+          "recovered": 0,
+          "decisions": {
+            "submit": 0,
+            "expired": 0,
+            "skipped": 0,
+            "coalesced": 0
+          }
+        },
+        "manifest_digest": "8a69927966950cd95cb7bbb9ee751902ea11447d72ea21ab925027afa60b4205"
+      }
+    ]
+  },
+  "lease_fencing_and_unlocked_sink": {
+    "passed": true,
+    "sqlite_write_lock_free_during_sink": true,
+    "overlapping_active_lease_stop_reason": "busy",
+    "takeover_fence": 2,
+    "stale_worker_error_code": "materializer_lease_lost",
+    "goals_created": 1
+  },
+  "clock_horizon_mutation_and_unconfirmed_blocking": {
+    "passed": true,
+    "forward_jump_stop_reason": "max_batches",
+    "backward_jump_rewound": false,
+    "empty_window_resumed_total_goals": 2,
+    "mutated_same_id_error_code": "binding_conflict",
+    "unconfirmed_late_error_code": "delivery_unconfirmed",
+    "unconfirmed_blocking_count": 1,
+    "urt003_upgraded_receipts": 1,
+    "urt003_post_upgrade_manifest_consistent": true
+  },
+  "batch_supervision_benchmark": {
+    "passed": true,
+    "batches_completed": 10,
+    "goals_submitted": 10,
+    "store_identity": {
+      "schema": "autodo.store-identity/v1",
+      "database_uuid": "3d17cd39-a8b2-4dd7-a8b0-1f4783d13027",
+      "generation": 1
+    },
+    "batch_seconds": 60,
+    "lease_seconds": 30,
+    "min_ms": 97.556,
+    "p50_ms": 114.97,
+    "p95_ms": 695.493,
+    "max_ms": 695.493,
+    "total_ms": 1829.007,
+    "manifest_consistent": true
+  },
+  "non_claims": {
+    "goal_execution": "handoff_only_zero_actions_dispatched",
+    "live_model_inference": "not_run",
+    "gpu_hardware_telemetry": "not_run",
+    "external_network_effects": "none"
+  }
+}
