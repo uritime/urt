@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from contextlib import closing
 import sqlite3
 import subprocess
 import sys
@@ -667,7 +668,7 @@ class TzdbMigrationTests(unittest.TestCase):
         )
 
         # Neither plan submission created any goal in real Store
-        with sqlite3.connect(autodo_db.as_uri() + "?mode=ro", uri=True) as db:
+        with closing(sqlite3.connect(autodo_db.as_uri() + "?mode=ro", uri=True)) as db, db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM goals").fetchone()[0], 1)
 
         v3_cfg = _materializer_cfg(
@@ -684,7 +685,7 @@ class TzdbMigrationTests(unittest.TestCase):
         self.assertEqual(ledger.deliveries("real-war-v1"), v1_rows_before)
         self.assertEqual(sink.get_goal(v1_goal_id), v1_goal_before)
         self.assertEqual(len(ledger.deliveries("real-war-v3")), 1)
-        with sqlite3.connect(autodo_db.as_uri() + "?mode=ro", uri=True) as db:
+        with closing(sqlite3.connect(autodo_db.as_uri() + "?mode=ro", uri=True)) as db, db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM goals").fetchone()[0], 2)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM actions").fetchone()[0], 0)
 

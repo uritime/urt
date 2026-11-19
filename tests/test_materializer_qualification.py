@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from contextlib import closing
 import sqlite3
 import subprocess
 import sys
@@ -86,7 +87,7 @@ class ThreeStoreManifestOfflineTests(unittest.TestCase):
         self.assertEqual(sym.exception.code, "materializer_path")
 
         foreign = self.dir / "foreign.db"
-        with sqlite3.connect(foreign) as db:
+        with closing(sqlite3.connect(foreign)) as db, db:
             db.execute("CREATE TABLE other(x TEXT)")
         before = foreign.read_bytes()
         with self.assertRaises(URTError) as schema_err:

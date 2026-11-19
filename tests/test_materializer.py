@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+from contextlib import closing
 import sqlite3
 import threading
 import unittest
@@ -439,13 +440,13 @@ class MaterializerTests(unittest.TestCase):
 
     def test_unknown_database_and_changed_schema_are_left_unchanged(self):
         foreign = self.path / "foreign.sqlite"
-        with sqlite3.connect(foreign) as db:
+        with closing(sqlite3.connect(foreign)) as db, db:
             db.execute("CREATE TABLE unrelated(data TEXT)")
         before = foreign.read_bytes()
         self.assert_error("materializer_schema", Materializer, foreign, self.config())
         self.assertEqual(foreign.read_bytes(), before)
         m = self.materializer()
-        with sqlite3.connect(self.state_path) as db:
+        with closing(sqlite3.connect(self.state_path)) as db, db:
             db.execute("UPDATE meta SET value='999' WHERE key='schema_version'")
         before = self.state_path.read_bytes()
         self.assert_error("materializer_schema", self.tick, m)
@@ -458,7 +459,7 @@ class MaterializerTests(unittest.TestCase):
         def race(candidate):
             if candidate == self.state_path and not state["injected"]:
                 state["injected"] = True
-                with sqlite3.connect(self.state_path) as db:
+                with closing(sqlite3.connect(self.state_path)) as db, db:
                     db.execute("CREATE TABLE foreign_data(payload TEXT)")
                 state["hash"] = hashlib.sha256(self.state_path.read_bytes()).hexdigest()
                 return False

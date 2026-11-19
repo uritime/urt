@@ -6,7 +6,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import closing, redirect_stdout
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -321,7 +321,7 @@ class URT006RecoveryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             foreign = root / "foreign.sqlite3"
-            with sqlite3.connect(foreign) as db:
+            with closing(sqlite3.connect(foreign)) as db, db:
                 db.execute("CREATE TABLE unrelated(x TEXT)")
                 db.commit()
             foreign_bytes = foreign.read_bytes()
@@ -332,7 +332,7 @@ class URT006RecoveryTests(unittest.TestCase):
             self.assertFalse((root / "w1" / "backup").exists())
 
             unk_reg = root / "unk_reg.sqlite3"
-            with sqlite3.connect(unk_reg) as db:
+            with closing(sqlite3.connect(unk_reg)) as db, db:
                 db.execute("CREATE TABLE urt_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
                 db.execute("INSERT INTO urt_meta VALUES('schema_version','99')")
                 db.commit()

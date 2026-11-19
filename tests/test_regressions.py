@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+from contextlib import closing
 import sqlite3
 import unittest
 from pathlib import Path
@@ -63,7 +64,7 @@ class RegistryRegressionTests(unittest.TestCase):
                 registry = Registry(path)
                 registry.put(_INSTANT)
                 registry.put_anchor("urn:test:existing-event", "2026-11-18T08:00:00Z", evidence="existing record")
-                with sqlite3.connect(path) as db:
+                with closing(sqlite3.connect(path)) as db, db:
                     db.execute("UPDATE urt_meta SET value='999' WHERE key='schema_version'")
                 before = _sha256(path)
 
@@ -74,7 +75,7 @@ class RegistryRegressionTests(unittest.TestCase):
                         registry.put_anchor("urn:test:new-event", "2026-11-18T10:00:00Z")
                 self.assertEqual(raised.exception.code, "registry_version")
                 self.assertEqual(_sha256(path), before, "Version refusal must leave existing database bytes intact")
-                with sqlite3.connect(path) as db:
+                with closing(sqlite3.connect(path)) as db, db:
                     self.assertEqual(db.execute("SELECT value FROM urt_meta WHERE key='schema_version'").fetchone()[0], "999")
                     self.assertEqual(db.execute("SELECT COUNT(*) FROM references_store").fetchone()[0], 1)
                     self.assertEqual(db.execute("SELECT COUNT(*) FROM anchors_store").fetchone()[0], 1)
@@ -87,7 +88,7 @@ class RegistryRegressionTests(unittest.TestCase):
 
             def inject_foreign_database():
                 state["injected"] = True
-                with sqlite3.connect(path) as db:
+                with closing(sqlite3.connect(path)) as db, db:
                     db.execute("CREATE TABLE foreign_data(payload TEXT NOT NULL)")
                     db.execute("INSERT INTO foreign_data VALUES('preserve this foreign record')")
                 state["sha256"] = _sha256(path)
@@ -113,7 +114,7 @@ class RegistryRegressionTests(unittest.TestCase):
             self.assertTrue(state["injected"], "The controlled creator race must actually occur")
             self.assertIn(raised.exception.code, {"registry_version", "registry_corrupt", "registry_exists", "registry_path"})
             self.assertEqual(_sha256(path), state["sha256"], "An unknown database must not receive URT DDL")
-            with sqlite3.connect(path) as db:
+            with closing(sqlite3.connect(path)) as db, db:
                 self.assertEqual(db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall(),
                                  [("foreign_data",)])
                 self.assertEqual(db.execute("SELECT payload FROM foreign_data").fetchone()[0],
@@ -122,7 +123,7 @@ class RegistryRegressionTests(unittest.TestCase):
     def test_declared_v1_with_malformed_tables_is_rejected_before_use(self):
         with TemporaryDirectory(prefix="urt-malformed-schema-") as directory:
             path = Path(directory) / "registry.sqlite"
-            with sqlite3.connect(path) as db:
+            with closing(sqlite3.connect(path)) as db, db:
                 db.execute("CREATE TABLE urt_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
                 db.execute("INSERT INTO urt_meta VALUES('schema_version','1')")
                 db.execute("CREATE TABLE references_store(wrong TEXT)")

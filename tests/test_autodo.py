@@ -7,7 +7,7 @@ import tempfile
 import threading
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -234,7 +234,7 @@ class LedgerTests(unittest.TestCase):
         self.doc = rate(2); self.binding = binding(self.doc)
         rows = self.deliver(IdempotentSink())["deliveries"]
         ids = [r["goal_id"] for r in rows]
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("PRAGMA journal_mode=WAL")
         original = self.ledger._connection
         sizes = []
@@ -247,7 +247,7 @@ class LedgerTests(unittest.TestCase):
                     def execute(inner, sql, values):
                         sizes.append(len(values))
                         if len(sizes) == 2:
-                            with sqlite3.connect(path) as writer:
+                            with closing(sqlite3.connect(path)) as writer, writer:
                                 writer.execute("UPDATE bindings SET target_id='fixture:changed-after-snapshot'")
                         return db.execute(sql, values)
                 yield Proxy()
@@ -425,7 +425,7 @@ class LedgerTests(unittest.TestCase):
         sink = IdempotentSink()
         with self.assertRaises(URTError): self.deliver(sink, now=50)
         self.assertEqual([], self.ledger.deliveries()); self.assertEqual(0, sink.calls)
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             self.assertEqual(0, db.execute("SELECT COUNT(*) FROM bindings").fetchone()[0])
 
     def test_invalid_receipt_is_never_acknowledged(self):
@@ -451,19 +451,19 @@ class LedgerTests(unittest.TestCase):
 
     def test_future_schema_guard_does_not_change_database(self):
         path = Path(self.tmp.name) / "future.db"
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             db.execute("CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
             db.executemany("INSERT INTO meta VALUES(?,?)", [("kind", "urt.autodo-delivery-ledger"), ("schema_version", "999")])
         before = path.read_bytes()
         with self.assertRaises(URTError) as caught: DeliveryLedger(path)
         self.assertEqual("ledger_schema", caught.exception.code)
         self.assertEqual(before, path.read_bytes())
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             self.assertEqual([("meta",)], db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall())
             self.assertEqual("delete", db.execute("PRAGMA journal_mode").fetchone()[0])
 
     def test_unbound_legacy_ledger_is_not_auto_migrated_to_current_target(self):
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("UPDATE meta SET value='1' WHERE key='schema_version'")
         before = self.path.read_bytes()
         with self.assertRaises(URTError) as caught:
@@ -473,7 +473,7 @@ class LedgerTests(unittest.TestCase):
 
     def test_live_handle_refuses_version_drift_before_new_mutation(self):
         sink = IdempotentSink()
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("UPDATE meta SET value='999' WHERE key='schema_version'")
         before = self.path.read_bytes()
         with self.assertRaises(URTError) as caught:
@@ -481,7 +481,7 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual("ledger_schema", caught.exception.code)
         self.assertEqual(0, sink.calls)
         self.assertEqual(before, self.path.read_bytes())
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             self.assertEqual(0, db.execute("SELECT COUNT(*) FROM bindings").fetchone()[0])
             self.assertEqual(0, db.execute("SELECT COUNT(*) FROM deliveries").fetchone()[0])
         with self.assertRaises(URTError) as caught:
@@ -493,7 +493,7 @@ class LedgerTests(unittest.TestCase):
 
         def create_then_drift(spec, *, now):
             result = real.create_goal(spec, now=now)
-            with sqlite3.connect(self.path) as db:
+            with closing(sqlite3.connect(self.path)) as db, db:
                 db.execute("UPDATE meta SET value='999' WHERE key='schema_version'")
             return result
 
@@ -502,7 +502,7 @@ class LedgerTests(unittest.TestCase):
             self.deliver(sink)
         self.assertEqual("ledger_schema", caught.exception.code)
         self.assertEqual(1, len(real.goals))
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             row = db.execute("SELECT status,attempts,receipt,last_error FROM deliveries").fetchone()
             self.assertEqual(("unconfirmed", 1, None, None), row)
             self.assertEqual("999", db.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()[0])
@@ -512,7 +512,7 @@ class LedgerTests(unittest.TestCase):
             with self.subTest(table=table):
                 path = Path(self.tmp.name) / ("malformed-" + table + ".db")
                 live = DeliveryLedger(path)
-                with sqlite3.connect(path) as db:
+                with closing(sqlite3.connect(path)) as db, db:
                     db.execute(f"ALTER TABLE {table} RENAME COLUMN {column} TO broken_column")
                 before = path.read_bytes()
                 with self.assertRaises(URTError) as caught:
@@ -534,7 +534,7 @@ class LedgerTests(unittest.TestCase):
             fd = native_open(filename, flags, mode)
             # The competing writer wins after O_EXCL reservation but before
             # ledger BEGIN IMMEDIATE.  The locked guard must re-check reality.
-            with sqlite3.connect(filename) as db:
+            with closing(sqlite3.connect(filename)) as db, db:
                 db.execute("CREATE TABLE foreign_data(value TEXT NOT NULL)")
                 db.execute("INSERT INTO foreign_data VALUES('preserve this')")
             snapshot.append(Path(filename).read_bytes())
@@ -545,7 +545,7 @@ class LedgerTests(unittest.TestCase):
                 DeliveryLedger(path)
         self.assertEqual("ledger_schema", caught.exception.code)
         self.assertEqual(snapshot[0], path.read_bytes())
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             self.assertEqual([("foreign_data",)], db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall())
             self.assertEqual("preserve this", db.execute("SELECT value FROM foreign_data").fetchone()[0])
             self.assertEqual("delete", db.execute("PRAGMA journal_mode").fetchone()[0])
@@ -554,7 +554,7 @@ class LedgerTests(unittest.TestCase):
         for version in ("999", "1"):
             with self.subTest(version=version):
                 path = Path(self.tmp.name) / ("autodo-" + version + ".db")
-                with sqlite3.connect(path) as db:
+                with closing(sqlite3.connect(path)) as db, db:
                     db.execute("CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
                     db.execute("INSERT INTO meta VALUES('schema_version',?)", (version,))
                 before = path.read_bytes()
@@ -562,7 +562,7 @@ class LedgerTests(unittest.TestCase):
                     preflight_autodo_store(path)
                 self.assertEqual("autodo_schema", caught.exception.code)
                 self.assertEqual(before, path.read_bytes())
-                with sqlite3.connect(path) as db:
+                with closing(sqlite3.connect(path)) as db, db:
                     self.assertEqual("delete", db.execute("PRAGMA journal_mode").fetchone()[0])
 
     def test_autodo_preflight_new_path_does_not_create_file_or_directory(self):

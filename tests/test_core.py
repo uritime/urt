@@ -1,4 +1,5 @@
 import base64
+from contextlib import closing
 import json
 import tempfile
 import unittest
@@ -82,7 +83,7 @@ class ReferenceTests(unittest.TestCase):
             r.put_anchor("urn:uuid:00d8bc11-82fd-4dc7-b0d7-c33fd101d25a", instant()["at"], evidence="fixture-event")
             with self.assertRaisesRegex(URTError,"anchor_conflict"):
                 r.put_anchor("urn:uuid:00d8bc11-82fd-4dc7-b0d7-c33fd101d25a", "2026-11-18T12:01:00Z", evidence="fixture-event")
-            with sqlite3.connect(path) as db:
+            with closing(sqlite3.connect(path)) as db, db:
                 db.execute("UPDATE references_store SET body=? WHERE uri=?", (json.dumps(instant("2026-11-18T13:00:00Z")),uri))
             with self.assertRaisesRegex(URTError,"reference_mismatch"):r.get(uri)
 
@@ -90,7 +91,7 @@ class ReferenceTests(unittest.TestCase):
         import sqlite3
         with tempfile.TemporaryDirectory() as d:
             path=Path(d)/"future.db"
-            with sqlite3.connect(path) as db:
+            with closing(sqlite3.connect(path)) as db, db:
                 db.execute("CREATE TABLE urt_meta(key TEXT PRIMARY KEY,value TEXT)")
                 db.execute("INSERT INTO urt_meta VALUES('schema_version','999')")
             before=path.read_bytes()
