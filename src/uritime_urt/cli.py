@@ -163,6 +163,17 @@ def parser():
     initialize.add_argument("--config", required=True); initialize.add_argument("--state", required=True)
     inspect = jobs.add_parser("status", help="Read cursor, active batch and lease without creating missing state")
     inspect.add_argument("--state", required=True)
+    inspect_manifest = jobs.add_parser(
+        "inspect-manifest", help="Inspect Materializer, DeliveryLedger, and optional Autodo Store read-only"
+    )
+    inspect_manifest.add_argument("--state", required=True)
+    inspect_manifest.add_argument("--ledger", required=True)
+    inspect_manifest.add_argument("--autodo-db")
+    inspect_manifest.add_argument("--output")
+    qualify_mat = jobs.add_parser(
+        "qualify", help="Run URT-002 multiprocess fault-injection and latency qualification"
+    )
+    qualify_mat.add_argument("--output")
     for name in ("tick", "run"):
         job = jobs.add_parser(name)
         job.add_argument("--state", required=True); job.add_argument("--ledger", required=True)
@@ -218,6 +229,14 @@ def _materializer_command(args):
         return
     if command == "status":
         _emit(Materializer(args.state).status())
+        return
+    if command == "inspect-manifest":
+        from .materializer_qualification import inspect_three_store_manifest
+        _emit(inspect_three_store_manifest(args.state, args.ledger, args.autodo_db), args.output)
+        return
+    if command == "qualify":
+        from .materializer_qualification import run_materializer_qualification
+        _emit(run_materializer_qualification(), args.output)
         return
     if command == "run":
         if not 0.05 <= args.poll_seconds <= 60 or (args.max_ticks is not None and args.max_ticks < 1):

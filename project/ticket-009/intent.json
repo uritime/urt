@@ -1,0 +1,107 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-009",
+  "summary": "Qualify durable URT horizon materializer and 3-store manifest (URT-002)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-009/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "evidence/urt-002-materializer-qualification.json",
+    "src/uritime_urt/cli.py",
+    "src/uritime_urt/materializer_qualification.py",
+    "tests/test_materializer_qualification.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "14825f6947238174b3cc4958ac665716a9e98c78",
+    "targetBranch": "main",
+    "outcome": "Deliver read-only 3-store Materializer/DeliveryLedger/Autodo-Store manifest inspection, CLI subcommands (urt materializer inspect-manifest and qualify), multiprocess SQLite fault-injection across all 4 commit boundaries, fencing/unlocked-sink/clock-jump/mutation-rejection/latency qualification against real Autodo Store, tests, and committed qualification evidence for URT-002.",
+    "nonGoals": [
+      "Do not modify core Materializer or DeliveryLedger SQLite schemas, URT v1 canonical hashes, docs/**, pyproject.toml, or uritime/autodo source files.",
+      "Do not execute generated operations, invoke local/cloud LLM inference, or emit external network side effects."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 60,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep existing Materializer and DeliveryLedger contracts untouched as the baseline. Reuse uritime_urt._sqlite.sqlite_connection in mode=ro for the 3-store manifest inspector, run multiprocess OS-exit fault injection via python -m uritime_urt.materializer_qualification --fault-worker across all 4 commit boundaries against real SQLite and real Autodo Store, and expose inspect-manifest and qualify under urt materializer in cli.py.",
+      "components": [
+        {
+          "name": "materializer-qualification",
+          "paths": [
+            "src/uritime_urt/materializer_qualification.py",
+            "tests/test_materializer_qualification.py",
+            "evidence/urt-002-materializer-qualification.json"
+          ]
+        },
+        {
+          "name": "cli",
+          "paths": [
+            "src/uritime_urt/cli.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add `urt materializer inspect-manifest` and `urt materializer qualify` CLI subcommands."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit via protected delivery; no schema migrations are introduced."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m unittest discover -s tests -p test_materializer_qualification.py -v"
+        ],
+        "evidence": "Multiprocess crash-recovery across state_claim_commit, target_create_before_ledger_ack, ledger_ack_before_cursor_complete, and after_cursor_complete passes with zero duplicate logical goals."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m unittest discover -s tests -p test_*.py"
+        ],
+        "evidence": "Full URT suite plus real Autodo Store integration tests pass, covering unlocked sink SQLite writes, expired lease fencing, clock jumps, empty/partial windows, late ACK replay, mutated same-ID rejection, and 3-store manifest read-only diagnostics."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python -m uritime_urt materializer qualify --output evidence/urt-002-materializer-qualification.json"
+        ],
+        "evidence": "Committed URT-002 qualification report records real SQLite/Store identity, measured 10-batch latency stats, and explicit NOT_RUN non-claims for LLM/GPU/network."
+      },
+      {
+        "criterion": "AC-04",
+        "commands": [
+          "./project/governance-check.sh --base origin/main",
+          "node tools/urt_conformance_runner.mjs --manifest tests/vectors/conformance-v1.json --tzif-bundle tests/vectors/tzif-2026f.json"
+        ],
+        "evidence": "Managed governance gate, portable Node conformance runner, and independent Validator approval pass on exact head."
+      }
+    ]
+  }
+}
