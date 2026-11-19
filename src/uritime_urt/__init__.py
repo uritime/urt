@@ -6,6 +6,11 @@ from .intents import intent_digest, validate_temporal_intent, validate_temporal_
 from .links import bind_resource
 from .model import make_schedule, normalize
 from .occurrences import Occurrence, contains, expand
+from .plan_handoff import (
+    PlanHandoffController,
+    build_plan_handoff_binding,
+    build_plan_materializer_config,
+)
 from .references import parse_uri, to_uri
 from .registry import Registry
 from .relations import relate
@@ -49,5 +54,8 @@ __all__ = [
     "revise_plan_anchor_resolution",
     "selector_anchor_key",
     "validate_temporal_constraint_graph",
+    "PlanHandoffController",
+    "build_plan_handoff_binding",
+    "build_plan_materializer_config",
     "__version__",
 ]

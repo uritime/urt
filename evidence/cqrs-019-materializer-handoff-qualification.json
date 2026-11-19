@@ -1,0 +1,66 @@
+{
+  "backlog_issue": "semcod/planfile#422",
+  "fencing_and_cancellation_invariants": {
+    "cancellation_windows_and_remote_boundary": "DeliveryLedger.invalidate_binding and PlanHandoffController.cancel_plan block pending dispatches across staging, dispatch, and ack without deleting attempted rows; claim_url_rejection=True fails closed with unsupported_remote_fencing unless recipient_capabilities.remote_fencing_supported=True and remote_fence_verifier confirms fencing.",
+    "explicit_in_flight_reconciliation": "When remote fencing is unsupported, attempted/unconfirmed deliveries record disposition=explicit_readback_reconcile_required and reconcile explicitly via PlanHandoffController.reconcile_in_flight_deliveries / DeliveryLedger.recover_delivery.",
+    "handoff_pinning": "plan_handoff (urt.plan-handoff/v1) pins plan_id, plan_revision, resolution_digest, plan_owner, execution_owner, owner_generation, optional pinned_inputs, recipient_capabilities, and deterministic handoff_idempotency_key into Autodo Goal specs while preserving 100% compatibility when absent.",
+    "immutable_retirement": "Materializer.retire and PlanHandoffController.replace_plan_revision record urt.materializer-retirement/v1 in meta, advance jobs.fence, clear leases, fence in-flight LeaseSink workers with materializer_lease_lost, and keep retired config, config_digest, and cursor untouched across restarts.",
+    "target_and_generation_fencing": "StoreSink and DeliveryLedger enforce durable target_id (UUID+generation) across staging, dispatch, pre_create, and ack; Conflict exceptions on ownership/schedule map to URTError generation_fenced or handoff_conflict cleanly."
+  },
+  "item": "CQRS-019",
+  "ledger_schema_version": "2",
+  "materializer_schema_version": "1",
+  "module_metrics": {
+    "src/uritime_urt/__init__.py": {
+      "lines": 61,
+      "sha256": "5953d18149cd11342071f01eaddfcd38567fc1061c0c9c044942c17429e37efc"
+    },
+    "src/uritime_urt/autodo.py": {
+      "lines": 1412,
+      "sha256": "c8e59581ba449ad50be03f5515e50c998dfc6fbff9d419699e28f56c45865965"
+    },
+    "src/uritime_urt/materializer.py": {
+      "lines": 627,
+      "sha256": "3dfcea9b5df2ee42424dff1a74f64561efb222e12512c71e22603de07744b4ff"
+    },
+    "src/uritime_urt/plan_handoff.py": {
+      "lines": 537,
+      "sha256": "2316327d7ca1ff582c3169e24c5a06b26ee5c074638c1c0b1e499a4b7c7ad760"
+    },
+    "tests/test_cqrs_019_plan_handoff.py": {
+      "lines": 674,
+      "sha256": "90b6d09fd2631ad28c2e327a739b038010551b5481e6ec4d02164666420a03c4"
+    }
+  },
+  "non_claims": [
+    "Local SQLite and cross-repo unit tests do not establish live remote HTTP endpoint fencing, hosted GitHub Actions CI pass, or independent Validator merge approval."
+  ],
+  "runtime_dependencies": [
+    "rfc8785==0.1.4",
+    "tzdata==2026.6"
+  ],
+  "schema": "urt.cqrs-019.materializer-handoff-qualification/v1",
+  "ticket": "ticket-010",
+  "verification": {
+    "cqrs_019_targeted_suite": {
+      "errors": 0,
+      "failed": 0,
+      "includes_real_autodo_store": true,
+      "passed": 4,
+      "run": 4
+    },
+    "uritime_wave3_handoff_check": {
+      "failed": 0,
+      "passed": 4,
+      "run": 4,
+      "suite": "tests/test_cqrs_wave3_intent_monitor_handoff_cli.py"
+    },
+    "urt_full_suite": {
+      "errors": 0,
+      "failed": 0,
+      "includes_conformance_v1_python_node": true,
+      "passed": 198,
+      "run": 198
+    }
+  }
+}

@@ -24,6 +24,7 @@ from .timeutil import ensure_utc, format_instant, parse_instant
 
 _KIND = "urt.materializer-state"
 _VERSION = "1"
+_RETIREMENT_KEY_PREFIX = "retirement/v1:"
 _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 _DEFAULTS = {"anchors": {}, "batch_seconds": 60, "lookahead_seconds": 0,
              "limit": 100, "max_scan": 100000, "max_batches": 10, "lease_seconds": 30}
@@ -298,8 +299,76 @@ class Materializer:
                 batch = dict(row)
         return job, batch
 
+    def _retirement_key(self) -> str:
+        return _RETIREMENT_KEY_PREFIX + digest(self._config["id"])
+
+    def _retirement_row(self, db: sqlite3.Connection) -> dict | None:
+        row = db.execute("SELECT value FROM meta WHERE key=?", (self._retirement_key(),)).fetchone()
+        return json.loads(row[0]) if row is not None else None
+
+    def retirement(self) -> dict | None:
+        """Return the immutable retirement record if this materializer has been retired, else None."""
+        with self._connection() as db:
+            return self._retirement_row(db)
+
+    def retire(
+        self,
+        *,
+        reason: str,
+        now: datetime,
+        owner: str,
+        superseded_by_id: str | None = None,
+        next_plan_revision: int | None = None,
+    ) -> dict:
+        """Retire this immutable materializer cleanly, fencing any active lease without altering config or cursor."""
+        clean_reason = _text(reason, "reason", 512)
+        clean_owner = _text(owner, "owner")
+        clean_superseded = _text(superseded_by_id, "superseded_by_id") if superseded_by_id is not None else None
+        if next_plan_revision is not None:
+            _integer(next_plan_revision, "next_plan_revision", 1, 2**53 - 1)
+        now_iso = format_instant(ensure_utc(now))
+        with self._transaction() as db:
+            job = self._job(db)
+            existing = self._retirement_row(db)
+            if existing is not None:
+                if (
+                    existing.get("reason") == clean_reason
+                    and existing.get("owner") == clean_owner
+                    and existing.get("superseded_by_id") == clean_superseded
+                    and existing.get("next_plan_revision") == next_plan_revision
+                ):
+                    return existing
+                _fail(
+                    "materializer_retired",
+                    f"Materializer {self._config['id']!r} was already retired: {existing.get('reason')}",
+                )
+            new_fence = int(job["fence"]) + 1
+            record = {
+                "schema": "urt.materializer-retirement/v1",
+                "id": job["id"],
+                "config_digest": job["config_digest"],
+                "target_id": self._config["target_id"],
+                "cursor": format_instant(_instant(job["cursor_us"])),
+                "fence": new_fence,
+                "reason": clean_reason,
+                "retired_at": now_iso,
+                "owner": clean_owner,
+                "superseded_by_id": clean_superseded,
+                "next_plan_revision": next_plan_revision,
+            }
+            db.execute(
+                "UPDATE jobs SET fence=?, lease_owner=NULL, lease_until_us=NULL WHERE id=?",
+                (new_fence, job["id"]),
+            )
+            db.execute(
+                "INSERT INTO meta(key,value) VALUES(?,?)",
+                (self._retirement_key(), canonical_bytes(record).decode()),
+            )
+            return record
+
     def status(self) -> dict:
         job, batch = self._snapshot()
+        ret = self.retirement()
         active = None
         if batch:
             active = {"id": batch["id"], "sequence": batch["sequence"],
@@ -310,16 +379,22 @@ class Materializer:
                       "last_error": read_json(batch["last_error"]) if batch["last_error"] else None}
         lease = None if job["lease_owner"] is None else {
             "owner": job["lease_owner"], "until": format_instant(_instant(job["lease_until_us"])), "fence": job["fence"]}
-        return {"schema": "urt.materializer-status/v1", "id": job["id"], "config_digest": job["config_digest"],
-                "target_id": self._config["target_id"], "cursor": format_instant(_instant(job["cursor_us"])),
-                "completed_batches": job["sequence"], "active_batch": active, "lease": lease,
-                "fence": job["fence"], "ledger_path": job["ledger_path"],
-                "last_error": read_json(job["last_error"]) if job["last_error"] else None}
+        out = {"schema": "urt.materializer-status/v1", "id": job["id"], "config_digest": job["config_digest"],
+               "target_id": self._config["target_id"], "cursor": format_instant(_instant(job["cursor_us"])),
+               "completed_batches": job["sequence"], "active_batch": active, "lease": lease,
+               "fence": job["fence"], "ledger_path": job["ledger_path"],
+               "last_error": read_json(job["last_error"]) if job["last_error"] else None}
+        if ret is not None:
+            out["retirement"] = ret
+        return out
 
     def _claim(self, expected, batch, *, before_us, planned_ids, owner, now_us, ledger_path):
         lease_until = now_us + self._config["lease_seconds"] * 1000000
         _instant(lease_until)
         with self._transaction() as db:
+            ret = self._retirement_row(db)
+            if ret is not None:
+                _fail("materializer_retired", f"Materializer {self._config['id']!r} is retired: {ret.get('reason')}")
             job = self._job(db)
             if job["ledger_path"] is not None and job["ledger_path"] != ledger_path:
                 _fail("materializer_ledger_conflict", "Materializer was already bound to a different delivery ledger path")
@@ -362,6 +437,9 @@ class Materializer:
         with self._transaction() as db:
             if not self._matches(self._job(db), claim, now_us):
                 _fail("materializer_lease_lost", "Batch claim expired or was fenced before cursor commit")
+            ret = self._retirement_row(db)
+            if ret is not None:
+                _fail("materializer_retired", f"Materializer {self._config['id']!r} was retired before cursor commit")
             changed = db.execute("UPDATE jobs SET cursor_us=?,sequence=sequence+1,active_batch_id=NULL,"
                                  "lease_owner=NULL,lease_until_us=NULL,last_error=NULL "
                                  "WHERE id=? AND fence=? AND lease_owner=? AND active_batch_id=? AND cursor_us=?",
@@ -443,7 +521,7 @@ class Materializer:
         return result
 
     def tick(self, *, now: datetime, owner: str, ledger: DeliveryLedger, sink,
-             max_batches: int | None = None) -> dict:
+             max_batches: int | None = None, fence_check=None) -> dict:
         """Process at most max_batches finite horizons using the explicit now.
 
         Ordinary failures release this owner's lease but retain the exact batch.
@@ -457,6 +535,9 @@ class Materializer:
         owner = _text(owner, "owner")
         maximum = self._config["max_batches"] if max_batches is None else max_batches
         _integer(maximum, "max_batches", 1, self._config["max_batches"])
+        ret = self.retirement()
+        if ret is not None:
+            _fail("materializer_retired", f"Materializer {self._config['id']!r} is retired: {ret.get('reason')}")
         if _target(sink) != self._config["target_id"]:
             _fail("target_conflict", "Sink does not match the immutable materializer target")
         if not isinstance(ledger, DeliveryLedger):
@@ -518,10 +599,17 @@ class Materializer:
             wrapped = _LeaseSink(sink, lambda: self._check_lease(claim, lease_now()), self._config["target_id"])
             try:
                 self._check_lease(claim, lease_now())
+                if callable(fence_check):
+                    fence_check({
+                        "stage": "materializer_tick",
+                        "id": self._config["id"],
+                        "after": format_instant(after),
+                        "before": format_instant(before),
+                    })
                 outcome = terminal if terminal is not None else ledger.materialize(
                     self._config["binding"], self._config["descriptor"], after=after, before=before,
                     now=now, sink=wrapped, anchors=self._config["anchors"],
-                    limit=self._config["limit"], max_scan=self._config["max_scan"])
+                    limit=self._config["limit"], max_scan=self._config["max_scan"], fence_check=fence_check)
                 summary = self._verify_result(outcome, plan)
                 wrapped.target_id
                 self._complete(claim, summary, lease_now())
