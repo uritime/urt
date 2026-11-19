@@ -1,0 +1,141 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-007",
+  "summary": "Add controlled tzdb version diff and cutover planning (URT-004)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-007/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "evidence/urt-004-tzdb-migration-qualification.json",
+    "src/uritime_urt/cli.py",
+    "src/uritime_urt/recurrence.py",
+    "src/uritime_urt/tzdb_migration.py",
+    "tests/test_tzdb_migration.py",
+    "tests/vectors/tzif-synthetic-baseline.json",
+    "tests/vectors/tzif-synthetic-cutover.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "447f507e4a7b4d67c3bbaccbcd92f33218c67c89",
+    "outcome": "Explicit versioned local TZif catalog loader, multi-version isolated recurrence expansion, bounded read-only horizon diff, read-only Materializer/DeliveryLedger cutover & forward-revision rollback planner, CLI tzdb subcommands, synthetic & Warsaw/Lord Howe/Apia TZif vector bundles, tests, and qualification evidence.",
+    "complexity": "L",
+    "estimatedMinutes": 70,
+    "budgets": {
+      "maxImplementationFiles": 7,
+      "maxAffectedComponents": 4,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "nonGoals": [
+      "Do not modify docs/**, pyproject.toml, materializer.py, autodo.py, _sqlite.py, registry.py, or tests/test_regressions.py.",
+      "Do not rewrite historical descriptor hashes, occurrence IDs, Autodo goal IDs, or acknowledged receipts on cutover or rollback.",
+      "Do not call zoneinfo.reset_tzpath, fall back to host /usr/share/zoneinfo, or perform network/LLM I/O."
+    ],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep all TZif reads explicit and isolated per TzifSource instance via ZoneInfo.from_file(io.BytesIO(raw), key=tzid) with per-read SHA-256 verification, expose keyword-only tzif_source hooks in recurrence.py while preserving default wheel behavior, inspect Materializer/DeliveryLedger read-only via SQLite URI ?mode=ro in tzdb_migration.py, and model rollback strictly as a forward binding/materializer revision.",
+      "components": [
+        {
+          "name": "multi-version-recurrence-hook",
+          "paths": [
+            "src/uritime_urt/recurrence.py"
+          ]
+        },
+        {
+          "name": "tzdb-migration-engine",
+          "paths": [
+            "src/uritime_urt/tzdb_migration.py"
+          ]
+        },
+        {
+          "name": "tzdb-cli-commands",
+          "paths": [
+            "src/uritime_urt/cli.py"
+          ]
+        },
+        {
+          "name": "vectors-tests-and-evidence",
+          "paths": [
+            "tests/vectors/tzif-synthetic-baseline.json",
+            "tests/vectors/tzif-synthetic-cutover.json",
+            "tests/test_tzdb_migration.py",
+            "evidence/urt-004-tzdb-migration-qualification.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Optional keyword-only tzif_source parameter added to recurrence.py helpers (default None preserves existing behavior).",
+        "New module src/uritime_urt/tzdb_migration.py and CLI subcommands `urt tzdb diff`, `urt tzdb plan-cutover`, and `urt schedule --tzif`."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-007 PR; existing URT v1 core hashes, wheel tzdata behavior, and Materializer/DeliveryLedger schemas remain unchanged."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "TZ=Pacific/Kiritimati TZDIR=/nonexistent TZPATH=/nonexistent LC_ALL=C wellman run --root . -- python -m unittest tests/test_tzdb_migration.py -v"
+        ],
+        "evidence": "PASS: tzif-2026f.json (2026f), tzif-synthetic-baseline.json (2098a), tzif-synthetic-cutover.json (2099z), and urt.tzif-directory/v1 coexist in-process under hostile env with zoneinfo.TZPATH unchanged and fail-closed tzdb_mismatch / tzdb_hash_mismatch checks."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "wellman run --root . -- python -m unittest tests/test_tzdb_migration.py -v"
+        ],
+        "evidence": "PASS: diff_schedule_tzdb produces deterministic urt.tzdb-diff/v1 reports covering unchanged, shifted (delta_seconds and DST/offset cause), added, and removed occurrences, and raises occurrence_limit / scan_limit without partial results."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "AUTODO_SOURCE=../autodo wellman run --root . -- python -m unittest tests/test_tzdb_migration.py -v"
+        ],
+        "evidence": "PASS: forward cutover (2026f -> 2099z) and forward-revision rollback (2099z -> 2026f) produce new references/bindings while leaving historical DeliveryLedger rows, occurrence_ids, goal_ids, and IdempotentSink/StoreSink receipts byte-for-byte intact."
+      },
+      {
+        "criterion": "AC-04",
+        "commands": [
+          "wellman run --root . -- python -m unittest tests/test_tzdb_migration.py -v"
+        ],
+        "evidence": "PASS: missing old TZif, tampered sha256, non-schedule profile, nonexistent DTSTART gap under new source, duplicate binding/materializer IDs, and cutover_at < cursor are rejected before writing any output."
+      },
+      {
+        "criterion": "AC-05",
+        "commands": [
+          "wellman run --root . -- python -m unittest tests/test_tzdb_migration.py -v"
+        ],
+        "evidence": "PASS: read-only (?mode=ro) inspection blocks pending Materializer batches unless explicitly deferred past active_batch.before, always blocks unconfirmed deliveries, and submits 0 goals during CLI/Python previews (forbid_sdk guard verified)."
+      },
+      {
+        "criterion": "AC-06",
+        "commands": [
+          "wellman run --root . -- python -m unittest discover -s tests -p 'test_*.py' -v",
+          "AUTODO_SOURCE=../autodo wellman run --root . -- python -m unittest discover -s tests -p 'test_*.py' -v",
+          "./project/governance-check.sh --base origin/main",
+          "wellman check --root ."
+        ],
+        "evidence": "PASS: 183 tests standalone (158 passed, 25 optional AUTODO_SOURCE skipped) and 183/183 passed (0 skipped) with AUTODO_SOURCE=../autodo; real TZif byte digests and diff digests recorded in evidence/urt-004-tzdb-migration-qualification.json."
+      }
+    ]
+  }
+}

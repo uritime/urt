@@ -1,0 +1,2134 @@
+{
+  "categories": {
+    "descriptor": [
+      {
+        "contains": [
+          {
+            "at": "2026-11-18T12:00:00Z",
+            "expected": true
+          },
+          {
+            "at": "2026-11-18T12:00:00.000001Z",
+            "expected": false
+          }
+        ],
+        "description": "Positive offset instant normalizes to canonical UTC",
+        "document": {
+          "at": "2026-11-18T13:00:00+01:00",
+          "kind": "instant",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-11-18T12:00:00Z",
+          "before": "2026-11-18T12:00:01Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-11-18T12:00:00Z",
+              "end": null,
+              "nominal": null,
+              "occurrence_id": "urt:v1:occurrence:209a2277beee846240fb71bc8033f1598663f458b3081825ca271e07f6507f85",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:8e7e0029833538b44577f596c9a7f28f92bd7d8f669e21e6e397021f6300b875"
+            }
+          ]
+        },
+        "expected": {
+          "inline_uri": "urt:v1:instant:2026-11-18T12:00:00Z",
+          "jcs_hex": "7b226174223a22323032362d31312d31385431323a30303a30305a222c226b696e64223a22696e7374616e74222c22757274223a2231227d",
+          "jcs_utf8": "{\"at\":\"2026-11-18T12:00:00Z\",\"kind\":\"instant\",\"urt\":\"1\"}",
+          "normalized": {
+            "at": "2026-11-18T12:00:00Z",
+            "kind": "instant",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:8e7e0029833538b44577f596c9a7f28f92bd7d8f669e21e6e397021f6300b875",
+          "sha256": "8e7e0029833538b44577f596c9a7f28f92bd7d8f669e21e6e397021f6300b875"
+        },
+        "id": "desc-instant-offset-norm"
+      },
+      {
+        "description": "Year 0001 with microsecond trailing zero trimming",
+        "document": {
+          "at": "0001-01-01T00:00:00.100000Z",
+          "kind": "instant",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "0001-01-01T00:00:00Z",
+          "before": "0001-01-01T00:00:01Z",
+          "expected_occurrences": [
+            {
+              "due": "0001-01-01T00:00:00.1Z",
+              "end": null,
+              "nominal": null,
+              "occurrence_id": "urt:v1:occurrence:5345fdc45ce3a859176c9577d9ac8b069d45da6dd71c3a4e75a91fa760a914f4",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:94bcf46104cf351b468f76837e4a169b936ba1d69c7fee7b9af51517be4be184"
+            }
+          ]
+        },
+        "expected": {
+          "inline_uri": "urt:v1:instant:0001-01-01T00:00:00.1Z",
+          "jcs_hex": "7b226174223a22303030312d30312d30315430303a30303a30302e315a222c226b696e64223a22696e7374616e74222c22757274223a2231227d",
+          "jcs_utf8": "{\"at\":\"0001-01-01T00:00:00.1Z\",\"kind\":\"instant\",\"urt\":\"1\"}",
+          "normalized": {
+            "at": "0001-01-01T00:00:00.1Z",
+            "kind": "instant",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:94bcf46104cf351b468f76837e4a169b936ba1d69c7fee7b9af51517be4be184",
+          "sha256": "94bcf46104cf351b468f76837e4a169b936ba1d69c7fee7b9af51517be4be184"
+        },
+        "id": "desc-instant-micros-year-1"
+      },
+      {
+        "description": "RFC 9557 zone assertion matching pinned Europe/Warsaw summer offset",
+        "document": {
+          "at": "2026-07-08T14:00:00+02:00[!Europe/Warsaw]",
+          "kind": "instant",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-07-08T12:00:00Z",
+          "before": "2026-07-08T12:00:01Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-07-08T12:00:00Z",
+              "end": null,
+              "nominal": null,
+              "occurrence_id": "urt:v1:occurrence:e9f3257803759a4e9a0d64e3cb668d46098cc2349daf1d76ffc7dc5c628534f1",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:b416e926bedddd08be2769b02a73e9c10996f80708f25fa0290c96a8b399d029"
+            }
+          ]
+        },
+        "expected": {
+          "inline_uri": "urt:v1:instant:2026-07-08T12:00:00Z",
+          "jcs_hex": "7b226174223a22323032362d30372d30385431323a30303a30305a222c226b696e64223a22696e7374616e74222c22757274223a2231227d",
+          "jcs_utf8": "{\"at\":\"2026-07-08T12:00:00Z\",\"kind\":\"instant\",\"urt\":\"1\"}",
+          "normalized": {
+            "at": "2026-07-08T12:00:00Z",
+            "kind": "instant",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:b416e926bedddd08be2769b02a73e9c10996f80708f25fa0290c96a8b399d029",
+          "sha256": "b416e926bedddd08be2769b02a73e9c10996f80708f25fa0290c96a8b399d029"
+        },
+        "id": "desc-instant-rfc9557-zone"
+      },
+      {
+        "description": "RFC 9557 Z instant with zone hint does not assert local offset",
+        "document": {
+          "at": "2026-07-08T12:00:00Z[Europe/Warsaw]",
+          "kind": "instant",
+          "urt": "1"
+        },
+        "expected": {
+          "inline_uri": "urt:v1:instant:2026-07-08T12:00:00Z",
+          "jcs_hex": "7b226174223a22323032362d30372d30385431323a30303a30305a222c226b696e64223a22696e7374616e74222c22757274223a2231227d",
+          "jcs_utf8": "{\"at\":\"2026-07-08T12:00:00Z\",\"kind\":\"instant\",\"urt\":\"1\"}",
+          "normalized": {
+            "at": "2026-07-08T12:00:00Z",
+            "kind": "instant",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:b416e926bedddd08be2769b02a73e9c10996f80708f25fa0290c96a8b399d029",
+          "sha256": "b416e926bedddd08be2769b02a73e9c10996f80708f25fa0290c96a8b399d029"
+        },
+        "id": "desc-instant-rfc9557-z"
+      },
+      {
+        "contains": [
+          {
+            "at": "2026-11-18T12:00:00Z",
+            "expected": true
+          },
+          {
+            "at": "2026-11-18T12:59:59.999999Z",
+            "expected": true
+          },
+          {
+            "at": "2026-11-18T13:00:00Z",
+            "expected": false
+          }
+        ],
+        "description": "Half-open interval [start, end) normalized to UTC",
+        "document": {
+          "end": "2026-11-18T14:00:00+01:00",
+          "kind": "interval",
+          "start": "2026-11-18T13:00:00+01:00",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-11-18T12:00:00Z",
+          "before": "2026-11-18T13:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-11-18T12:00:00Z",
+              "end": "2026-11-18T13:00:00Z",
+              "nominal": null,
+              "occurrence_id": "urt:v1:occurrence:5299fcfc3e4334543aaa0993ce4848835f6c188ba75d2d02f87ab3b9ef952324",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:1090b284bb2100e3db988af5e6a95cb884efdab5401454a2ce91fe61956e3bf3"
+            }
+          ]
+        },
+        "expected": {
+          "inline_uri": "urt:v1:interval:2026-11-18T12:00:00Z/2026-11-18T13:00:00Z",
+          "jcs_hex": "7b22656e64223a22323032362d31312d31385431333a30303a30305a222c226b696e64223a22696e74657276616c222c227374617274223a22323032362d31312d31385431323a30303a30305a222c22757274223a2231227d",
+          "jcs_utf8": "{\"end\":\"2026-11-18T13:00:00Z\",\"kind\":\"interval\",\"start\":\"2026-11-18T12:00:00Z\",\"urt\":\"1\"}",
+          "normalized": {
+            "end": "2026-11-18T13:00:00Z",
+            "kind": "interval",
+            "start": "2026-11-18T12:00:00Z",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:1090b284bb2100e3db988af5e6a95cb884efdab5401454a2ce91fe61956e3bf3",
+          "sha256": "1090b284bb2100e3db988af5e6a95cb884efdab5401454a2ce91fe61956e3bf3"
+        },
+        "id": "desc-interval-half-open"
+      },
+      {
+        "contains": [
+          {
+            "anchors": {
+              "urn:uuid:00d8bc11-82fd-4dc7-b0d7-c33fd101d25a": "2026-11-18T12:00:00Z"
+            },
+            "at": "2026-11-18T13:30:00Z",
+            "expected": true
+          }
+        ],
+        "description": "Relative positive offset duration normalized to PT5400S",
+        "document": {
+          "anchor": "urn:uuid:00d8bc11-82fd-4dc7-b0d7-c33fd101d25a",
+          "kind": "relative",
+          "offset": "PT1H30M",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-11-18T12:00:00Z",
+          "anchors": {
+            "urn:uuid:00d8bc11-82fd-4dc7-b0d7-c33fd101d25a": "2026-11-18T12:00:00Z"
+          },
+          "before": "2026-11-18T14:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-11-18T13:30:00Z",
+              "end": null,
+              "nominal": null,
+              "occurrence_id": "urt:v1:occurrence:06350106a0623ba2132d61288ebe2438ec7211371a298d4b9d966ae7b709d174",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:eee0823f7b520973570cb3e977ad0d6338f6c81de46a059e2354d84a69cba0b9"
+            }
+          ]
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJhbmNob3IiOiJ1cm46dXVpZDowMGQ4YmMxMS04MmZkLTRkYzctYjBkNy1jMzNmZDEwMWQyNWEiLCJraW5kIjoicmVsYXRpdmUiLCJvZmZzZXQiOiJQVDU0MDBTIiwidXJ0IjoiMSJ9",
+          "jcs_hex": "7b22616e63686f72223a2275726e3a757569643a30306438626331312d383266642d346463372d623064372d633333666431303164323561222c226b696e64223a2272656c6174697665222c226f6666736574223a2250543534303053222c22757274223a2231227d",
+          "jcs_utf8": "{\"anchor\":\"urn:uuid:00d8bc11-82fd-4dc7-b0d7-c33fd101d25a\",\"kind\":\"relative\",\"offset\":\"PT5400S\",\"urt\":\"1\"}",
+          "normalized": {
+            "anchor": "urn:uuid:00d8bc11-82fd-4dc7-b0d7-c33fd101d25a",
+            "kind": "relative",
+            "offset": "PT5400S",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:eee0823f7b520973570cb3e977ad0d6338f6c81de46a059e2354d84a69cba0b9",
+          "sha256": "eee0823f7b520973570cb3e977ad0d6338f6c81de46a059e2354d84a69cba0b9"
+        },
+        "id": "desc-relative-positive"
+      },
+      {
+        "description": "Relative -PT0S normalizes to PT0S",
+        "document": {
+          "anchor": "tag:example.org,2026:deploy%20done",
+          "kind": "relative",
+          "offset": "-PT0S",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-11-18T12:00:00Z",
+          "anchors": {
+            "tag:example.org,2026:deploy%20done": "2026-11-18T12:00:00Z"
+          },
+          "before": "2026-11-18T12:00:01Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-11-18T12:00:00Z",
+              "end": null,
+              "nominal": null,
+              "occurrence_id": "urt:v1:occurrence:ca674fe669cd7461a65a8c3558b48502d7a73bac7fc91a914b5a0a4f92d7f4e5",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:9b971c807e2a629043cf6632236b85bb9beba3f8e4464de212a0a619c94c5bf7"
+            }
+          ]
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJhbmNob3IiOiJ0YWc6ZXhhbXBsZS5vcmcsMjAyNjpkZXBsb3klMjBkb25lIiwia2luZCI6InJlbGF0aXZlIiwib2Zmc2V0IjoiUFQwUyIsInVydCI6IjEifQ",
+          "jcs_hex": "7b22616e63686f72223a227461673a6578616d706c652e6f72672c323032363a6465706c6f79253230646f6e65222c226b696e64223a2272656c6174697665222c226f6666736574223a2250543053222c22757274223a2231227d",
+          "jcs_utf8": "{\"anchor\":\"tag:example.org,2026:deploy%20done\",\"kind\":\"relative\",\"offset\":\"PT0S\",\"urt\":\"1\"}",
+          "normalized": {
+            "anchor": "tag:example.org,2026:deploy%20done",
+            "kind": "relative",
+            "offset": "PT0S",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:9b971c807e2a629043cf6632236b85bb9beba3f8e4464de212a0a619c94c5bf7",
+          "sha256": "9b971c807e2a629043cf6632236b85bb9beba3f8e4464de212a0a619c94c5bf7"
+        },
+        "id": "desc-relative-neg-zero"
+      },
+      {
+        "description": "Rate COUNT=3 with duplicate EXDATE deduplication keeps ordinals [0, 2]",
+        "document": {
+          "count": 3,
+          "every": "PT10M",
+          "exdates": [
+            "2026-11-18T12:10:00+00:00",
+            "2026-11-18T12:10:00Z"
+          ],
+          "kind": "rate",
+          "start": "2026-11-18T12:00:00Z",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-11-18T11:00:00Z",
+          "before": "2026-11-18T13:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-11-18T12:00:00Z",
+              "end": null,
+              "nominal": null,
+              "occurrence_id": "urt:v1:occurrence:44161ff6675480d733baa8798929a8da3523d4ae044826bca8146c38134c662a",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:4e45b21daf0afb110f8ae27bfcd2b762db355ab3eaf512d859b17803ce47a1f2"
+            },
+            {
+              "due": "2026-11-18T12:20:00Z",
+              "end": null,
+              "nominal": null,
+              "occurrence_id": "urt:v1:occurrence:65f1b0571809486bcc17c140c01b6225bb7fce2502b4e32cf6fc78cc46849f2f",
+              "ordinal": 2,
+              "reference": "urt:v1:sha256:4e45b21daf0afb110f8ae27bfcd2b762db355ab3eaf512d859b17803ce47a1f2"
+            }
+          ]
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJjb3VudCI6MywiZXZlcnkiOiJQVDYwMFMiLCJleGRhdGVzIjpbIjIwMjYtMTEtMThUMTI6MTA6MDBaIl0sImtpbmQiOiJyYXRlIiwic3RhcnQiOiIyMDI2LTExLTE4VDEyOjAwOjAwWiIsInVydCI6IjEifQ",
+          "jcs_hex": "7b22636f756e74223a332c226576657279223a22505436303053222c2265786461746573223a5b22323032362d31312d31385431323a31303a30305a225d2c226b696e64223a2272617465222c227374617274223a22323032362d31312d31385431323a30303a30305a222c22757274223a2231227d",
+          "jcs_utf8": "{\"count\":3,\"every\":\"PT600S\",\"exdates\":[\"2026-11-18T12:10:00Z\"],\"kind\":\"rate\",\"start\":\"2026-11-18T12:00:00Z\",\"urt\":\"1\"}",
+          "normalized": {
+            "count": 3,
+            "every": "PT600S",
+            "exdates": [
+              "2026-11-18T12:10:00Z"
+            ],
+            "kind": "rate",
+            "start": "2026-11-18T12:00:00Z",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:4e45b21daf0afb110f8ae27bfcd2b762db355ab3eaf512d859b17803ce47a1f2",
+          "sha256": "4e45b21daf0afb110f8ae27bfcd2b762db355ab3eaf512d859b17803ce47a1f2"
+        },
+        "id": "desc-rate-count-exdate"
+      },
+      {
+        "description": "Rate UNTIL is inclusive",
+        "document": {
+          "every": "PT10M",
+          "kind": "rate",
+          "start": "2026-11-18T12:00:00Z",
+          "until": "2026-11-18T12:20:00Z",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-11-18T12:00:00Z",
+          "before": "2026-11-18T13:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-11-18T12:00:00Z",
+              "end": null,
+              "nominal": null,
+              "occurrence_id": "urt:v1:occurrence:10f9072c8b0ec6f2cb35688727ba8e54eb58d44112fedc22719f4bba66666c0b",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:83dd00d2804464eb9dc7dd372f5f50d21051e2e440870916637805bc2b3ec82c"
+            },
+            {
+              "due": "2026-11-18T12:10:00Z",
+              "end": null,
+              "nominal": null,
+              "occurrence_id": "urt:v1:occurrence:50fb370830c4befbbc46d6598416ef49f33ebbba3183902a51fd627c82d0a892",
+              "ordinal": 1,
+              "reference": "urt:v1:sha256:83dd00d2804464eb9dc7dd372f5f50d21051e2e440870916637805bc2b3ec82c"
+            },
+            {
+              "due": "2026-11-18T12:20:00Z",
+              "end": null,
+              "nominal": null,
+              "occurrence_id": "urt:v1:occurrence:ece0dd01e6423790274994b4f256cdfce2d020604c286979895684b48eab2b75",
+              "ordinal": 2,
+              "reference": "urt:v1:sha256:83dd00d2804464eb9dc7dd372f5f50d21051e2e440870916637805bc2b3ec82c"
+            }
+          ]
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJldmVyeSI6IlBUNjAwUyIsImtpbmQiOiJyYXRlIiwic3RhcnQiOiIyMDI2LTExLTE4VDEyOjAwOjAwWiIsInVudGlsIjoiMjAyNi0xMS0xOFQxMjoyMDowMFoiLCJ1cnQiOiIxIn0",
+          "jcs_hex": "7b226576657279223a22505436303053222c226b696e64223a2272617465222c227374617274223a22323032362d31312d31385431323a30303a30305a222c22756e74696c223a22323032362d31312d31385431323a32303a30305a222c22757274223a2231227d",
+          "jcs_utf8": "{\"every\":\"PT600S\",\"kind\":\"rate\",\"start\":\"2026-11-18T12:00:00Z\",\"until\":\"2026-11-18T12:20:00Z\",\"urt\":\"1\"}",
+          "normalized": {
+            "every": "PT600S",
+            "kind": "rate",
+            "start": "2026-11-18T12:00:00Z",
+            "until": "2026-11-18T12:20:00Z",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:83dd00d2804464eb9dc7dd372f5f50d21051e2e440870916637805bc2b3ec82c",
+          "sha256": "83dd00d2804464eb9dc7dd372f5f50d21051e2e440870916637805bc2b3ec82c"
+        },
+        "id": "desc-rate-until-inclusive"
+      },
+      {
+        "description": "Unbounded rate arithmetic O(1) far-seek from 1970 to 2026 under max_scan=3",
+        "document": {
+          "every": "PT1S",
+          "kind": "rate",
+          "start": "1970-01-01T00:00:00Z",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-11-18T12:00:00Z",
+          "before": "2026-11-18T12:00:02Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-11-18T12:00:00Z",
+              "end": null,
+              "nominal": null,
+              "occurrence_id": "urt:v1:occurrence:4918ccf2dd3aa7e6a02cd575ec01f1202811b809db7bb95077bbd5a19253778e",
+              "ordinal": 1795003200,
+              "reference": "urt:v1:sha256:153ee5011e669bc6eaf115bbf0977c0257171eafea09a55ed1a3cda9f9ed4227"
+            },
+            {
+              "due": "2026-11-18T12:00:01Z",
+              "end": null,
+              "nominal": null,
+              "occurrence_id": "urt:v1:occurrence:28d98711f45fc2a645d6efb93917cc67394527e2ecca8f943df086c7308549cb",
+              "ordinal": 1795003201,
+              "reference": "urt:v1:sha256:153ee5011e669bc6eaf115bbf0977c0257171eafea09a55ed1a3cda9f9ed4227"
+            }
+          ],
+          "max_scan": 3
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJldmVyeSI6IlBUMVMiLCJraW5kIjoicmF0ZSIsInN0YXJ0IjoiMTk3MC0wMS0wMVQwMDowMDowMFoiLCJ1cnQiOiIxIn0",
+          "jcs_hex": "7b226576657279223a2250543153222c226b696e64223a2272617465222c227374617274223a22313937302d30312d30315430303a30303a30305a222c22757274223a2231227d",
+          "jcs_utf8": "{\"every\":\"PT1S\",\"kind\":\"rate\",\"start\":\"1970-01-01T00:00:00Z\",\"urt\":\"1\"}",
+          "normalized": {
+            "every": "PT1S",
+            "kind": "rate",
+            "start": "1970-01-01T00:00:00Z",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:153ee5011e669bc6eaf115bbf0977c0257171eafea09a55ed1a3cda9f9ed4227",
+          "sha256": "153ee5011e669bc6eaf115bbf0977c0257171eafea09a55ed1a3cda9f9ed4227"
+        },
+        "id": "desc-rate-far-seek"
+      },
+      {
+        "description": "Recurrence vector: warsaw_gap_2026_count_not_consumed",
+        "document": {
+          "dtstart": "2026-03-28T02:30:00",
+          "kind": "schedule",
+          "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=3",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+          },
+          "tzid": "Europe/Warsaw",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-03-27T00:00:00Z",
+          "before": "2026-04-01T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-03-28T01:30:00Z",
+              "end": null,
+              "nominal": "2026-03-28T02:30:00",
+              "occurrence_id": "urt:v1:occurrence:c3d05516f8a65f0e06223e60a7b19915ce16af085929787a6558068bbad710f7",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:f3f250221f6f8604494f6b304c6333a45872c9795dcf6e155984508ec131178f"
+            },
+            {
+              "due": "2026-03-30T00:30:00Z",
+              "end": null,
+              "nominal": "2026-03-30T02:30:00",
+              "occurrence_id": "urt:v1:occurrence:e13f158b43602789b4b98e8f22b3c7f0da03ff139b6d10cdb7be7da63c8f678a",
+              "ordinal": 1,
+              "reference": "urt:v1:sha256:f3f250221f6f8604494f6b304c6333a45872c9795dcf6e155984508ec131178f"
+            },
+            {
+              "due": "2026-03-31T00:30:00Z",
+              "end": null,
+              "nominal": "2026-03-31T02:30:00",
+              "occurrence_id": "urt:v1:occurrence:326fa08dbbdadb977ca70665f8843627fcc9c57016019f0554fe90972a6b40eb",
+              "ordinal": 2,
+              "reference": "urt:v1:sha256:f3f250221f6f8604494f6b304c6333a45872c9795dcf6e155984508ec131178f"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAyNi0wMy0yOFQwMjozMDowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1EQUlMWTtJTlRFUlZBTD0xO0NPVU5UPTMiLCJ0emRiIjp7ImlhbmEiOiIyMDI2ZiIsInNoYTI1NiI6ImU4OGY1YTUxZjE2ODE1N2E0MWFjMmRkOGE0ZWUwZTlhODc5NDE5Yzg0YzYxMjJiNDc3MWIxYTJhMzNkOTNhNGMifSwidHppZCI6IkV1cm9wZS9XYXJzYXciLCJ1cnQiOiIxIn0",
+          "jcs_hex": "7b2264747374617274223a22323032362d30332d32385430323a33303a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4441494c593b494e54455256414c3d313b434f554e543d33222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2265383866356135316631363831353761343161633264643861346565306539613837393431396338346336313232623437373162316132613333643933613463227d2c22747a6964223a224575726f70652f576172736177222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2026-03-28T02:30:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=DAILY;INTERVAL=1;COUNT=3\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c\"},\"tzid\":\"Europe/Warsaw\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2026-03-28T02:30:00",
+            "kind": "schedule",
+            "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=3",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+            },
+            "tzid": "Europe/Warsaw",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:f3f250221f6f8604494f6b304c6333a45872c9795dcf6e155984508ec131178f",
+          "sha256": "f3f250221f6f8604494f6b304c6333a45872c9795dcf6e155984508ec131178f"
+        },
+        "id": "sched-rec-01-warsaw_gap_2026_count_not_consumed"
+      },
+      {
+        "description": "Recurrence vector: warsaw_gap_2027_count_not_consumed",
+        "document": {
+          "dtstart": "2027-03-27T02:30:00",
+          "kind": "schedule",
+          "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=3",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+          },
+          "tzid": "Europe/Warsaw",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2027-03-26T00:00:00Z",
+          "before": "2027-04-01T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2027-03-27T01:30:00Z",
+              "end": null,
+              "nominal": "2027-03-27T02:30:00",
+              "occurrence_id": "urt:v1:occurrence:3a344e82c139dcd66958121f411b908d00ea97076b7909c5baac08ef11cc5bbe",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:bf817c783d54594c2e3dcc8c3a61dfb953bdef80d5157d41bc0f3dd3f6217788"
+            },
+            {
+              "due": "2027-03-29T00:30:00Z",
+              "end": null,
+              "nominal": "2027-03-29T02:30:00",
+              "occurrence_id": "urt:v1:occurrence:27947ed435bb7ecebb41af496b429edea322db49d3cae5d30318607086db84e8",
+              "ordinal": 1,
+              "reference": "urt:v1:sha256:bf817c783d54594c2e3dcc8c3a61dfb953bdef80d5157d41bc0f3dd3f6217788"
+            },
+            {
+              "due": "2027-03-30T00:30:00Z",
+              "end": null,
+              "nominal": "2027-03-30T02:30:00",
+              "occurrence_id": "urt:v1:occurrence:ec364afffaf2c8641418231c4d6133d905e368243fc7c27f0d2fc693aa54c774",
+              "ordinal": 2,
+              "reference": "urt:v1:sha256:bf817c783d54594c2e3dcc8c3a61dfb953bdef80d5157d41bc0f3dd3f6217788"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAyNy0wMy0yN1QwMjozMDowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1EQUlMWTtJTlRFUlZBTD0xO0NPVU5UPTMiLCJ0emRiIjp7ImlhbmEiOiIyMDI2ZiIsInNoYTI1NiI6ImU4OGY1YTUxZjE2ODE1N2E0MWFjMmRkOGE0ZWUwZTlhODc5NDE5Yzg0YzYxMjJiNDc3MWIxYTJhMzNkOTNhNGMifSwidHppZCI6IkV1cm9wZS9XYXJzYXciLCJ1cnQiOiIxIn0",
+          "jcs_hex": "7b2264747374617274223a22323032372d30332d32375430323a33303a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4441494c593b494e54455256414c3d313b434f554e543d33222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2265383866356135316631363831353761343161633264643861346565306539613837393431396338346336313232623437373162316132613333643933613463227d2c22747a6964223a224575726f70652f576172736177222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2027-03-27T02:30:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=DAILY;INTERVAL=1;COUNT=3\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c\"},\"tzid\":\"Europe/Warsaw\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2027-03-27T02:30:00",
+            "kind": "schedule",
+            "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=3",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+            },
+            "tzid": "Europe/Warsaw",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:bf817c783d54594c2e3dcc8c3a61dfb953bdef80d5157d41bc0f3dd3f6217788",
+          "sha256": "bf817c783d54594c2e3dcc8c3a61dfb953bdef80d5157d41bc0f3dd3f6217788"
+        },
+        "id": "sched-rec-02-warsaw_gap_2027_count_not_consumed"
+      },
+      {
+        "description": "Recurrence vector: warsaw_fold_2026_first_only",
+        "document": {
+          "dtstart": "2026-10-24T02:30:00",
+          "kind": "schedule",
+          "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=3",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+          },
+          "tzid": "Europe/Warsaw",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-10-24T00:00:00Z",
+          "before": "2026-10-27T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-10-24T00:30:00Z",
+              "end": null,
+              "nominal": "2026-10-24T02:30:00",
+              "occurrence_id": "urt:v1:occurrence:dce7f395df11e0e09cc18287b4eafa61e1551c33c25c409fbcdadff55ff2b0f8",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:1419e910245f395c62c9bf3106dcbe6f799abcbee8b79ea6197842665ca0feae"
+            },
+            {
+              "due": "2026-10-25T00:30:00Z",
+              "end": null,
+              "nominal": "2026-10-25T02:30:00",
+              "occurrence_id": "urt:v1:occurrence:e6902d4277c317dd8b23bb3585a717308016368d5dadcd46d5d08958fd167dc8",
+              "ordinal": 1,
+              "reference": "urt:v1:sha256:1419e910245f395c62c9bf3106dcbe6f799abcbee8b79ea6197842665ca0feae"
+            },
+            {
+              "due": "2026-10-26T01:30:00Z",
+              "end": null,
+              "nominal": "2026-10-26T02:30:00",
+              "occurrence_id": "urt:v1:occurrence:b9d6c8174bf6e8e1ae7e785ab4b47a2449cccf5802b2f6b63a9176f84faa346f",
+              "ordinal": 2,
+              "reference": "urt:v1:sha256:1419e910245f395c62c9bf3106dcbe6f799abcbee8b79ea6197842665ca0feae"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAyNi0xMC0yNFQwMjozMDowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1EQUlMWTtJTlRFUlZBTD0xO0NPVU5UPTMiLCJ0emRiIjp7ImlhbmEiOiIyMDI2ZiIsInNoYTI1NiI6ImU4OGY1YTUxZjE2ODE1N2E0MWFjMmRkOGE0ZWUwZTlhODc5NDE5Yzg0YzYxMjJiNDc3MWIxYTJhMzNkOTNhNGMifSwidHppZCI6IkV1cm9wZS9XYXJzYXciLCJ1cnQiOiIxIn0",
+          "jcs_hex": "7b2264747374617274223a22323032362d31302d32345430323a33303a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4441494c593b494e54455256414c3d313b434f554e543d33222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2265383866356135316631363831353761343161633264643861346565306539613837393431396338346336313232623437373162316132613333643933613463227d2c22747a6964223a224575726f70652f576172736177222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2026-10-24T02:30:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=DAILY;INTERVAL=1;COUNT=3\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c\"},\"tzid\":\"Europe/Warsaw\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2026-10-24T02:30:00",
+            "kind": "schedule",
+            "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=3",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+            },
+            "tzid": "Europe/Warsaw",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:1419e910245f395c62c9bf3106dcbe6f799abcbee8b79ea6197842665ca0feae",
+          "sha256": "1419e910245f395c62c9bf3106dcbe6f799abcbee8b79ea6197842665ca0feae"
+        },
+        "id": "sched-rec-03-warsaw_fold_2026_first_only"
+      },
+      {
+        "description": "Recurrence vector: warsaw_fold_2027_first_only",
+        "document": {
+          "dtstart": "2027-10-30T02:30:00",
+          "kind": "schedule",
+          "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=3",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+          },
+          "tzid": "Europe/Warsaw",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2027-10-30T00:00:00Z",
+          "before": "2027-11-02T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2027-10-30T00:30:00Z",
+              "end": null,
+              "nominal": "2027-10-30T02:30:00",
+              "occurrence_id": "urt:v1:occurrence:2197c310b021842a454ab160c67c7d82a1e46fe9afc5f2d11b30ecb1b1e57925",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:2df3372c69219ee69a0328c4588be1c9e4894dc2d21d7547fac87d782345d691"
+            },
+            {
+              "due": "2027-10-31T00:30:00Z",
+              "end": null,
+              "nominal": "2027-10-31T02:30:00",
+              "occurrence_id": "urt:v1:occurrence:bd998efa771f004eb9e4181a095598fb7b0a91169ca8e8e5e6750387d1c01739",
+              "ordinal": 1,
+              "reference": "urt:v1:sha256:2df3372c69219ee69a0328c4588be1c9e4894dc2d21d7547fac87d782345d691"
+            },
+            {
+              "due": "2027-11-01T01:30:00Z",
+              "end": null,
+              "nominal": "2027-11-01T02:30:00",
+              "occurrence_id": "urt:v1:occurrence:f289b502566d6a17402976aa4df832ca9c822cc6f8b79f9323ef31e1250eae0a",
+              "ordinal": 2,
+              "reference": "urt:v1:sha256:2df3372c69219ee69a0328c4588be1c9e4894dc2d21d7547fac87d782345d691"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAyNy0xMC0zMFQwMjozMDowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1EQUlMWTtJTlRFUlZBTD0xO0NPVU5UPTMiLCJ0emRiIjp7ImlhbmEiOiIyMDI2ZiIsInNoYTI1NiI6ImU4OGY1YTUxZjE2ODE1N2E0MWFjMmRkOGE0ZWUwZTlhODc5NDE5Yzg0YzYxMjJiNDc3MWIxYTJhMzNkOTNhNGMifSwidHppZCI6IkV1cm9wZS9XYXJzYXciLCJ1cnQiOiIxIn0",
+          "jcs_hex": "7b2264747374617274223a22323032372d31302d33305430323a33303a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4441494c593b494e54455256414c3d313b434f554e543d33222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2265383866356135316631363831353761343161633264643861346565306539613837393431396338346336313232623437373162316132613333643933613463227d2c22747a6964223a224575726f70652f576172736177222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2027-10-30T02:30:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=DAILY;INTERVAL=1;COUNT=3\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c\"},\"tzid\":\"Europe/Warsaw\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2027-10-30T02:30:00",
+            "kind": "schedule",
+            "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=3",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+            },
+            "tzid": "Europe/Warsaw",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:2df3372c69219ee69a0328c4588be1c9e4894dc2d21d7547fac87d782345d691",
+          "sha256": "2df3372c69219ee69a0328c4588be1c9e4894dc2d21d7547fac87d782345d691"
+        },
+        "id": "sched-rec-04-warsaw_fold_2027_first_only"
+      },
+      {
+        "description": "Recurrence vector: spring_civil_day_has_23_elapsed_hours",
+        "document": {
+          "dtstart": "2026-03-28T09:00:00",
+          "kind": "schedule",
+          "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=2",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+          },
+          "tzid": "Europe/Warsaw",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-03-28T00:00:00Z",
+          "before": "2026-03-30T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-03-28T08:00:00Z",
+              "end": null,
+              "nominal": "2026-03-28T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:6f0b2425a9b29350573a59da06225e96c4b3de0dd133930fae4a2dc11bcd1eef",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:fe4e324ff4d2903f292f34297c2f5599bd0f36ba0278b78c081c61e4a9b05860"
+            },
+            {
+              "due": "2026-03-29T07:00:00Z",
+              "end": null,
+              "nominal": "2026-03-29T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:6fa6c3d54eca9393e8ac8f265e0fb7b85a2dc44e2358c7091acaf5f42aac03cc",
+              "ordinal": 1,
+              "reference": "urt:v1:sha256:fe4e324ff4d2903f292f34297c2f5599bd0f36ba0278b78c081c61e4a9b05860"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAyNi0wMy0yOFQwOTowMDowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1EQUlMWTtJTlRFUlZBTD0xO0NPVU5UPTIiLCJ0emRiIjp7ImlhbmEiOiIyMDI2ZiIsInNoYTI1NiI6ImU4OGY1YTUxZjE2ODE1N2E0MWFjMmRkOGE0ZWUwZTlhODc5NDE5Yzg0YzYxMjJiNDc3MWIxYTJhMzNkOTNhNGMifSwidHppZCI6IkV1cm9wZS9XYXJzYXciLCJ1cnQiOiIxIn0",
+          "jcs_hex": "7b2264747374617274223a22323032362d30332d32385430393a30303a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4441494c593b494e54455256414c3d313b434f554e543d32222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2265383866356135316631363831353761343161633264643861346565306539613837393431396338346336313232623437373162316132613333643933613463227d2c22747a6964223a224575726f70652f576172736177222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2026-03-28T09:00:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=DAILY;INTERVAL=1;COUNT=2\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c\"},\"tzid\":\"Europe/Warsaw\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2026-03-28T09:00:00",
+            "kind": "schedule",
+            "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=2",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+            },
+            "tzid": "Europe/Warsaw",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:fe4e324ff4d2903f292f34297c2f5599bd0f36ba0278b78c081c61e4a9b05860",
+          "sha256": "fe4e324ff4d2903f292f34297c2f5599bd0f36ba0278b78c081c61e4a9b05860"
+        },
+        "id": "sched-rec-05-spring_civil_day_has_23_elapsed_hours"
+      },
+      {
+        "description": "Recurrence vector: autumn_civil_day_has_25_elapsed_hours",
+        "document": {
+          "dtstart": "2026-10-24T09:00:00",
+          "kind": "schedule",
+          "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=2",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+          },
+          "tzid": "Europe/Warsaw",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-10-24T00:00:00Z",
+          "before": "2026-10-26T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-10-24T07:00:00Z",
+              "end": null,
+              "nominal": "2026-10-24T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:e333a126a40337044f5be8106f308152c5d47d5c375c15aae62cc5248929e64b",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:56104327f4458c8b2290a7bb0224f7cfc29c5b82925bd6982d55104b0660877a"
+            },
+            {
+              "due": "2026-10-25T08:00:00Z",
+              "end": null,
+              "nominal": "2026-10-25T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:01b816d86392a7310d58f3929b4298690c0616e8162de992ae655146bf1bbeb1",
+              "ordinal": 1,
+              "reference": "urt:v1:sha256:56104327f4458c8b2290a7bb0224f7cfc29c5b82925bd6982d55104b0660877a"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAyNi0xMC0yNFQwOTowMDowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1EQUlMWTtJTlRFUlZBTD0xO0NPVU5UPTIiLCJ0emRiIjp7ImlhbmEiOiIyMDI2ZiIsInNoYTI1NiI6ImU4OGY1YTUxZjE2ODE1N2E0MWFjMmRkOGE0ZWUwZTlhODc5NDE5Yzg0YzYxMjJiNDc3MWIxYTJhMzNkOTNhNGMifSwidHppZCI6IkV1cm9wZS9XYXJzYXciLCJ1cnQiOiIxIn0",
+          "jcs_hex": "7b2264747374617274223a22323032362d31302d32345430393a30303a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4441494c593b494e54455256414c3d313b434f554e543d32222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2265383866356135316631363831353761343161633264643861346565306539613837393431396338346336313232623437373162316132613333643933613463227d2c22747a6964223a224575726f70652f576172736177222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2026-10-24T09:00:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=DAILY;INTERVAL=1;COUNT=2\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c\"},\"tzid\":\"Europe/Warsaw\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2026-10-24T09:00:00",
+            "kind": "schedule",
+            "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=2",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+            },
+            "tzid": "Europe/Warsaw",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:56104327f4458c8b2290a7bb0224f7cfc29c5b82925bd6982d55104b0660877a",
+          "sha256": "56104327f4458c8b2290a7bb0224f7cfc29c5b82925bd6982d55104b0660877a"
+        },
+        "id": "sched-rec-06-autumn_civil_day_has_25_elapsed_hours"
+      },
+      {
+        "description": "Recurrence vector: monthly_31_skips_invalid_dates",
+        "document": {
+          "dtstart": "2026-01-31T09:00:00",
+          "kind": "schedule",
+          "rrule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31;COUNT=3",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93"
+          },
+          "tzid": "UTC",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-01-01T00:00:00Z",
+          "before": "2026-07-01T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-01-31T09:00:00Z",
+              "end": null,
+              "nominal": "2026-01-31T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:409e8385981fd3779ae040d237725e18ad92a95ed07e168e7164a3cd2c54857a",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:32dc526e002a90c2480e1b0537b407a8a1f51453af0f2ea7cb41885792b8118c"
+            },
+            {
+              "due": "2026-03-31T09:00:00Z",
+              "end": null,
+              "nominal": "2026-03-31T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:e303f294c4f8f3634d40c4ddca5f2ab76aedbf80928718aedc8b7f387fc6f325",
+              "ordinal": 1,
+              "reference": "urt:v1:sha256:32dc526e002a90c2480e1b0537b407a8a1f51453af0f2ea7cb41885792b8118c"
+            },
+            {
+              "due": "2026-05-31T09:00:00Z",
+              "end": null,
+              "nominal": "2026-05-31T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:4f5e8f330164fcbba31fea834078420a9524cf27d52727f00006a827de32b775",
+              "ordinal": 2,
+              "reference": "urt:v1:sha256:32dc526e002a90c2480e1b0537b407a8a1f51453af0f2ea7cb41885792b8118c"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAyNi0wMS0zMVQwOTowMDowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1NT05USExZO0lOVEVSVkFMPTE7QllNT05USERBWT0zMTtDT1VOVD0zIiwidHpkYiI6eyJpYW5hIjoiMjAyNmYiLCJzaGEyNTYiOiJmZGRjZTFlNjQ4YTE3MzJhYzI5YWZkOWExNjE1MWIyOTczY2RmMDgyZTdlYzBjNjkwZjdlNDJiZTZiNTk4YjkzIn0sInR6aWQiOiJVVEMiLCJ1cnQiOiIxIn0",
+          "jcs_hex": "7b2264747374617274223a22323032362d30312d33315430393a30303a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4d4f4e54484c593b494e54455256414c3d313b42594d4f4e54484441593d33313b434f554e543d33222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2266646463653165363438613137333261633239616664396131363135316232393733636466303832653765633063363930663765343262653662353938623933227d2c22747a6964223a22555443222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2026-01-31T09:00:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31;COUNT=3\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93\"},\"tzid\":\"UTC\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2026-01-31T09:00:00",
+            "kind": "schedule",
+            "rrule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31;COUNT=3",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93"
+            },
+            "tzid": "UTC",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:32dc526e002a90c2480e1b0537b407a8a1f51453af0f2ea7cb41885792b8118c",
+          "sha256": "32dc526e002a90c2480e1b0537b407a8a1f51453af0f2ea7cb41885792b8118c"
+        },
+        "id": "sched-rec-07-monthly_31_skips_invalid_dates"
+      },
+      {
+        "description": "Recurrence vector: monthly_negative_last_day",
+        "document": {
+          "dtstart": "2026-01-31T09:00:00",
+          "kind": "schedule",
+          "rrule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=-1;COUNT=3",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93"
+          },
+          "tzid": "UTC",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-01-01T00:00:00Z",
+          "before": "2026-04-01T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-01-31T09:00:00Z",
+              "end": null,
+              "nominal": "2026-01-31T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:65e42931fecd62bdef1c7defd1cfefb5aba45db494c1f7822f21bdccbd472ef2",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:61ffc8614d2650e08947eb7554a1058561c9e3cb1b2f7f8e477f3821a1be0ca8"
+            },
+            {
+              "due": "2026-02-28T09:00:00Z",
+              "end": null,
+              "nominal": "2026-02-28T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:33b3d1a6027ea192e418c1578b0e5c7959052359f24a98323bf893b8b17c200f",
+              "ordinal": 1,
+              "reference": "urt:v1:sha256:61ffc8614d2650e08947eb7554a1058561c9e3cb1b2f7f8e477f3821a1be0ca8"
+            },
+            {
+              "due": "2026-03-31T09:00:00Z",
+              "end": null,
+              "nominal": "2026-03-31T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:d5fd121173faca3526e806780eb16673945e84f6821428b859819d14c334976c",
+              "ordinal": 2,
+              "reference": "urt:v1:sha256:61ffc8614d2650e08947eb7554a1058561c9e3cb1b2f7f8e477f3821a1be0ca8"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAyNi0wMS0zMVQwOTowMDowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1NT05USExZO0lOVEVSVkFMPTE7QllNT05USERBWT0tMTtDT1VOVD0zIiwidHpkYiI6eyJpYW5hIjoiMjAyNmYiLCJzaGEyNTYiOiJmZGRjZTFlNjQ4YTE3MzJhYzI5YWZkOWExNjE1MWIyOTczY2RmMDgyZTdlYzBjNjkwZjdlNDJiZTZiNTk4YjkzIn0sInR6aWQiOiJVVEMiLCJ1cnQiOiIxIn0",
+          "jcs_hex": "7b2264747374617274223a22323032362d30312d33315430393a30303a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4d4f4e54484c593b494e54455256414c3d313b42594d4f4e54484441593d2d313b434f554e543d33222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2266646463653165363438613137333261633239616664396131363135316232393733636466303832653765633063363930663765343262653662353938623933227d2c22747a6964223a22555443222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2026-01-31T09:00:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=-1;COUNT=3\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93\"},\"tzid\":\"UTC\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2026-01-31T09:00:00",
+            "kind": "schedule",
+            "rrule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=-1;COUNT=3",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93"
+            },
+            "tzid": "UTC",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:61ffc8614d2650e08947eb7554a1058561c9e3cb1b2f7f8e477f3821a1be0ca8",
+          "sha256": "61ffc8614d2650e08947eb7554a1058561c9e3cb1b2f7f8e477f3821a1be0ca8"
+        },
+        "id": "sched-rec-08-monthly_negative_last_day"
+      },
+      {
+        "description": "Recurrence vector: selector_aliases_do_not_duplicate_or_consume_count",
+        "document": {
+          "dtstart": "2026-01-31T09:00:00",
+          "kind": "schedule",
+          "rrule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=-1,31;COUNT=3",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93"
+          },
+          "tzid": "UTC",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-01-01T00:00:00Z",
+          "before": "2026-04-01T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-01-31T09:00:00Z",
+              "end": null,
+              "nominal": "2026-01-31T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:036cffce278b80cf67eeaf5a8569e088eec82d697c7a0e1a89809f076e9278a6",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:fb7519c4b7b1f7d678229b1f151f81389e7bd88360a35e7e8aff8cf987090dad"
+            },
+            {
+              "due": "2026-02-28T09:00:00Z",
+              "end": null,
+              "nominal": "2026-02-28T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:d1c20314045b116eaed4be4a66404dbd4f1f5c6343d0d0fd7d1a90e668459fef",
+              "ordinal": 1,
+              "reference": "urt:v1:sha256:fb7519c4b7b1f7d678229b1f151f81389e7bd88360a35e7e8aff8cf987090dad"
+            },
+            {
+              "due": "2026-03-31T09:00:00Z",
+              "end": null,
+              "nominal": "2026-03-31T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:7f761642ca3b77c95748766f2fc4be6089db806100aaacb268a556c64fb5bee2",
+              "ordinal": 2,
+              "reference": "urt:v1:sha256:fb7519c4b7b1f7d678229b1f151f81389e7bd88360a35e7e8aff8cf987090dad"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAyNi0wMS0zMVQwOTowMDowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1NT05USExZO0lOVEVSVkFMPTE7QllNT05USERBWT0tMSwzMTtDT1VOVD0zIiwidHpkYiI6eyJpYW5hIjoiMjAyNmYiLCJzaGEyNTYiOiJmZGRjZTFlNjQ4YTE3MzJhYzI5YWZkOWExNjE1MWIyOTczY2RmMDgyZTdlYzBjNjkwZjdlNDJiZTZiNTk4YjkzIn0sInR6aWQiOiJVVEMiLCJ1cnQiOiIxIn0",
+          "jcs_hex": "7b2264747374617274223a22323032362d30312d33315430393a30303a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4d4f4e54484c593b494e54455256414c3d313b42594d4f4e54484441593d2d312c33313b434f554e543d33222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2266646463653165363438613137333261633239616664396131363135316232393733636466303832653765633063363930663765343262653662353938623933227d2c22747a6964223a22555443222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2026-01-31T09:00:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=-1,31;COUNT=3\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93\"},\"tzid\":\"UTC\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2026-01-31T09:00:00",
+            "kind": "schedule",
+            "rrule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=-1,31;COUNT=3",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93"
+            },
+            "tzid": "UTC",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:fb7519c4b7b1f7d678229b1f151f81389e7bd88360a35e7e8aff8cf987090dad",
+          "sha256": "fb7519c4b7b1f7d678229b1f151f81389e7bd88360a35e7e8aff8cf987090dad"
+        },
+        "id": "sched-rec-09-selector_aliases_do_not_duplicate_or_consume_count"
+      },
+      {
+        "description": "Recurrence vector: leap_day_every_twelve_months",
+        "document": {
+          "dtstart": "2024-02-29T09:00:00",
+          "kind": "schedule",
+          "rrule": "FREQ=MONTHLY;INTERVAL=12;BYMONTHDAY=29;COUNT=3",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93"
+          },
+          "tzid": "UTC",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2024-01-01T00:00:00Z",
+          "before": "2033-01-01T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2024-02-29T09:00:00Z",
+              "end": null,
+              "nominal": "2024-02-29T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:ec62b79cfa547a5f727de5a3efd9604055ca916b4e761cba78c9e6c2c8615ee6",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:346687aa31ee5a3e98a5477c2a2cb7bb283a398d7012ea6716c75a5c491b90b3"
+            },
+            {
+              "due": "2028-02-29T09:00:00Z",
+              "end": null,
+              "nominal": "2028-02-29T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:4c266fa91db63c899953bd286855a34eea527a726d717268885f31d368718b11",
+              "ordinal": 1,
+              "reference": "urt:v1:sha256:346687aa31ee5a3e98a5477c2a2cb7bb283a398d7012ea6716c75a5c491b90b3"
+            },
+            {
+              "due": "2032-02-29T09:00:00Z",
+              "end": null,
+              "nominal": "2032-02-29T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:0f543109e9195f8f4bc058e5149029f7a145c442600caeaf248cd3916e23435e",
+              "ordinal": 2,
+              "reference": "urt:v1:sha256:346687aa31ee5a3e98a5477c2a2cb7bb283a398d7012ea6716c75a5c491b90b3"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAyNC0wMi0yOVQwOTowMDowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1NT05USExZO0lOVEVSVkFMPTEyO0JZTU9OVEhEQVk9Mjk7Q09VTlQ9MyIsInR6ZGIiOnsiaWFuYSI6IjIwMjZmIiwic2hhMjU2IjoiZmRkY2UxZTY0OGExNzMyYWMyOWFmZDlhMTYxNTFiMjk3M2NkZjA4MmU3ZWMwYzY5MGY3ZTQyYmU2YjU5OGI5MyJ9LCJ0emlkIjoiVVRDIiwidXJ0IjoiMSJ9",
+          "jcs_hex": "7b2264747374617274223a22323032342d30322d32395430393a30303a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4d4f4e54484c593b494e54455256414c3d31323b42594d4f4e54484441593d32393b434f554e543d33222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2266646463653165363438613137333261633239616664396131363135316232393733636466303832653765633063363930663765343262653662353938623933227d2c22747a6964223a22555443222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2024-02-29T09:00:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=MONTHLY;INTERVAL=12;BYMONTHDAY=29;COUNT=3\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93\"},\"tzid\":\"UTC\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2024-02-29T09:00:00",
+            "kind": "schedule",
+            "rrule": "FREQ=MONTHLY;INTERVAL=12;BYMONTHDAY=29;COUNT=3",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93"
+            },
+            "tzid": "UTC",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:346687aa31ee5a3e98a5477c2a2cb7bb283a398d7012ea6716c75a5c491b90b3",
+          "sha256": "346687aa31ee5a3e98a5477c2a2cb7bb283a398d7012ea6716c75a5c491b90b3"
+        },
+        "id": "sched-rec-10-leap_day_every_twelve_months"
+      },
+      {
+        "description": "Recurrence vector: gregorian_century_2100_is_not_leap",
+        "document": {
+          "dtstart": "2096-02-29T09:00:00",
+          "kind": "schedule",
+          "rrule": "FREQ=MONTHLY;INTERVAL=12;BYMONTHDAY=29;COUNT=2",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93"
+          },
+          "tzid": "UTC",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2096-01-01T00:00:00Z",
+          "before": "2105-01-01T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2096-02-29T09:00:00Z",
+              "end": null,
+              "nominal": "2096-02-29T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:b0ab8d774f6d7f765f80f77cddd1de835e26587aebf572358137b75a85c36463",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:3f6c48117be9e19b13939260eb553521ffbbf3bf9e71ddc2239769fa99044654"
+            },
+            {
+              "due": "2104-02-29T09:00:00Z",
+              "end": null,
+              "nominal": "2104-02-29T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:fb4bde82a91834bba52ef4715814a57b4b52d46974b5aa3f2eb5dd99817bc17a",
+              "ordinal": 1,
+              "reference": "urt:v1:sha256:3f6c48117be9e19b13939260eb553521ffbbf3bf9e71ddc2239769fa99044654"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjA5Ni0wMi0yOVQwOTowMDowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1NT05USExZO0lOVEVSVkFMPTEyO0JZTU9OVEhEQVk9Mjk7Q09VTlQ9MiIsInR6ZGIiOnsiaWFuYSI6IjIwMjZmIiwic2hhMjU2IjoiZmRkY2UxZTY0OGExNzMyYWMyOWFmZDlhMTYxNTFiMjk3M2NkZjA4MmU3ZWMwYzY5MGY3ZTQyYmU2YjU5OGI5MyJ9LCJ0emlkIjoiVVRDIiwidXJ0IjoiMSJ9",
+          "jcs_hex": "7b2264747374617274223a22323039362d30322d32395430393a30303a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4d4f4e54484c593b494e54455256414c3d31323b42594d4f4e54484441593d32393b434f554e543d32222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2266646463653165363438613137333261633239616664396131363135316232393733636466303832653765633063363930663765343262653662353938623933227d2c22747a6964223a22555443222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2096-02-29T09:00:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=MONTHLY;INTERVAL=12;BYMONTHDAY=29;COUNT=2\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93\"},\"tzid\":\"UTC\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2096-02-29T09:00:00",
+            "kind": "schedule",
+            "rrule": "FREQ=MONTHLY;INTERVAL=12;BYMONTHDAY=29;COUNT=2",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93"
+            },
+            "tzid": "UTC",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:3f6c48117be9e19b13939260eb553521ffbbf3bf9e71ddc2239769fa99044654",
+          "sha256": "3f6c48117be9e19b13939260eb553521ffbbf3bf9e71ddc2239769fa99044654"
+        },
+        "id": "sched-rec-11-gregorian_century_2100_is_not_leap"
+      },
+      {
+        "description": "Recurrence vector: weekly_interval_preserves_monday_phase_through_dst",
+        "document": {
+          "dtstart": "2026-03-23T09:00:00",
+          "kind": "schedule",
+          "rrule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;WKST=MO;COUNT=4",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+          },
+          "tzid": "Europe/Warsaw",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-03-23T00:00:00Z",
+          "before": "2026-04-09T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-03-23T08:00:00Z",
+              "end": null,
+              "nominal": "2026-03-23T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:df1daaf3e94c49739b3dfdfcbb607c0ec27c7cd901fed32531f318348fa370b4",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:ff1104a55a85131477c1383751624495bcf5ae3597e487c5b2e5f73e73b7c8cf"
+            },
+            {
+              "due": "2026-03-25T08:00:00Z",
+              "end": null,
+              "nominal": "2026-03-25T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:dcb3447f2659f2adf4f3ef837322c1060074139c47d145805fc922ea0193e114",
+              "ordinal": 1,
+              "reference": "urt:v1:sha256:ff1104a55a85131477c1383751624495bcf5ae3597e487c5b2e5f73e73b7c8cf"
+            },
+            {
+              "due": "2026-04-06T07:00:00Z",
+              "end": null,
+              "nominal": "2026-04-06T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:dc1c20bad0cd4604d57e3695780602af39c3c0062bafd6c87ba4f19eae18abea",
+              "ordinal": 2,
+              "reference": "urt:v1:sha256:ff1104a55a85131477c1383751624495bcf5ae3597e487c5b2e5f73e73b7c8cf"
+            },
+            {
+              "due": "2026-04-08T07:00:00Z",
+              "end": null,
+              "nominal": "2026-04-08T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:d0b70fef153650142e2ae661ad6f76f500265b058b464fa0cca3224da410fd72",
+              "ordinal": 3,
+              "reference": "urt:v1:sha256:ff1104a55a85131477c1383751624495bcf5ae3597e487c5b2e5f73e73b7c8cf"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAyNi0wMy0yM1QwOTowMDowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1XRUVLTFk7SU5URVJWQUw9MjtCWURBWT1NTyxXRTtXS1NUPU1PO0NPVU5UPTQiLCJ0emRiIjp7ImlhbmEiOiIyMDI2ZiIsInNoYTI1NiI6ImU4OGY1YTUxZjE2ODE1N2E0MWFjMmRkOGE0ZWUwZTlhODc5NDE5Yzg0YzYxMjJiNDc3MWIxYTJhMzNkOTNhNGMifSwidHppZCI6IkV1cm9wZS9XYXJzYXciLCJ1cnQiOiIxIn0",
+          "jcs_hex": "7b2264747374617274223a22323032362d30332d32335430393a30303a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d5745454b4c593b494e54455256414c3d323b42594441593d4d4f2c57453b574b53543d4d4f3b434f554e543d34222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2265383866356135316631363831353761343161633264643861346565306539613837393431396338346336313232623437373162316132613333643933613463227d2c22747a6964223a224575726f70652f576172736177222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2026-03-23T09:00:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;WKST=MO;COUNT=4\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c\"},\"tzid\":\"Europe/Warsaw\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2026-03-23T09:00:00",
+            "kind": "schedule",
+            "rrule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;WKST=MO;COUNT=4",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+            },
+            "tzid": "Europe/Warsaw",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:ff1104a55a85131477c1383751624495bcf5ae3597e487c5b2e5f73e73b7c8cf",
+          "sha256": "ff1104a55a85131477c1383751624495bcf5ae3597e487c5b2e5f73e73b7c8cf"
+        },
+        "id": "sched-rec-12-weekly_interval_preserves_monday_phase_through_dst"
+      },
+      {
+        "description": "Recurrence vector: until_is_inclusive_and_gap_is_skipped",
+        "document": {
+          "dtstart": "2026-03-28T02:30:00",
+          "kind": "schedule",
+          "rrule": "FREQ=DAILY;INTERVAL=1;UNTIL=20260330T003000Z",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+          },
+          "tzid": "Europe/Warsaw",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-03-27T00:00:00Z",
+          "before": "2026-04-01T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-03-28T01:30:00Z",
+              "end": null,
+              "nominal": "2026-03-28T02:30:00",
+              "occurrence_id": "urt:v1:occurrence:ffb9d86ef1b705eaac990190171af9eb469f199ec28869e7cd0dade73844b329",
+              "ordinal": null,
+              "reference": "urt:v1:sha256:de252228646fdd1ce3f77844b651d03423b4626c260ef101d1736be911d5a758"
+            },
+            {
+              "due": "2026-03-30T00:30:00Z",
+              "end": null,
+              "nominal": "2026-03-30T02:30:00",
+              "occurrence_id": "urt:v1:occurrence:702de58a46b730eb5974596da830d8b58e7ffdecb0ad82aebf14d1b8466718ec",
+              "ordinal": null,
+              "reference": "urt:v1:sha256:de252228646fdd1ce3f77844b651d03423b4626c260ef101d1736be911d5a758"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAyNi0wMy0yOFQwMjozMDowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1EQUlMWTtJTlRFUlZBTD0xO1VOVElMPTIwMjYwMzMwVDAwMzAwMFoiLCJ0emRiIjp7ImlhbmEiOiIyMDI2ZiIsInNoYTI1NiI6ImU4OGY1YTUxZjE2ODE1N2E0MWFjMmRkOGE0ZWUwZTlhODc5NDE5Yzg0YzYxMjJiNDc3MWIxYTJhMzNkOTNhNGMifSwidHppZCI6IkV1cm9wZS9XYXJzYXciLCJ1cnQiOiIxIn0",
+          "jcs_hex": "7b2264747374617274223a22323032362d30332d32385430323a33303a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4441494c593b494e54455256414c3d313b554e54494c3d3230323630333330543030333030305a222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2265383866356135316631363831353761343161633264643861346565306539613837393431396338346336313232623437373162316132613333643933613463227d2c22747a6964223a224575726f70652f576172736177222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2026-03-28T02:30:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=DAILY;INTERVAL=1;UNTIL=20260330T003000Z\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c\"},\"tzid\":\"Europe/Warsaw\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2026-03-28T02:30:00",
+            "kind": "schedule",
+            "rrule": "FREQ=DAILY;INTERVAL=1;UNTIL=20260330T003000Z",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+            },
+            "tzid": "Europe/Warsaw",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:de252228646fdd1ce3f77844b651d03423b4626c260ef101d1736be911d5a758",
+          "sha256": "de252228646fdd1ce3f77844b651d03423b4626c260ef101d1736be911d5a758"
+        },
+        "id": "sched-rec-13-until_is_inclusive_and_gap_is_skipped"
+      },
+      {
+        "description": "Recurrence vector: until_one_second_before_occurrence",
+        "document": {
+          "dtstart": "2026-03-28T02:30:00",
+          "kind": "schedule",
+          "rrule": "FREQ=DAILY;INTERVAL=1;UNTIL=20260330T002959Z",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+          },
+          "tzid": "Europe/Warsaw",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-03-27T00:00:00Z",
+          "before": "2026-04-01T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-03-28T01:30:00Z",
+              "end": null,
+              "nominal": "2026-03-28T02:30:00",
+              "occurrence_id": "urt:v1:occurrence:323df6b0942fe763e2608aabfaa14ced3882c3276567a0f8ae50d351dca12082",
+              "ordinal": null,
+              "reference": "urt:v1:sha256:39aff621ff6817e50e2dc344f32acb96192ea63c78bcfce06903b4148017f06b"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAyNi0wMy0yOFQwMjozMDowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1EQUlMWTtJTlRFUlZBTD0xO1VOVElMPTIwMjYwMzMwVDAwMjk1OVoiLCJ0emRiIjp7ImlhbmEiOiIyMDI2ZiIsInNoYTI1NiI6ImU4OGY1YTUxZjE2ODE1N2E0MWFjMmRkOGE0ZWUwZTlhODc5NDE5Yzg0YzYxMjJiNDc3MWIxYTJhMzNkOTNhNGMifSwidHppZCI6IkV1cm9wZS9XYXJzYXciLCJ1cnQiOiIxIn0",
+          "jcs_hex": "7b2264747374617274223a22323032362d30332d32385430323a33303a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4441494c593b494e54455256414c3d313b554e54494c3d3230323630333330543030323935395a222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2265383866356135316631363831353761343161633264643861346565306539613837393431396338346336313232623437373162316132613333643933613463227d2c22747a6964223a224575726f70652f576172736177222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2026-03-28T02:30:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=DAILY;INTERVAL=1;UNTIL=20260330T002959Z\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c\"},\"tzid\":\"Europe/Warsaw\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2026-03-28T02:30:00",
+            "kind": "schedule",
+            "rrule": "FREQ=DAILY;INTERVAL=1;UNTIL=20260330T002959Z",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+            },
+            "tzid": "Europe/Warsaw",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:39aff621ff6817e50e2dc344f32acb96192ea63c78bcfce06903b4148017f06b",
+          "sha256": "39aff621ff6817e50e2dc344f32acb96192ea63c78bcfce06903b4148017f06b"
+        },
+        "id": "sched-rec-14-until_one_second_before_occurrence"
+      },
+      {
+        "description": "Recurrence vector: exdate_does_not_extend_count",
+        "document": {
+          "dtstart": "2026-03-28T02:30:00",
+          "exdates": [
+            "2026-03-30T00:30:00Z"
+          ],
+          "kind": "schedule",
+          "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=3",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+          },
+          "tzid": "Europe/Warsaw",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-03-27T00:00:00Z",
+          "before": "2026-04-02T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-03-28T01:30:00Z",
+              "end": null,
+              "nominal": "2026-03-28T02:30:00",
+              "occurrence_id": "urt:v1:occurrence:d1f900b84cb9dac600f71b23423a9c7a0371c64c62d464b916ab91974fc3befe",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:c1111c83b6feba9a1bc1b45603afa92050daa6a23aa8b86f7556292cda2291bf"
+            },
+            {
+              "due": "2026-03-31T00:30:00Z",
+              "end": null,
+              "nominal": "2026-03-31T02:30:00",
+              "occurrence_id": "urt:v1:occurrence:7a9863079ad70ec14de28fb5dbfce3073ce9d824e96d57c47dfe5632802792ae",
+              "ordinal": 2,
+              "reference": "urt:v1:sha256:c1111c83b6feba9a1bc1b45603afa92050daa6a23aa8b86f7556292cda2291bf"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAyNi0wMy0yOFQwMjozMDowMCIsImV4ZGF0ZXMiOlsiMjAyNi0wMy0zMFQwMDozMDowMFoiXSwia2luZCI6InNjaGVkdWxlIiwicnJ1bGUiOiJGUkVRPURBSUxZO0lOVEVSVkFMPTE7Q09VTlQ9MyIsInR6ZGIiOnsiaWFuYSI6IjIwMjZmIiwic2hhMjU2IjoiZTg4ZjVhNTFmMTY4MTU3YTQxYWMyZGQ4YTRlZTBlOWE4Nzk0MTljODRjNjEyMmI0NzcxYjFhMmEzM2Q5M2E0YyJ9LCJ0emlkIjoiRXVyb3BlL1dhcnNhdyIsInVydCI6IjEifQ",
+          "jcs_hex": "7b2264747374617274223a22323032362d30332d32385430323a33303a3030222c2265786461746573223a5b22323032362d30332d33305430303a33303a30305a225d2c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4441494c593b494e54455256414c3d313b434f554e543d33222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2265383866356135316631363831353761343161633264643861346565306539613837393431396338346336313232623437373162316132613333643933613463227d2c22747a6964223a224575726f70652f576172736177222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2026-03-28T02:30:00\",\"exdates\":[\"2026-03-30T00:30:00Z\"],\"kind\":\"schedule\",\"rrule\":\"FREQ=DAILY;INTERVAL=1;COUNT=3\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c\"},\"tzid\":\"Europe/Warsaw\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2026-03-28T02:30:00",
+            "exdates": [
+              "2026-03-30T00:30:00Z"
+            ],
+            "kind": "schedule",
+            "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=3",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+            },
+            "tzid": "Europe/Warsaw",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:c1111c83b6feba9a1bc1b45603afa92050daa6a23aa8b86f7556292cda2291bf",
+          "sha256": "c1111c83b6feba9a1bc1b45603afa92050daa6a23aa8b86f7556292cda2291bf"
+        },
+        "id": "sched-rec-15-exdate_does_not_extend_count"
+      },
+      {
+        "description": "Recurrence vector: lord_howe_thirty_minute_gap",
+        "document": {
+          "dtstart": "2026-10-03T02:15:00",
+          "kind": "schedule",
+          "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=2",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "f368bd25659c0293d02bb79ec7dac7d5b73a92dffafce14b4dd2ffb8ba11aada"
+          },
+          "tzid": "Australia/Lord_Howe",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-10-01T00:00:00Z",
+          "before": "2026-10-06T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-10-02T15:45:00Z",
+              "end": null,
+              "nominal": "2026-10-03T02:15:00",
+              "occurrence_id": "urt:v1:occurrence:7fb12e0c862451dec7c577f4585acb86af52949e3999e2b7186e41a2f43faaef",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:6c2cf3027270bf0dd233b47e5a8207805429ba804a02921339943a28a922911f"
+            },
+            {
+              "due": "2026-10-04T15:15:00Z",
+              "end": null,
+              "nominal": "2026-10-05T02:15:00",
+              "occurrence_id": "urt:v1:occurrence:2a80e104bc961e0377f4d140a9ce515d2dddd7d3dfac5426f416de43f32998c0",
+              "ordinal": 1,
+              "reference": "urt:v1:sha256:6c2cf3027270bf0dd233b47e5a8207805429ba804a02921339943a28a922911f"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAyNi0xMC0wM1QwMjoxNTowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1EQUlMWTtJTlRFUlZBTD0xO0NPVU5UPTIiLCJ0emRiIjp7ImlhbmEiOiIyMDI2ZiIsInNoYTI1NiI6ImYzNjhiZDI1NjU5YzAyOTNkMDJiYjc5ZWM3ZGFjN2Q1YjczYTkyZGZmYWZjZTE0YjRkZDJmZmI4YmExMWFhZGEifSwidHppZCI6IkF1c3RyYWxpYS9Mb3JkX0hvd2UiLCJ1cnQiOiIxIn0",
+          "jcs_hex": "7b2264747374617274223a22323032362d31302d30335430323a31353a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4441494c593b494e54455256414c3d313b434f554e543d32222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2266333638626432353635396330323933643032626237396563376461633764356237336139326466666166636531346234646432666662386261313161616461227d2c22747a6964223a224175737472616c69612f4c6f72645f486f7765222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2026-10-03T02:15:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=DAILY;INTERVAL=1;COUNT=2\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"f368bd25659c0293d02bb79ec7dac7d5b73a92dffafce14b4dd2ffb8ba11aada\"},\"tzid\":\"Australia/Lord_Howe\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2026-10-03T02:15:00",
+            "kind": "schedule",
+            "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=2",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "f368bd25659c0293d02bb79ec7dac7d5b73a92dffafce14b4dd2ffb8ba11aada"
+            },
+            "tzid": "Australia/Lord_Howe",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:6c2cf3027270bf0dd233b47e5a8207805429ba804a02921339943a28a922911f",
+          "sha256": "6c2cf3027270bf0dd233b47e5a8207805429ba804a02921339943a28a922911f"
+        },
+        "id": "sched-rec-16-lord_howe_thirty_minute_gap"
+      },
+      {
+        "description": "Recurrence vector: lord_howe_thirty_minute_fold_first_only",
+        "document": {
+          "dtstart": "2026-04-04T01:45:00",
+          "kind": "schedule",
+          "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=3",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "f368bd25659c0293d02bb79ec7dac7d5b73a92dffafce14b4dd2ffb8ba11aada"
+          },
+          "tzid": "Australia/Lord_Howe",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-04-02T00:00:00Z",
+          "before": "2026-04-07T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-04-03T14:45:00Z",
+              "end": null,
+              "nominal": "2026-04-04T01:45:00",
+              "occurrence_id": "urt:v1:occurrence:fa9181b9fba0a0b37b8c92bfe2128daffe360a21adcd03276d757572a64347ce",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:9e217ad46dd4f57b318d506242c8c335b670d50105647855ac0b0ebb3f723cd5"
+            },
+            {
+              "due": "2026-04-04T14:45:00Z",
+              "end": null,
+              "nominal": "2026-04-05T01:45:00",
+              "occurrence_id": "urt:v1:occurrence:257b4dd74f881d4ea39d200c9ed2cdc98684310218f1cce6ed4144815a766be6",
+              "ordinal": 1,
+              "reference": "urt:v1:sha256:9e217ad46dd4f57b318d506242c8c335b670d50105647855ac0b0ebb3f723cd5"
+            },
+            {
+              "due": "2026-04-05T15:15:00Z",
+              "end": null,
+              "nominal": "2026-04-06T01:45:00",
+              "occurrence_id": "urt:v1:occurrence:6a19303b119f449701f04d97aefb5795694facee6cec18ef7a78a0b2d11b087d",
+              "ordinal": 2,
+              "reference": "urt:v1:sha256:9e217ad46dd4f57b318d506242c8c335b670d50105647855ac0b0ebb3f723cd5"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAyNi0wNC0wNFQwMTo0NTowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1EQUlMWTtJTlRFUlZBTD0xO0NPVU5UPTMiLCJ0emRiIjp7ImlhbmEiOiIyMDI2ZiIsInNoYTI1NiI6ImYzNjhiZDI1NjU5YzAyOTNkMDJiYjc5ZWM3ZGFjN2Q1YjczYTkyZGZmYWZjZTE0YjRkZDJmZmI4YmExMWFhZGEifSwidHppZCI6IkF1c3RyYWxpYS9Mb3JkX0hvd2UiLCJ1cnQiOiIxIn0",
+          "jcs_hex": "7b2264747374617274223a22323032362d30342d30345430313a34353a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4441494c593b494e54455256414c3d313b434f554e543d33222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2266333638626432353635396330323933643032626237396563376461633764356237336139326466666166636531346234646432666662386261313161616461227d2c22747a6964223a224175737472616c69612f4c6f72645f486f7765222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2026-04-04T01:45:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=DAILY;INTERVAL=1;COUNT=3\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"f368bd25659c0293d02bb79ec7dac7d5b73a92dffafce14b4dd2ffb8ba11aada\"},\"tzid\":\"Australia/Lord_Howe\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2026-04-04T01:45:00",
+            "kind": "schedule",
+            "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=3",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "f368bd25659c0293d02bb79ec7dac7d5b73a92dffafce14b4dd2ffb8ba11aada"
+            },
+            "tzid": "Australia/Lord_Howe",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:9e217ad46dd4f57b318d506242c8c335b670d50105647855ac0b0ebb3f723cd5",
+          "sha256": "9e217ad46dd4f57b318d506242c8c335b670d50105647855ac0b0ebb3f723cd5"
+        },
+        "id": "sched-rec-17-lord_howe_thirty_minute_fold_first_only"
+      },
+      {
+        "description": "Recurrence vector: apia_entire_missing_day",
+        "document": {
+          "dtstart": "2011-12-29T12:00:00",
+          "kind": "schedule",
+          "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=3",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "dc70c47c80ab2c87a1ab754bab8febfc38508059e249dfe55e73a3759808ea14"
+          },
+          "tzid": "Pacific/Apia",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2011-12-28T00:00:00Z",
+          "before": "2012-01-02T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2011-12-29T22:00:00Z",
+              "end": null,
+              "nominal": "2011-12-29T12:00:00",
+              "occurrence_id": "urt:v1:occurrence:b964d4c29f3d0b8e03fb8a0683aa7f4e6284d2082604e019c8e3328f59621fc9",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:abbd09042877e99af0b0db92cb8068bd214a98565fff9b3d344fc2c30dc6a3e6"
+            },
+            {
+              "due": "2011-12-30T22:00:00Z",
+              "end": null,
+              "nominal": "2011-12-31T12:00:00",
+              "occurrence_id": "urt:v1:occurrence:3b5872c28451d7d93de594ed513536c74aab581d688c4765a1711813db5dee2f",
+              "ordinal": 1,
+              "reference": "urt:v1:sha256:abbd09042877e99af0b0db92cb8068bd214a98565fff9b3d344fc2c30dc6a3e6"
+            },
+            {
+              "due": "2011-12-31T22:00:00Z",
+              "end": null,
+              "nominal": "2012-01-01T12:00:00",
+              "occurrence_id": "urt:v1:occurrence:820fbdef05926083985c03b5b26291d29a17bcde90ab004ded33cfeed08d3b8d",
+              "ordinal": 2,
+              "reference": "urt:v1:sha256:abbd09042877e99af0b0db92cb8068bd214a98565fff9b3d344fc2c30dc6a3e6"
+            }
+          ],
+          "limit": 100,
+          "max_scan": 100000
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAxMS0xMi0yOVQxMjowMDowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1EQUlMWTtJTlRFUlZBTD0xO0NPVU5UPTMiLCJ0emRiIjp7ImlhbmEiOiIyMDI2ZiIsInNoYTI1NiI6ImRjNzBjNDdjODBhYjJjODdhMWFiNzU0YmFiOGZlYmZjMzg1MDgwNTllMjQ5ZGZlNTVlNzNhMzc1OTgwOGVhMTQifSwidHppZCI6IlBhY2lmaWMvQXBpYSIsInVydCI6IjEifQ",
+          "jcs_hex": "7b2264747374617274223a22323031312d31322d32395431323a30303a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4441494c593b494e54455256414c3d313b434f554e543d33222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2264633730633437633830616232633837613161623735346261623866656266633338353038303539653234396466653535653733613337353938303865613134227d2c22747a6964223a22506163696669632f41706961222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2011-12-29T12:00:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=DAILY;INTERVAL=1;COUNT=3\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"dc70c47c80ab2c87a1ab754bab8febfc38508059e249dfe55e73a3759808ea14\"},\"tzid\":\"Pacific/Apia\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2011-12-29T12:00:00",
+            "kind": "schedule",
+            "rrule": "FREQ=DAILY;INTERVAL=1;COUNT=3",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "dc70c47c80ab2c87a1ab754bab8febfc38508059e249dfe55e73a3759808ea14"
+            },
+            "tzid": "Pacific/Apia",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:abbd09042877e99af0b0db92cb8068bd214a98565fff9b3d344fc2c30dc6a3e6",
+          "sha256": "abbd09042877e99af0b0db92cb8068bd214a98565fff9b3d344fc2c30dc6a3e6"
+        },
+        "id": "sched-rec-18-apia_entire_missing_day"
+      },
+      {
+        "description": "Monthly signed BYMONTHDAY 15 and -2 across winter/summer DST",
+        "document": {
+          "dtstart": "2026-01-15T09:00:00",
+          "kind": "schedule",
+          "rrule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=-2,15;COUNT=4",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+          },
+          "tzid": "Europe/Warsaw",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-01-01T00:00:00Z",
+          "before": "2026-04-01T00:00:00Z",
+          "expected_occurrences": [
+            {
+              "due": "2026-01-15T08:00:00Z",
+              "end": null,
+              "nominal": "2026-01-15T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:0538775a46e6503e7e387aa4fab0ed12d6971e2be64ffc9417fc0fbd7fc1efe0",
+              "ordinal": 0,
+              "reference": "urt:v1:sha256:09c350669fb4f8955bf19af2412c5084f6016fa37a6697901c670f970d711ab5"
+            },
+            {
+              "due": "2026-01-30T08:00:00Z",
+              "end": null,
+              "nominal": "2026-01-30T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:1dc97365719116f5d1d32cb7f5921402d4fd1ce5b9db4815d37edebf435206fc",
+              "ordinal": 1,
+              "reference": "urt:v1:sha256:09c350669fb4f8955bf19af2412c5084f6016fa37a6697901c670f970d711ab5"
+            },
+            {
+              "due": "2026-02-15T08:00:00Z",
+              "end": null,
+              "nominal": "2026-02-15T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:5aae1fd2965dc5c663cdeecd482d04a1df91a1f94ddf4cefa1dbdf509f596072",
+              "ordinal": 2,
+              "reference": "urt:v1:sha256:09c350669fb4f8955bf19af2412c5084f6016fa37a6697901c670f970d711ab5"
+            },
+            {
+              "due": "2026-02-27T08:00:00Z",
+              "end": null,
+              "nominal": "2026-02-27T09:00:00",
+              "occurrence_id": "urt:v1:occurrence:5e26b82c156e584f7971019d6e293586fdb425144c12714514069546a1275cc2",
+              "ordinal": 3,
+              "reference": "urt:v1:sha256:09c350669fb4f8955bf19af2412c5084f6016fa37a6697901c670f970d711ab5"
+            }
+          ]
+        },
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJkdHN0YXJ0IjoiMjAyNi0wMS0xNVQwOTowMDowMCIsImtpbmQiOiJzY2hlZHVsZSIsInJydWxlIjoiRlJFUT1NT05USExZO0lOVEVSVkFMPTE7QllNT05USERBWT0tMiwxNTtDT1VOVD00IiwidHpkYiI6eyJpYW5hIjoiMjAyNmYiLCJzaGEyNTYiOiJlODhmNWE1MWYxNjgxNTdhNDFhYzJkZDhhNGVlMGU5YTg3OTQxOWM4NGM2MTIyYjQ3NzFiMWEyYTMzZDkzYTRjIn0sInR6aWQiOiJFdXJvcGUvV2Fyc2F3IiwidXJ0IjoiMSJ9",
+          "jcs_hex": "7b2264747374617274223a22323032362d30312d31355430393a30303a3030222c226b696e64223a227363686564756c65222c227272756c65223a22465245513d4d4f4e54484c593b494e54455256414c3d313b42594d4f4e54484441593d2d322c31353b434f554e543d34222c22747a6462223a7b2269616e61223a223230323666222c22736861323536223a2265383866356135316631363831353761343161633264643861346565306539613837393431396338346336313232623437373162316132613333643933613463227d2c22747a6964223a224575726f70652f576172736177222c22757274223a2231227d",
+          "jcs_utf8": "{\"dtstart\":\"2026-01-15T09:00:00\",\"kind\":\"schedule\",\"rrule\":\"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=-2,15;COUNT=4\",\"tzdb\":{\"iana\":\"2026f\",\"sha256\":\"e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c\"},\"tzid\":\"Europe/Warsaw\",\"urt\":\"1\"}",
+          "normalized": {
+            "dtstart": "2026-01-15T09:00:00",
+            "kind": "schedule",
+            "rrule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=-2,15;COUNT=4",
+            "tzdb": {
+              "iana": "2026f",
+              "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+            },
+            "tzid": "Europe/Warsaw",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:09c350669fb4f8955bf19af2412c5084f6016fa37a6697901c670f970d711ab5",
+          "sha256": "09c350669fb4f8955bf19af2412c5084f6016fa37a6697901c670f970d711ab5"
+        },
+        "id": "sched-monthly-positive-and-negative"
+      }
+    ],
+    "error": [
+      {
+        "description": "Reject -00:00 unknown offset",
+        "document": {
+          "at": "2026-11-18T12:00:00-00:00",
+          "kind": "instant",
+          "urt": "1"
+        },
+        "expected_error": "unknown_offset",
+        "id": "err-minus-zero-offset"
+      },
+      {
+        "description": "Reject :60 leap second",
+        "document": {
+          "at": "2016-12-31T23:59:60Z",
+          "kind": "instant",
+          "urt": "1"
+        },
+        "expected_error": "invalid_instant",
+        "id": "err-leap-second"
+      },
+      {
+        "description": "Reject >6 fractional digits (sub-microsecond)",
+        "document": {
+          "at": "2026-11-18T12:00:00.1234567Z",
+          "kind": "instant",
+          "urt": "1"
+        },
+        "expected_error": "invalid_instant",
+        "id": "err-seven-fractional-digits"
+      },
+      {
+        "description": "Reject conflicting numeric offset +00:00[Europe/Warsaw]",
+        "document": {
+          "at": "2026-11-18T12:00:00+00:00[Europe/Warsaw]",
+          "kind": "instant",
+          "urt": "1"
+        },
+        "expected_error": "offset_zone_mismatch",
+        "id": "err-offset-zone-mismatch"
+      },
+      {
+        "description": "Reject non-zone RFC 9557 extension [u-ca=hebrew]",
+        "document": {
+          "at": "2026-11-18T12:00:00Z[u-ca=hebrew]",
+          "kind": "instant",
+          "urt": "1"
+        },
+        "expected_error": "invalid_instant",
+        "id": "err-rfc9557-nonzone-ext"
+      },
+      {
+        "description": "Reject year < 0001 after UTC conversion",
+        "document": {
+          "at": "0001-01-01T00:00:00+01:00",
+          "kind": "instant",
+          "urt": "1"
+        },
+        "expected_error": "invalid_instant",
+        "id": "err-year-overflow-0000"
+      },
+      {
+        "description": "Reject unknown execution field on closed descriptor",
+        "document": {
+          "at": "2026-11-18T12:00:00Z",
+          "execute": "shell",
+          "kind": "instant",
+          "urt": "1"
+        },
+        "expected_error": "invalid_descriptor_fields",
+        "id": "err-unknown-field-execute"
+      },
+      {
+        "description": "Reject zero-length interval [start, start)",
+        "document": {
+          "end": "2026-11-18T12:00:00Z",
+          "kind": "interval",
+          "start": "2026-11-18T12:00:00Z",
+          "urt": "1"
+        },
+        "expected_error": "invalid_interval",
+        "id": "err-interval-zero-length"
+      },
+      {
+        "description": "Reject calendar P1D duration",
+        "document": {
+          "every": "P1D",
+          "kind": "rate",
+          "start": "2026-11-18T12:00:00Z",
+          "urt": "1"
+        },
+        "expected_error": "invalid_duration",
+        "id": "err-duration-p1d"
+      },
+      {
+        "description": "Reject fractional PT0.5S duration",
+        "document": {
+          "every": "PT0.5S",
+          "kind": "rate",
+          "start": "2026-11-18T12:00:00Z",
+          "urt": "1"
+        },
+        "expected_error": "invalid_duration",
+        "id": "err-duration-fractional"
+      },
+      {
+        "description": "Reject negative every in rate",
+        "document": {
+          "every": "-PT1S",
+          "kind": "rate",
+          "start": "2026-11-18T12:00:00Z",
+          "urt": "1"
+        },
+        "expected_error": "invalid_duration",
+        "id": "err-rate-negative-every"
+      },
+      {
+        "description": "Reject boolean count=true",
+        "expected_error": "invalid_count",
+        "id": "err-rate-count-bool",
+        "raw_json": "{\"urt\":\"1\",\"kind\":\"rate\",\"start\":\"2026-11-18T12:00:00Z\",\"every\":\"PT1S\",\"count\":true}"
+      },
+      {
+        "description": "Reject lexical float count=1.0",
+        "expected_error": "invalid_count",
+        "id": "err-rate-count-lexical-float",
+        "raw_json": "{\"urt\":\"1\",\"kind\":\"rate\",\"start\":\"2026-11-18T12:00:00Z\",\"every\":\"PT1S\",\"count\":1.0}"
+      },
+      {
+        "description": "Reject simultaneous count and until",
+        "document": {
+          "count": 2,
+          "every": "PT1S",
+          "kind": "rate",
+          "start": "2026-11-18T12:00:00Z",
+          "until": "2026-11-18T12:00:10Z",
+          "urt": "1"
+        },
+        "expected_error": "invalid_rate",
+        "id": "err-rate-count-and-until"
+      },
+      {
+        "description": "Reject unresolved relative anchor on expand",
+        "document": {
+          "anchor": "urn:uuid:00d8bc11-82fd-4dc7-b0d7-c33fd101d25a",
+          "kind": "relative",
+          "offset": "PT5M",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-11-18T12:00:00Z",
+          "before": "2026-11-18T13:00:00Z"
+        },
+        "expected_error": "unresolved_anchor",
+        "id": "err-relative-missing-anchor"
+      },
+      {
+        "description": "Reject nonexistent local DTSTART inside spring gap",
+        "document": {
+          "dtstart": "2026-03-29T02:30:00",
+          "kind": "schedule",
+          "rrule": "FREQ=DAILY;COUNT=2",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c"
+          },
+          "tzid": "Europe/Warsaw",
+          "urt": "1"
+        },
+        "expected_error": "invalid_schedule",
+        "id": "err-sched-dtstart-in-gap"
+      },
+      {
+        "description": "Reject mismatched tzdb hash",
+        "document": {
+          "dtstart": "2026-03-28T09:00:00",
+          "kind": "schedule",
+          "rrule": "FREQ=DAILY;COUNT=2",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "tzid": "Europe/Warsaw",
+          "urt": "1"
+        },
+        "expected_error": "tzdb_mismatch",
+        "id": "err-sched-tzdb-mismatch"
+      },
+      {
+        "description": "Reject zone absent from pinned TZif bundle",
+        "document": {
+          "dtstart": "2026-03-28T09:00:00",
+          "kind": "schedule",
+          "rrule": "FREQ=DAILY;COUNT=2",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "tzid": "Mars/Olympus",
+          "urt": "1"
+        },
+        "expected_error": "timezone_unavailable",
+        "id": "err-sched-unknown-zone"
+      },
+      {
+        "description": "Reject partial output when exceeding limit",
+        "document": {
+          "every": "PT1S",
+          "kind": "rate",
+          "start": "2026-11-18T12:00:00Z",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-11-18T12:00:00Z",
+          "before": "2026-11-18T12:00:03Z",
+          "limit": 2
+        },
+        "expected_error": "occurrence_limit",
+        "id": "err-expand-occurrence-limit"
+      },
+      {
+        "description": "Reject expansion exceeding max_scan budget",
+        "document": {
+          "dtstart": "2026-01-01T09:00:00",
+          "kind": "schedule",
+          "rrule": "FREQ=DAILY;COUNT=10",
+          "tzdb": {
+            "iana": "2026f",
+            "sha256": "fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93"
+          },
+          "tzid": "UTC",
+          "urt": "1"
+        },
+        "expand": {
+          "after": "2026-01-01T00:00:00Z",
+          "before": "2026-01-10T00:00:00Z",
+          "max_scan": 3
+        },
+        "expected_error": "scan_limit",
+        "id": "err-expand-scan-limit"
+      }
+    ],
+    "jcs": [
+      {
+        "description": "Polish UTF-8 and float integer 100.0 -> 100",
+        "expect": "ok",
+        "expected": {
+          "jcs_hex": "7b2261223a22c5bcc3b3c582c487222c227a223a3130307d",
+          "jcs_utf8": "{\"a\":\"żółć\",\"z\":100}",
+          "sha256": "6a861f9d214545e80df318468ecf86f88fde0b7e903f101597fc915b2f892db7"
+        },
+        "id": "jcs-basic-unicode-float",
+        "raw_json": "{\"z\":100.0,\"a\":\"żółć\"}"
+      },
+      {
+        "description": "Negative zero and exponential thresholds",
+        "expect": "ok",
+        "expected": {
+          "jcs_hex": "7b2261223a31652b32312c2262223a302c2263223a31652d372c2264223a3130303030303030303030303030303030303030302c2265223a302e3030303030317d",
+          "jcs_utf8": "{\"a\":1e+21,\"b\":0,\"c\":1e-7,\"d\":100000000000000000000,\"e\":0.000001}",
+          "sha256": "9814d8adaf4d55bfbde3176d8620c0b7c57696d29806ed59657ed5410bea0699"
+        },
+        "id": "jcs-neg-zero-exp",
+        "raw_json": "{\"b\":-0.0,\"a\":1e21,\"c\":1e-7,\"d\":1e20,\"e\":1e-6}"
+      },
+      {
+        "description": "Preserve distinct NFD vs NFC without normalization",
+        "expect": "ok",
+        "expected": {
+          "jcs_hex": "7b226e6663223a22c3a9222c226e6664223a2265cc81227d",
+          "jcs_utf8": "{\"nfc\":\"é\",\"nfd\":\"é\"}",
+          "sha256": "79eae438d105e852f86ea598ffdda91643386fad0b4f336b941528d30fbf1558"
+        },
+        "id": "jcs-unicode-nfd-vs-nfc",
+        "raw_json": "{\"nfd\":\"e\\u0301\",\"nfc\":\"\\u00e9\"}"
+      },
+      {
+        "description": "UTF-16 code unit ordering places surrogate pair before U+E000",
+        "expect": "ok",
+        "expected": {
+          "jcs_hex": "7b227a223a226173636969222c22f09f9880223a2261737472616c222c22ee8080223a22626d70227d",
+          "jcs_utf8": "{\"z\":\"ascii\",\"😀\":\"astral\",\"\":\"bmp\"}",
+          "sha256": "c8bc7d40f4a2595e6b4d9ab53dc00c4a6a749752f748a09092b7cceea44360af"
+        },
+        "id": "jcs-utf16-key-order",
+        "raw_json": "{\"\\ue000\":\"bmp\",\"\\ud83d\\ude00\":\"astral\",\"z\":\"ascii\"}"
+      },
+      {
+        "description": "RFC 8785 minimal string escapes",
+        "expect": "ok",
+        "expected": {
+          "jcs_hex": "7b226374726c223a225c75303030305c625c745c6e5c665c725c75303031665c222f5c5c227d",
+          "jcs_utf8": "{\"ctrl\":\"\\u0000\\b\\t\\n\\f\\r\\u001f\\\"/\\\\\"}",
+          "sha256": "9710980d76e35c3beaea14d80151668f0e65db6079001839f903a1f76a46ee11"
+        },
+        "id": "jcs-control-chars",
+        "raw_json": "{\"ctrl\":\"\\u0000\\u0008\\t\\n\\f\\r\\u001f\\\"/\\\\\"}"
+      },
+      {
+        "description": "Reject duplicate object keys",
+        "expect": "error",
+        "expected_error": "duplicate_json_key",
+        "id": "jcs-err-dup-key",
+        "raw_json": "{\"urt\":\"1\",\"urt\":\"2\"}"
+      },
+      {
+        "description": "Reject NaN token",
+        "expect": "error",
+        "expected_error": "invalid_json",
+        "id": "jcs-err-nan",
+        "raw_json": "{\"x\":NaN}"
+      },
+      {
+        "description": "Reject Infinity token",
+        "expect": "error",
+        "expected_error": "invalid_json",
+        "id": "jcs-err-infinity",
+        "raw_json": "{\"x\":Infinity}"
+      },
+      {
+        "description": "Reject positive integer > 2^53 - 1",
+        "expect": "error",
+        "expected_error": "invalid_canonical_json",
+        "id": "jcs-err-unsafe-pos-int",
+        "raw_json": "{\"x\":9007199254740992}"
+      },
+      {
+        "description": "Reject negative integer < -(2^53 - 1)",
+        "expect": "error",
+        "expected_error": "invalid_canonical_json",
+        "id": "jcs-err-unsafe-neg-int",
+        "raw_json": "{\"x\":-9007199254740992}"
+      },
+      {
+        "description": "Reject lone UTF-16 surrogate",
+        "expect": "error",
+        "expected_error": "invalid_canonical_json",
+        "id": "jcs-err-lone-surrogate",
+        "raw_json": "{\"x\":\"\\ud800\"}"
+      }
+    ],
+    "uri": [
+      {
+        "description": "Case-insensitive urt: scheme and offset normalization",
+        "expect": "ok",
+        "expected": {
+          "inline_uri": "urt:v1:instant:2026-11-18T12:00:00Z",
+          "normalized": {
+            "at": "2026-11-18T12:00:00Z",
+            "kind": "instant",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:8e7e0029833538b44577f596c9a7f28f92bd7d8f669e21e6e397021f6300b875",
+          "sha256": "8e7e0029833538b44577f596c9a7f28f92bd7d8f669e21e6e397021f6300b875"
+        },
+        "id": "uri-instant-inline-offset",
+        "uri": "URT:v1:instant:2026-11-18T13:00:00+01:00"
+      },
+      {
+        "description": "Inline interval URI roundtrip",
+        "expect": "ok",
+        "expected": {
+          "inline_uri": "urt:v1:interval:2026-11-18T12:00:00Z/2026-11-18T13:00:00Z",
+          "normalized": {
+            "end": "2026-11-18T13:00:00Z",
+            "kind": "interval",
+            "start": "2026-11-18T12:00:00Z",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:1090b284bb2100e3db988af5e6a95cb884efdab5401454a2ce91fe61956e3bf3",
+          "sha256": "1090b284bb2100e3db988af5e6a95cb884efdab5401454a2ce91fe61956e3bf3"
+        },
+        "id": "uri-interval-inline",
+        "uri": "urt:v1:interval:2026-11-18T12:00:00Z/2026-11-18T13:00:00Z"
+      },
+      {
+        "description": "Inline unpadded base64url normalizes decoded document and strips empty exdates",
+        "expect": "ok",
+        "expected": {
+          "inline_uri": "urt:v1:json:eyJldmVyeSI6IlBUMzYwMFMiLCJraW5kIjoicmF0ZSIsInN0YXJ0IjoiMjAyNi0xMS0xOFQxMjowMDowMFoiLCJ1cnQiOiIxIn0",
+          "normalized": {
+            "every": "PT3600S",
+            "kind": "rate",
+            "start": "2026-11-18T12:00:00Z",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:7d4649dadba8ac7712f082bdab90837e34d908399c57aa465bcdfeb1b4ff3b7a",
+          "sha256": "7d4649dadba8ac7712f082bdab90837e34d908399c57aa465bcdfeb1b4ff3b7a"
+        },
+        "id": "uri-json-unpadded-nonnorm",
+        "uri": "urt:v1:json:eyJldmVyeSI6IlBUMUgiLCJleGRhdGVzIjpbXSwia2luZCI6InJhdGUiLCJzdGFydCI6IjIwMjYtMTEtMThUMTM6MDA6MDArMDE6MDAiLCJ1cnQiOiIxIn0"
+      },
+      {
+        "description": "Content-addressed sha256 URI resolved against explicit local registry",
+        "expect": "ok",
+        "expected": {
+          "inline_uri": "urt:v1:instant:2026-11-18T12:00:00Z",
+          "normalized": {
+            "at": "2026-11-18T12:00:00Z",
+            "kind": "instant",
+            "urt": "1"
+          },
+          "reference_uri": "urt:v1:sha256:8e7e0029833538b44577f596c9a7f28f92bd7d8f669e21e6e397021f6300b875",
+          "sha256": "8e7e0029833538b44577f596c9a7f28f92bd7d8f669e21e6e397021f6300b875"
+        },
+        "id": "uri-sha256-with-registry",
+        "registry": {
+          "urt:v1:sha256:8e7e0029833538b44577f596c9a7f28f92bd7d8f669e21e6e397021f6300b875": {
+            "at": "2026-11-18T12:00:00Z",
+            "kind": "instant",
+            "urt": "1"
+          }
+        },
+        "uri": "urt:v1:sha256:8e7e0029833538b44577f596c9a7f28f92bd7d8f669e21e6e397021f6300b875"
+      },
+      {
+        "description": "Hash reference without explicit registry fails",
+        "expect": "error",
+        "expected_error": "unresolved_reference",
+        "id": "uri-err-sha256-missing-reg",
+        "uri": "urt:v1:sha256:8e7e0029833538b44577f596c9a7f28f92bd7d8f669e21e6e397021f6300b875"
+      },
+      {
+        "description": "Registry body mismatch fails",
+        "expect": "error",
+        "expected_error": "reference_mismatch",
+        "id": "uri-err-sha256-mismatch",
+        "registry": {
+          "urt:v1:sha256:8e7e0029833538b44577f596c9a7f28f92bd7d8f669e21e6e397021f6300b875": {
+            "at": "2026-11-18T13:00:00Z",
+            "kind": "instant",
+            "urt": "1"
+          }
+        },
+        "uri": "urt:v1:sha256:8e7e0029833538b44577f596c9a7f28f92bd7d8f669e21e6e397021f6300b875"
+      },
+      {
+        "description": "Reject padded base64url =",
+        "expect": "error",
+        "expected_error": "invalid_uri",
+        "id": "uri-err-padding",
+        "uri": "urt:v1:json:e30="
+      },
+      {
+        "description": "Reject non-zero unused pad bits in base64url",
+        "expect": "error",
+        "expected_error": "invalid_uri",
+        "id": "uri-err-noncanonical-pad-bits",
+        "uri": "urt:v1:json:eyJ1cnQiOiIxIiwia2luZCI6Imluc3RhbnQiLCJhdCI6IjIwMjYtMTEtMThUMTI6MDA6MDAuMVoifB"
+      },
+      {
+        "description": "Reject URI query string",
+        "expect": "error",
+        "expected_error": "invalid_uri",
+        "id": "uri-err-query",
+        "uri": "urt:v1:instant:2026-11-18T12:00:00Z?execute=1"
+      },
+      {
+        "description": "Reject URI fragment",
+        "expect": "error",
+        "expected_error": "invalid_uri",
+        "id": "uri-err-fragment",
+        "uri": "urt:v1:instant:2026-11-18T12:00:00Z#frag"
+      },
+      {
+        "description": "Reject percent encoding",
+        "expect": "error",
+        "expected_error": "invalid_uri",
+        "id": "uri-err-percent",
+        "uri": "urt:v1:instant:2026-11-18T12%3A00%3A00Z"
+      },
+      {
+        "description": "Reject non-urt scheme",
+        "expect": "error",
+        "expected_error": "unsupported_scheme",
+        "id": "uri-err-https-scheme",
+        "uri": "https://example.com/task"
+      },
+      {
+        "description": "Occurrence URI is not resolved as descriptor",
+        "expect": "error",
+        "expected_error": "invalid_uri",
+        "id": "uri-err-occurrence-unresolvable",
+        "uri": "urt:v1:occurrence:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ]
+  },
+  "profile": "urt/v1",
+  "schema": "urt.conformance-suite/v1",
+  "specification": {
+    "base64url": "rfc4648-unpadded-canonical-bits",
+    "duration_max_seconds": 315576000,
+    "jcs_safe_integer_range": [
+      -9007199254740991,
+      9007199254740991
+    ],
+    "require_lexical_integer_fields": true,
+    "timestamp_precision": "1us",
+    "tzif_bundle": "tests/vectors/tzif-2026f.json",
+    "tzif_bundle_sha256": "60f968eaeb7c1231f6a9381b91d052eda31968f0746b80f95f07f83db5b142f1",
+    "unicode_normalization": "none-raw-utf8-utf16-key-order",
+    "year_range": [
+      1,
+      9999
+    ]
+  },
+  "version": "1.0.0"
+}

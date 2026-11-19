@@ -1,0 +1,83 @@
+{
+  "artifact_sha256": {
+    "planning/adr/ADR-001-urt-v1-portable-conformance-suite.md": "c9c5b11ecaa425c201f4791dd8cc145b92d03e9846a6208f708d87702ba18e16",
+    "src/uritime_urt/conformance.py": "8efe6a38418b1e5f7453a0e19aeb80ba49a16cf8a3fee87b4550ac1755bc25e9",
+    "tests/test_conformance_v1.py": "1b77e9ab29666fad78cfd53e94eee6e43667dd978c53880221083c22ae5e8641",
+    "tests/vectors/conformance-v1.json": "870d8a812b835b0fc648ad43ba9812b8a38552921bd53f690db91b8163b7da18",
+    "tests/vectors/recurrence.json": "fb90f0340f951aa9e087c37d8db52f32dd08df5490fafe496aaf53dec37f77ed",
+    "tests/vectors/tzif-2026f.json": "60f968eaeb7c1231f6a9381b91d052eda31968f0746b80f95f07f83db5b142f1",
+    "tools/urt_conformance_runner.mjs": "1a783ac9d2f1a82cd542da0f7fd3974ae80ba7ee8a1bfba71dec297c521fdc76"
+  },
+  "autodo_head_sha": "f2b5e70c80aae34b3c6f8d4d1a78b59f82fd6f0e",
+  "base_sha": "4af22ed52a310f649f608c748cfd439b1caa5a66",
+  "created_at": "2026-11-18T23:39:17.502984+00:00",
+  "full_suite_with_autodo": {
+    "duration_seconds": 101.4,
+    "errors": 0,
+    "failures": 0,
+    "passed": 174,
+    "skipped": 0,
+    "tests_run": 174
+  },
+  "hostile_env_verified": {
+    "LC_ALL": "C",
+    "TZ": "Pacific/Kiritimati",
+    "TZDIR": "/nonexistent",
+    "TZPATH": "/nonexistent"
+  },
+  "issue_ref": "semcod/planfile#389",
+  "manifest_sha256": "870d8a812b835b0fc648ad43ba9812b8a38552921bd53f690db91b8163b7da18",
+  "nodejs_runner": {
+    "failed_cases": 0,
+    "iana": "2026f",
+    "passed": true,
+    "passed_cases": 73,
+    "runner": {
+      "language": "javascript",
+      "name": "uritime-urt-nodejs-independent",
+      "version": "v20.19.5"
+    },
+    "toolchain": {
+      "node": "v20.19.5",
+      "tzdata_bundle": "2026.6",
+      "v8": "11.3.244.8-node.30"
+    },
+    "total_cases": 73
+  },
+  "non_claims": {
+    "autodo_store": "not_used",
+    "external_network_effects": "none",
+    "goal_execution": "not_applicable",
+    "live_model_inference": "not_run"
+  },
+  "proposal_id": "URT-001",
+  "python_runner": {
+    "failed_cases": 0,
+    "iana": "2026f",
+    "passed": true,
+    "passed_cases": 73,
+    "runner": {
+      "language": "python",
+      "name": "uritime-urt-python-reference",
+      "version": "3.13.12"
+    },
+    "toolchain": {
+      "python": "3.13.12",
+      "rfc8785": "0.1.4",
+      "tzdata_bundle": "2026.6"
+    },
+    "total_cases": 73
+  },
+  "results_parity_digest": "58ebc9d251be270936435fd262c3b90885991566ae40b1d791fce7b985104f79",
+  "schema": "uritime.urt.urt-001-qualification/v1",
+  "standalone_ci_mode": {
+    "errors": 0,
+    "failures": 0,
+    "passed": 150,
+    "skip_reason": "Optional AUTODO_SOURCE checkout unset in standalone mode",
+    "skipped": 24,
+    "tests_run": 174
+  },
+  "ticket": "ticket-004",
+  "tzif_bundle_sha256": "60f968eaeb7c1231f6a9381b91d052eda31968f0746b80f95f07f83db5b142f1"
+}

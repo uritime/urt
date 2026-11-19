@@ -1,7 +1,7 @@
 # Ticket 003: Share SQLite connection lifecycle
 
 - **ID**: ticket-003
-- **Owner**: agent:codex
+- **Owner**: agent:antigravity
 - **Status**: IN_PROGRESS
 - **Workflow state**: EDIT
 - **Authorization**: SESSION_EXECUTION_AUTHORIZATION (user requested refactorings from the duplication report)
