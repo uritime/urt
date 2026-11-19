@@ -1,0 +1,213 @@
+{
+  "schema": "urt.ics-vectors/v1",
+  "tzdata": "2026.6",
+  "vectors": [
+    {
+      "id": "instant_utc",
+      "kind": "valid_roundtrip",
+      "uid": "urt-vec-instant@urt.local",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//uritime//test//EN\r\nBEGIN:VEVENT\r\nUID:urt-vec-instant@urt.local\r\nDTSTART:20260301T093000Z\r\nSUMMARY:Point trigger\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "window": {"after": "2026-03-01T00:00:00Z", "before": "2026-03-02T00:00:00Z"},
+      "expected_occurrences": ["2026-03-01T09:30:00Z"]
+    },
+    {
+      "id": "interval_duration",
+      "kind": "valid_roundtrip",
+      "uid": "urt-vec-interval@urt.local",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:urt-vec-interval@urt.local\r\nDTSTART;TZID=Europe/Warsaw:20260301T100000\r\nDURATION:PT45M\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "window": {"after": "2026-03-01T08:00:00Z", "before": "2026-03-01T12:00:00Z"},
+      "expected_occurrences": ["2026-03-01T09:00:00Z"]
+    },
+    {
+      "id": "warsaw_dst_spring_gap_skip",
+      "kind": "valid_roundtrip",
+      "uid": "urt-vec-gap@urt.local",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:urt-vec-gap@urt.local\r\nDTSTART;TZID=Europe/Warsaw:20260328T023000\r\nRRULE:FREQ=DAILY;COUNT=3\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "window": {"after": "2026-03-28T00:00:00Z", "before": "2026-04-02T00:00:00Z"},
+      "expected_occurrences": [
+        "2026-03-28T01:30:00Z",
+        "2026-03-30T00:30:00Z",
+        "2026-03-31T00:30:00Z"
+      ]
+    },
+    {
+      "id": "warsaw_dst_autumn_fold_earlier",
+      "kind": "valid_roundtrip",
+      "uid": "urt-vec-fold@urt.local",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:urt-vec-fold@urt.local\r\nDTSTART;TZID=Europe/Warsaw:20261024T023000\r\nRRULE:FREQ=DAILY;COUNT=3\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "window": {"after": "2026-10-24T00:00:00Z", "before": "2026-10-27T00:00:00Z"},
+      "expected_occurrences": [
+        "2026-10-24T00:30:00Z",
+        "2026-10-25T00:30:00Z",
+        "2026-10-26T01:30:00Z"
+      ]
+    },
+    {
+      "id": "monthly_end_31_skips_short_months",
+      "kind": "valid_roundtrip",
+      "uid": "urt-vec-month31@urt.local",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:urt-vec-month31@urt.local\r\nDTSTART:20260131T120000Z\r\nRRULE:FREQ=MONTHLY;BYMONTHDAY=31;COUNT=4\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "window": {"after": "2026-01-01T00:00:00Z", "before": "2026-08-01T00:00:00Z"},
+      "expected_occurrences": [
+        "2026-01-31T12:00:00Z",
+        "2026-03-31T12:00:00Z",
+        "2026-05-31T12:00:00Z",
+        "2026-07-31T12:00:00Z"
+      ]
+    },
+    {
+      "id": "weekly_count_before_exdate",
+      "kind": "valid_roundtrip",
+      "uid": "urt-vec-weekly-exdate@urt.local",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:urt-vec-weekly-exdate@urt.local\r\nDTSTART;TZID=Europe/Warsaw:20260406T090000\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE;WKST=MO;COUNT=4\r\nEXDATE;TZID=Europe/Warsaw:20260408T090000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "window": {"after": "2026-04-01T00:00:00Z", "before": "2026-04-30T00:00:00Z"},
+      "expected_occurrences": [
+        "2026-04-06T07:00:00Z",
+        "2026-04-13T07:00:00Z",
+        "2026-04-15T07:00:00Z"
+      ]
+    },
+    {
+      "id": "inclusive_until_boundary",
+      "kind": "valid_roundtrip",
+      "uid": "urt-vec-until@urt.local",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:urt-vec-until@urt.local\r\nDTSTART:20260501T080000Z\r\nRRULE:FREQ=DAILY;UNTIL=20260503T080000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "window": {"after": "2026-05-01T00:00:00Z", "before": "2026-05-10T00:00:00Z"},
+      "expected_occurrences": [
+        "2026-05-01T08:00:00Z",
+        "2026-05-02T08:00:00Z",
+        "2026-05-03T08:00:00Z"
+      ]
+    },
+    {
+      "id": "cancelled_recurrence_id_maps_to_exdate",
+      "kind": "valid_roundtrip",
+      "uid": "urt-vec-cancel@urt.local",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:urt-vec-cancel@urt.local\r\nDTSTART;TZID=Europe/Warsaw:20260601T100000\r\nRRULE:FREQ=DAILY;COUNT=3\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:urt-vec-cancel@urt.local\r\nRECURRENCE-ID;TZID=Europe/Warsaw:20260602T100000\r\nSTATUS:CANCELLED\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "window": {"after": "2026-06-01T00:00:00Z", "before": "2026-06-05T00:00:00Z"},
+      "expected_occurrences": [
+        "2026-06-01T08:00:00Z",
+        "2026-06-03T08:00:00Z"
+      ]
+    },
+    {
+      "id": "split_rescheduled_recurrence_id",
+      "kind": "split_override",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:urt-vec-shift@urt.local\r\nDTSTART;TZID=Europe/Warsaw:20260601T100000\r\nRRULE:FREQ=DAILY;COUNT=3\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:urt-vec-shift@urt.local\r\nRECURRENCE-ID;TZID=Europe/Warsaw:20260602T100000\r\nDTSTART;TZID=Europe/Warsaw:20260602T143000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "expected_original_at": "2026-06-02T08:00:00Z",
+      "expected_shifted_at": "2026-06-02T12:30:00Z"
+    },
+    {
+      "id": "reject_rescheduled_default_policy",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:urt-vec-shift@urt.local\r\nDTSTART;TZID=Europe/Warsaw:20260601T100000\r\nRRULE:FREQ=DAILY;COUNT=3\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:urt-vec-shift@urt.local\r\nRECURRENCE-ID;TZID=Europe/Warsaw:20260602T100000\r\nDTSTART;TZID=Europe/Warsaw:20260602T143000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "expected_error": "unexpressible_recurrence_override"
+    },
+    {
+      "id": "reject_vtimezone",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTIMEZONE\r\nTZID:Europe/Warsaw\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nDTSTART:20260101T000000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "expected_error": "unsupported_ics_vtimezone"
+    },
+    {
+      "id": "reject_tzurl",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nTZURL:https://example.invalid/tz.ics\r\nDTSTART:20260101T000000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "expected_error": "network_reference_rejected"
+    },
+    {
+      "id": "reject_attach",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nATTACH:https://example.invalid/payload.bin\r\nDTSTART:20260101T000000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "expected_error": "network_reference_rejected"
+    },
+    {
+      "id": "reject_altrep",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nSUMMARY;ALTREP=\"https://example.invalid/info.html\":Meeting\r\nDTSTART:20260101T000000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "expected_error": "network_reference_rejected"
+    },
+    {
+      "id": "reject_rdate",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART:20260101T000000Z\r\nRDATE:20260105T000000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "expected_error": "unsupported_ics_rdate"
+    },
+    {
+      "id": "reject_range_thisandfuture",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:u1\r\nDTSTART:20260101T000000Z\r\nRRULE:FREQ=DAILY;COUNT=3\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:u1\r\nRECURRENCE-ID;RANGE=THISANDFUTURE:20260102T000000Z\r\nDTSTART:20260102T010000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "expected_error": "unsupported_ics_range"
+    },
+    {
+      "id": "reject_value_date",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART;VALUE=DATE:20260101\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "expected_error": "unsupported_ics_date_value"
+    },
+    {
+      "id": "reject_floating_dtstart",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART:20260101T090000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "expected_error": "floating_datetime_rejected"
+    },
+    {
+      "id": "reject_rrule_hourly",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART:20260101T090000Z\r\nRRULE:FREQ=HOURLY;COUNT=2\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "expected_error": "invalid_rrule"
+    },
+    {
+      "id": "reject_rrule_ordinal_byday",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART:20260105T090000Z\r\nRRULE:FREQ=MONTHLY;BYDAY=1MO;COUNT=2\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "expected_error": "invalid_rrule"
+    },
+    {
+      "id": "reject_rrule_wkst_su",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART:20260105T090000Z\r\nRRULE:FREQ=WEEKLY;BYDAY=MO;WKST=SU;COUNT=2\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "expected_error": "invalid_rrule"
+    },
+    {
+      "id": "reject_orphan_recurrence_id",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:u1\r\nDTSTART:20260101T090000Z\r\nRRULE:FREQ=DAILY;COUNT=2\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:u1\r\nRECURRENCE-ID:20260105T090000Z\r\nSTATUS:CANCELLED\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "expected_error": "orphan_recurrence_override"
+    },
+    {
+      "id": "reject_byte_limit_exceeded",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART:20260101T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "limits": {"max_bytes": 40},
+      "expected_error": "ics_limit_exceeded"
+    },
+    {
+      "id": "reject_line_limit_exceeded",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART:20260101T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "limits": {"max_unfolded_lines": 5},
+      "expected_error": "ics_limit_exceeded"
+    },
+    {
+      "id": "reject_component_limit_exceeded",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART:20260101T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+      "limits": {"max_components": 1},
+      "expected_error": "ics_limit_exceeded"
+    },
+    {
+      "id": "reject_malformed_unclosed",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART:20260101T090000Z\r\nEND:VCALENDAR\r\n",
+      "expected_error": "malformed_ics"
+    },
+    {
+      "id": "reject_strict_crlf_bare_lf",
+      "kind": "reject",
+      "ics": "BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nDTSTART:20260101T090000Z\nEND:VEVENT\nEND:VCALENDAR\n",
+      "strict_crlf": true,
+      "expected_error": "malformed_ics"
+    }
+  ]
+}

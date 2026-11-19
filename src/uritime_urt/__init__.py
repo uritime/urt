@@ -2,6 +2,7 @@
 __version__ = "0.2.0"
 
 from .errors import URTError
+from .ics import export_ics, ics_support_matrix, import_ics, parse_ics
 from .intents import intent_digest, validate_temporal_intent, validate_temporal_monitor
 from .links import bind_resource
 from .model import make_schedule, normalize
@@ -57,5 +58,9 @@ __all__ = [
     "PlanHandoffController",
     "build_plan_handoff_binding",
     "build_plan_materializer_config",
+    "ics_support_matrix",
+    "parse_ics",
+    "import_ics",
+    "export_ics",
     "__version__",
 ]

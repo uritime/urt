@@ -207,6 +207,28 @@ def parser():
     tzdb_plan.add_argument("--ledger")
     tzdb_plan.add_argument("--on-pending", choices=["reject", "defer_after_active"], default="reject")
     tzdb_plan.add_argument("--output")
+    ics_cmd = commands.add_parser("ics", help="Inspect, import, or export restricted closed-subset ICS")
+    ics_modes = ics_cmd.add_subparsers(dest="ics_command", required=True)
+    ics_matrix = ics_modes.add_parser("matrix", help="Print the closed ICS subset support matrix and error taxonomy")
+    ics_matrix.add_argument("--output")
+    ics_parse = ics_modes.add_parser("parse", help="Parse bounded ICS lines/components without execution")
+    ics_parse.add_argument("--input", required=True)
+    ics_parse.add_argument("--max-bytes", type=int)
+    ics_parse.add_argument("--strict-crlf", action="store_true")
+    ics_parse.add_argument("--output")
+    ics_import = ics_modes.add_parser("import", help="Import closed-subset ICS into URT descriptor and report")
+    ics_import.add_argument("--input", required=True)
+    ics_import.add_argument("--recurrence-id-policy", choices=["reject_rescheduled", "split_v1"], default="reject_rescheduled")
+    ics_import.add_argument("--max-bytes", type=int)
+    ics_import.add_argument("--max-scan", type=int)
+    ics_import.add_argument("--strict-crlf", action="store_true")
+    ics_import.add_argument("--output")
+    ics_export = ics_modes.add_parser("export", help="Export URT descriptor to restricted RFC 5545 ICS")
+    _input(ics_export)
+    ics_export.add_argument("--uid")
+    ics_export.add_argument("--summary")
+    ics_export.add_argument("--prodid", default="-//uritime//urt-0.2//EN")
+    ics_export.add_argument("--output")
     return root
 
 
@@ -348,6 +370,47 @@ def _tzdb_command(args):
         return
 
 
+def _ics_command(args):
+    from .ics import DEFAULT_ICS_LIMITS, export_ics, ics_support_matrix, import_ics, parse_ics
+
+    mode = args.ics_command
+    if mode == "matrix":
+        _emit(ics_support_matrix(), args.output)
+        return
+    if mode == "parse":
+        raw = Path(args.input).read_bytes()
+        limits = None
+        if args.max_bytes is not None:
+            limits = {**DEFAULT_ICS_LIMITS, "max_bytes": args.max_bytes}
+        _emit(parse_ics(raw, limits=limits, strict_crlf=args.strict_crlf), args.output)
+        return
+    if mode == "import":
+        raw = Path(args.input).read_bytes()
+        limits = dict(DEFAULT_ICS_LIMITS)
+        if args.max_bytes is not None:
+            limits["max_bytes"] = args.max_bytes
+        if args.max_scan is not None:
+            limits["max_scan"] = args.max_scan
+        _emit(
+            import_ics(
+                raw,
+                recurrence_id_policy=args.recurrence_id_policy,
+                limits=limits,
+                strict_crlf=args.strict_crlf,
+            ),
+            args.output,
+        )
+        return
+    if mode == "export":
+        doc = _document(args.input, args.registry)
+        rendered = export_ics(doc, uid=args.uid, summary=args.summary, prodid=args.prodid)
+        if args.output:
+            Path(args.output).write_text(rendered, encoding="utf-8")
+        else:
+            sys.stdout.write(rendered)
+        return
+
+
 def main(argv=None) -> int:
     args = parser().parse_args(argv)
     try:
@@ -356,6 +419,9 @@ def main(argv=None) -> int:
             return 0
         if args.command == "tzdb":
             _tzdb_command(args)
+            return 0
+        if args.command == "ics":
+            _ics_command(args)
             return 0
         if args.command == "autodo" and args.mode in {"identity", "upgrade-target"}:
             if args.mode == "identity":

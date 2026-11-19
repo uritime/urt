@@ -1,0 +1,258 @@
+{
+  "schema": "urt.qualification-evidence/v1",
+  "proposal": "URT-005",
+  "source_issue": "semcod/planfile#393",
+  "ticket": "ticket-011",
+  "base_commit": "a9706cbb61370d8b85cc909ce28c05972ab8a442",
+  "runtime": {
+    "python": "3.13.12",
+    "tzdata": "2026.6",
+    "rfc8785": "0.1.4",
+    "jsonschema": "4.25.1"
+  },
+  "artifacts": {
+    "src/uritime_urt/ics.py": {
+      "sha256": "c13a66f12fa27c05f10077c7eec25891c2b106392bb697ff395cbf990d97144d",
+      "bytes": 56159
+    },
+    "tests/vectors/ics_subset.json": {
+      "sha256": "8127d6764cb66b7fcaed72f6557fb8808e8395d55b9fc69e972a8e8a60b592dc",
+      "bytes": 10575
+    }
+  },
+  "support_matrix_summary": {
+    "schema": "urt.ics-support-matrix/v1",
+    "profile": "urt-closed-ics-v1",
+    "rfc5545_claim": false,
+    "data_only": true,
+    "network_fetches": false,
+    "limits": {
+      "max_bytes": 262144,
+      "max_unfolded_lines": 4096,
+      "max_components": 256,
+      "max_properties_per_component": 256,
+      "max_line_octets": 8192,
+      "max_exdates": 1024,
+      "max_overrides": 128,
+      "max_scan": 100000
+    },
+    "rejected_component_count": 9,
+    "rejected_combination_count": 25
+  },
+  "verification_report": {
+    "schema": "urt.ics-verification-report/v1",
+    "total_cases": 27,
+    "passed_cases": 27,
+    "mismatch_count": 0,
+    "mismatches": [],
+    "cases": [
+      {
+        "id": "instant_utc",
+        "kind": "valid_roundtrip",
+        "status": "pass",
+        "reference": "urt:v1:sha256:7f37a8eef08dcb3fefb3ef07986f95fab8e7b6a09dc35d2a18d36022a853f1ef",
+        "occurrence_count": 1
+      },
+      {
+        "id": "interval_duration",
+        "kind": "valid_roundtrip",
+        "status": "pass",
+        "reference": "urt:v1:sha256:48ef442d9b08b06d9696477bbdbe32412580a89f6bcc51424a82ec754d322c95",
+        "occurrence_count": 1
+      },
+      {
+        "id": "warsaw_dst_spring_gap_skip",
+        "kind": "valid_roundtrip",
+        "status": "pass",
+        "reference": "urt:v1:sha256:f3f250221f6f8604494f6b304c6333a45872c9795dcf6e155984508ec131178f",
+        "occurrence_count": 3
+      },
+      {
+        "id": "warsaw_dst_autumn_fold_earlier",
+        "kind": "valid_roundtrip",
+        "status": "pass",
+        "reference": "urt:v1:sha256:1419e910245f395c62c9bf3106dcbe6f799abcbee8b79ea6197842665ca0feae",
+        "occurrence_count": 3
+      },
+      {
+        "id": "monthly_end_31_skips_short_months",
+        "kind": "valid_roundtrip",
+        "status": "pass",
+        "reference": "urt:v1:sha256:584a6fb48fded8ad47bd5d3062f0f5e107f29c628d2d05ef90da4dace23e31f8",
+        "occurrence_count": 4
+      },
+      {
+        "id": "weekly_count_before_exdate",
+        "kind": "valid_roundtrip",
+        "status": "pass",
+        "reference": "urt:v1:sha256:9fbaaa226f8067317fd4c8209aa6732ad4b253272219d0b7c2b6bea49fcf93cd",
+        "occurrence_count": 3
+      },
+      {
+        "id": "inclusive_until_boundary",
+        "kind": "valid_roundtrip",
+        "status": "pass",
+        "reference": "urt:v1:sha256:f824a7d8905ccf811bb5de6ebda88b83a562f45ffba3a95f48a68dbb6d3b2010",
+        "occurrence_count": 3
+      },
+      {
+        "id": "cancelled_recurrence_id_maps_to_exdate",
+        "kind": "valid_roundtrip",
+        "status": "pass",
+        "reference": "urt:v1:sha256:ae5fca906152bb31462394428c9379b1912c7f3ca6ce38f389f56ec1e1f46ec7",
+        "occurrence_count": 2
+      },
+      {
+        "id": "split_rescheduled_recurrence_id",
+        "kind": "split_override",
+        "status": "pass",
+        "override": {
+          "uid": "urt-vec-shift@urt.local",
+          "status": "CONFIRMED",
+          "relation": "rescheduled_override_of",
+          "cancelled_from_base": true,
+          "original_occurrence_id": "urt:v1:occurrence:84e02a5f15792c8a8c2bb8ad07df368b1576b1e8ede74439354478ef9781bee7",
+          "original_occurrence_at": "2026-06-02T08:00:00Z",
+          "base_unexcluded_reference": "urt:v1:sha256:9c92cb2554d9afdbca9a6dd1c51102262bd63d003f3c1178f301eba448ec139e",
+          "shifted_due_at": "2026-06-02T12:30:00Z",
+          "override_descriptor": {
+            "urt": "1",
+            "kind": "instant",
+            "at": "2026-06-02T12:30:00Z"
+          },
+          "override_reference": "urt:v1:sha256:85211533649a99ea2028938542f2dc2262059f8cfd9f2fdd11d6cc01c260c975"
+        }
+      },
+      {
+        "id": "reject_rescheduled_default_policy",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "unexpressible_recurrence_override",
+        "actual_error": "unexpressible_recurrence_override"
+      },
+      {
+        "id": "reject_vtimezone",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "unsupported_ics_vtimezone",
+        "actual_error": "unsupported_ics_vtimezone"
+      },
+      {
+        "id": "reject_tzurl",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "network_reference_rejected",
+        "actual_error": "network_reference_rejected"
+      },
+      {
+        "id": "reject_attach",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "network_reference_rejected",
+        "actual_error": "network_reference_rejected"
+      },
+      {
+        "id": "reject_altrep",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "network_reference_rejected",
+        "actual_error": "network_reference_rejected"
+      },
+      {
+        "id": "reject_rdate",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "unsupported_ics_rdate",
+        "actual_error": "unsupported_ics_rdate"
+      },
+      {
+        "id": "reject_range_thisandfuture",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "unsupported_ics_range",
+        "actual_error": "unsupported_ics_range"
+      },
+      {
+        "id": "reject_value_date",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "unsupported_ics_date_value",
+        "actual_error": "unsupported_ics_date_value"
+      },
+      {
+        "id": "reject_floating_dtstart",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "floating_datetime_rejected",
+        "actual_error": "floating_datetime_rejected"
+      },
+      {
+        "id": "reject_rrule_hourly",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "invalid_rrule",
+        "actual_error": "invalid_rrule"
+      },
+      {
+        "id": "reject_rrule_ordinal_byday",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "invalid_rrule",
+        "actual_error": "invalid_rrule"
+      },
+      {
+        "id": "reject_rrule_wkst_su",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "invalid_rrule",
+        "actual_error": "invalid_rrule"
+      },
+      {
+        "id": "reject_orphan_recurrence_id",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "orphan_recurrence_override",
+        "actual_error": "orphan_recurrence_override"
+      },
+      {
+        "id": "reject_byte_limit_exceeded",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "ics_limit_exceeded",
+        "actual_error": "ics_limit_exceeded"
+      },
+      {
+        "id": "reject_line_limit_exceeded",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "ics_limit_exceeded",
+        "actual_error": "ics_limit_exceeded"
+      },
+      {
+        "id": "reject_component_limit_exceeded",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "ics_limit_exceeded",
+        "actual_error": "ics_limit_exceeded"
+      },
+      {
+        "id": "reject_malformed_unclosed",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "malformed_ics",
+        "actual_error": "malformed_ics"
+      },
+      {
+        "id": "reject_strict_crlf_bare_lf",
+        "kind": "reject",
+        "status": "pass",
+        "expected_error": "malformed_ics",
+        "actual_error": "malformed_ics"
+      }
+    ]
+  },
+  "limitations": [
+    "Supports closed v1 URT ICS subset only (VCALENDAR/VEVENT, DAILY/WEEKLY/MONTHLY RRULE, EXDATE, RECURRENCE-ID); rejects VTIMEZONE, TZURL, ATTACH, ALTREP, RDATE, VALUE=DATE, floating local times, and RANGE parameters.",
+    "Clean-room oracle in uritime_urt.ics.evaluate_ics_reference_occurrences validates all 27 vectors in-process without external third-party iCalendar parser dependencies."
+  ]
+}

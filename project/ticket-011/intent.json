@@ -1,0 +1,127 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-011",
+  "summary": "URT-005: Define and implement restricted closed ICS subset import and export",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-011/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/uritime_urt/__init__.py",
+    "src/uritime_urt/ics.py",
+    "src/uritime_urt/cli.py",
+    "tests/vectors/ics_subset.json",
+    "tests/test_urt_005_ics_subset.py",
+    "evidence/urt-005-ics-subset-qualification.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "a9706cbb61370d8b85cc909ce28c05972ab8a442",
+    "targetBranch": "main",
+    "outcome": "Deliver URT-005 (semcod/planfile#393): define the explicit restricted closed ICS subset matrix and error taxonomy, implement bounded pure-stdlib ICS parser/validator/importer/exporter in src/uritime_urt/ics.py with strict byte/line/component/expansion caps, no network or VTIMEZONE fetches, explicit RECURRENCE-ID relationship handling and out-of-profile refusal, CLI urt ics matrix/parse/import/export commands, clean-room independent reference vector verification, tests, and qualification evidence.",
+    "nonGoals": [
+      "Do not claim full RFC 5545 compliance or interpret VTIMEZONE, TZURL, ATTACH, ALTREP, VALARM, VTODO, or floating/DATE values.",
+      "Do not mutate ledger, goals, tasks, or workers or execute schedules during ICS import/export.",
+      "Do not add external runtime dependencies to uritime_urt or modify docs/** or legacy worktrees ticket-001..ticket-009."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 60,
+    "budgets": {
+      "maxImplementationFiles": 6,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep existing URT v1 canonical schemas, digest computation, and recurrence expansion semantics unchanged; add self-contained stdlib ICS subset support matrix, bounded parser, URT descriptor importer/exporter, and independent reference evaluator in src/uritime_urt/ics.py with CLI exposure under urt ics.",
+      "components": [
+        {
+          "name": "ics-subset-engine",
+          "paths": [
+            "src/uritime_urt/__init__.py",
+            "src/uritime_urt/ics.py",
+            "src/uritime_urt/cli.py"
+          ]
+        },
+        {
+          "name": "vectors-tests-and-evidence",
+          "paths": [
+            "tests/vectors/ics_subset.json",
+            "tests/test_urt_005_ics_subset.py",
+            "evidence/urt-005-ics-subset-qualification.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Additive uritime_urt Python exports: ics_support_matrix, parse_ics, import_ics, export_ics",
+        "Additive read-only CLI subcommands: urt ics {matrix,parse,import,export}"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Remove additive uritime_urt.ics exports and urt ics subcommands without altering URT v1 schemas, digests, or stored runtime state."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m unittest tests/test_urt_005_ics_subset.py -v"
+        ],
+        "evidence": "ics_support_matrix() enumerates accepted/rejected components, combinations, bounds, and exact URTError codes."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m unittest tests/test_urt_005_ics_subset.py -v"
+        ],
+        "evidence": "Positive round-trip vectors pass across DST gap/fold, COUNT, inclusive UNTIL, month-end 31st, and EXDATE against pinned tzdata."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python -m unittest tests/test_urt_005_ics_subset.py -v"
+        ],
+        "evidence": "RECURRENCE-ID STATUS:CANCELLED maps to exdates and shifted overrides refuse under reject_rescheduled or preserve explicit relation links under split_v1."
+      },
+      {
+        "criterion": "AC-04",
+        "commands": [
+          "python -m unittest tests/test_urt_005_ics_subset.py -v"
+        ],
+        "evidence": "Bounded parser rejects VTIMEZONE, TZURL, ATTACH, ALTREP, RDATE, RANGE, floating/DATE values, malformed input, and limit overflows without sockets or I/O side effects."
+      },
+      {
+        "criterion": "AC-05",
+        "commands": [
+          "python -m unittest tests/test_urt_005_ics_subset.py -v"
+        ],
+        "evidence": "27/27 vectors match clean-room evaluate_ics_reference_occurrences oracle and tampered expectations report mismatches without silent profile expansion."
+      },
+      {
+        "criterion": "AC-06",
+        "commands": [
+          "AUTODO_SOURCE=../autodo python -m unittest discover -s tests -v",
+          "./project/governance-check.sh --base origin/main"
+        ],
+        "evidence": "206 tests pass across URT and cross-repo Autodo integration, and governance checks pass after commit."
+      }
+    ]
+  }
+}
