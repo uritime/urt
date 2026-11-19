@@ -1,0 +1,197 @@
+{
+  "artifact_sha256": {
+    "src/uritime_urt/cli.py": "5fb04537f080fc08d1ca7869383783b3f5dceb85f464251c8797e593c5eff103",
+    "src/uritime_urt/recurrence.py": "e976119bb5e5833d80dddcc21ff9ff50cc77aac42dfa6819e8249fa405ff1638",
+    "src/uritime_urt/tzdb_migration.py": "7b0374579737a991405ec8a35073664984cb0773e1afbd0c10ecb2ddb14d4a1c",
+    "tests/test_tzdb_migration.py": "79d6f5bdc84dc0bf272755811519a563b918c58cf54b39fe4c11b4938321e7b1",
+    "tests/vectors/tzif-2026f.json": "60f968eaeb7c1231f6a9381b91d052eda31968f0746b80f95f07f83db5b142f1",
+    "tests/vectors/tzif-synthetic-baseline.json": "7ec467b71295c0665998b0a5f2b040a30e7165a8638039e2bd7f059a76e3ed80",
+    "tests/vectors/tzif-synthetic-cutover.json": "456aa2358e41def42971f38b01864cd1241e9cd11448b891c94038066c55c0d8"
+  },
+  "autodo_head_sha": "051eaf5df9ac9999c2d2af54961457801e61169b",
+  "base_sha": "447f507e4a7b4d67c3bbaccbcd92f33218c67c89",
+  "created_at": "2026-11-19T00:20:36.245520+00:00",
+  "full_suite_with_autodo": {
+    "command": "AUTODO_SOURCE=../autodo wellman run --root . -- python -m unittest discover -s tests -p 'test_*.py' -v",
+    "duration_seconds": 209.787,
+    "errors": 0,
+    "failures": 0,
+    "passed": 183,
+    "skipped": 0,
+    "tests_run": 183
+  },
+  "hostile_env_verified": {
+    "LC_ALL": "C",
+    "TZ": "Pacific/Kiritimati",
+    "TZDIR": "/nonexistent",
+    "TZPATH": "/nonexistent"
+  },
+  "issue_ref": "semcod/planfile#392",
+  "non_claims": {
+    "counterfactual_bundles_note": "tzif-synthetic-baseline.json and tzif-synthetic-cutover.json are controlled synthetic/counterfactual rules paired with actual tzif-2026f.json bytes, not future government predictions.",
+    "deadline_guarantee_scope": "delegated_to_autodo_auto_002",
+    "external_network_effects": "none",
+    "goal_execution": "verified_read_only_planning_and_scheduled_handoff_only_zero_actions",
+    "live_model_inference": "not_run"
+  },
+  "proposal_id": "URT-004",
+  "qualified_diffs": {
+    "australia_lord_howe_2026f_to_2099z": {
+      "counts": {
+        "added": 0,
+        "new": 4,
+        "old": 4,
+        "removed": 0,
+        "shifted": 2,
+        "unchanged": 2
+      },
+      "diff_digest": "da27e5548f9189d03c9d31a70efc56aa6f90d472dfecde6283a63dbf13cc00fe",
+      "new_reference": "urt:v1:sha256:d36a88be076a724dcd4976c44397b937da846032dc7ba59ca85ebf42da04bc9b",
+      "old_reference": "urt:v1:sha256:798303d74a5a7a7de00b5d79487b4a961631c844b92b8bf5551307da1ad35449",
+      "tzid": "Australia/Lord_Howe"
+    },
+    "europe_warsaw_2026f_to_2099z": {
+      "counts": {
+        "added": 1,
+        "new": 9,
+        "old": 9,
+        "removed": 1,
+        "shifted": 6,
+        "unchanged": 2
+      },
+      "diff_digest": "96a51a1b4f643be6b29321602769ae7225e68831e580afabea10e25c146d0f53",
+      "new_reference": "urt:v1:sha256:d54fb32e221405474679d0a4516711553a9264ff617120508ed58dd6895da576",
+      "old_reference": "urt:v1:sha256:11dd763c7cdbc52de65846192c554ac9c8368844324105c541835cde5739758d",
+      "tzid": "Europe/Warsaw"
+    },
+    "pacific_apia_2026f_to_2099z": {
+      "counts": {
+        "added": 1,
+        "new": 3,
+        "old": 3,
+        "removed": 1,
+        "shifted": 1,
+        "unchanged": 1
+      },
+      "diff_digest": "379bd568bbbd22838f10550f22be83ab75592e110f857df9d99d97cdfaa8dc27",
+      "new_reference": "urt:v1:sha256:fc81ef0bdb31f9d0f1c83a489fd2fd3cbd58bd45ed08c14ff42ca12db48a890a",
+      "old_reference": "urt:v1:sha256:3b13deab697a0f3a9d6ba7e8550ec28166b205e9c74cc2f318778720fb4a9eb2",
+      "tzid": "Pacific/Apia"
+    },
+    "synthetic_offset_2098a_to_2099z": {
+      "counts": {
+        "added": 0,
+        "new": 12,
+        "old": 13,
+        "removed": 1,
+        "shifted": 11,
+        "unchanged": 1
+      },
+      "diff_digest": "37fc6f20a807f1727b643b519242a976aae4278afbd1b659aeb8bc8a0cd38e63",
+      "new_reference": "urt:v1:sha256:2c4f9ede55912d83e69affc69e0c6223c94476faad0a68812254cc815d8c4ee0",
+      "old_reference": "urt:v1:sha256:7cde134af387af0478b653e2b2b16bdf267ccb0536a8f2baf4df5ca6961885e0",
+      "tzid": "Synthetic/Offset"
+    }
+  },
+  "rollback_contract_verified": {
+    "blocks_unconfirmed_deliveries": true,
+    "preserves_historical_occurrence_ids_and_receipts": true,
+    "preview_goals_submitted": 0,
+    "preview_mutates_state": false,
+    "requires_resolution_or_defer_on_pending_batch": true,
+    "strategy": "forward_revision"
+  },
+  "schema": "uritime.urt.urt-004-qualification/v1",
+  "standalone_ci_mode": {
+    "command": "wellman run --root . -- python -m unittest discover -s tests -p 'test_*.py' -v",
+    "duration_seconds": 37.868,
+    "errors": 0,
+    "failures": 0,
+    "passed": 158,
+    "skip_reason": "Optional AUTODO_SOURCE checkout unset in standalone mode",
+    "skipped": 25,
+    "tests_run": 183
+  },
+  "ticket": "ticket-007",
+  "toolchain": {
+    "jsonschema": "4.26.0",
+    "python": "3.13.12",
+    "rfc8785": "0.1.4",
+    "tzdata": "2026.6"
+  },
+  "tzif_sources": {
+    "tzif-2026f.json": {
+      "file_sha256": "60f968eaeb7c1231f6a9381b91d052eda31968f0746b80f95f07f83db5b142f1",
+      "iana": "2026f",
+      "zones": {
+        "Australia/Lord_Howe": {
+          "iana": "2026f",
+          "sha256": "f368bd25659c0293d02bb79ec7dac7d5b73a92dffafce14b4dd2ffb8ba11aada",
+          "size_bytes": 692
+        },
+        "Europe/Warsaw": {
+          "iana": "2026f",
+          "sha256": "e88f5a51f168157a41ac2dd8a4ee0e9a879419c84c6122b4771b1a2a33d93a4c",
+          "size_bytes": 923
+        },
+        "Pacific/Apia": {
+          "iana": "2026f",
+          "sha256": "dc70c47c80ab2c87a1ab754bab8febfc38508059e249dfe55e73a3759808ea14",
+          "size_bytes": 407
+        },
+        "UTC": {
+          "iana": "2026f",
+          "sha256": "fddce1e648a1732ac29afd9a16151b2973cdf082e7ec0c690f7e42be6b598b93",
+          "size_bytes": 111
+        }
+      }
+    },
+    "tzif-synthetic-baseline.json": {
+      "file_sha256": "7ec467b71295c0665998b0a5f2b040a30e7165a8638039e2bd7f059a76e3ed80",
+      "iana": "2098a",
+      "zones": {
+        "Synthetic/Offset": {
+          "iana": "2098a",
+          "sha256": "7eb5ee41688bb0b7130d4d9415ac38ac115abcaf15186b9d61cd783a53414882",
+          "size_bytes": 122
+        },
+        "UTC": {
+          "iana": "2098a",
+          "sha256": "ab1ddb33c7187e56408033a8165ea3b1432e024710e7ab2aafec036a8bd7f09a",
+          "size_bytes": 118
+        }
+      }
+    },
+    "tzif-synthetic-cutover.json": {
+      "file_sha256": "456aa2358e41def42971f38b01864cd1241e9cd11448b891c94038066c55c0d8",
+      "iana": "2099z",
+      "zones": {
+        "Australia/Lord_Howe": {
+          "iana": "2099z",
+          "sha256": "bdb66b9fd79c3777b5e22978239707a3e21fe5363931af1da9a97b16b6f4b96a",
+          "size_bytes": 193
+        },
+        "Europe/Warsaw": {
+          "iana": "2099z",
+          "sha256": "fec9aa99f824f36c7c418cb99bf84d2664edb21b54518d97e7481987f0cdffdf",
+          "size_bytes": 171
+        },
+        "Pacific/Apia": {
+          "iana": "2099z",
+          "sha256": "f732fa6be7a275f426cf2b19e8cf09e39ccce6fb26205aaa8d6919a9b6ce1dd0",
+          "size_bytes": 143
+        },
+        "Synthetic/Offset": {
+          "iana": "2099z",
+          "sha256": "1b49d8034d03d9f2f9aac088e55477138fd1c111a5445645b6b8387740b28a1d",
+          "size_bytes": 169
+        },
+        "UTC": {
+          "iana": "2099z",
+          "sha256": "ab1ddb33c7187e56408033a8165ea3b1432e024710e7ab2aafec036a8bd7f09a",
+          "size_bytes": 118
+        }
+      }
+    }
+  }
+}

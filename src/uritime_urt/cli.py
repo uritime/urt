@@ -110,6 +110,7 @@ def parser():
     schedule = commands.add_parser("schedule", help="Create a calendar descriptor pinned to actual TZif data")
     schedule.add_argument("--dtstart", required=True); schedule.add_argument("--tzid", required=True)
     schedule.add_argument("--rrule", required=True); schedule.add_argument("--exclude", action="append", default=[])
+    schedule.add_argument("--tzif", help="Optional explicit versioned TZif bundle or directory; defaults to wheel tzdata")
     schedule.add_argument("--output")
     expansion = commands.add_parser("expand", help="Resolve a complete bounded set of occurrences")
     _input(expansion); _range(expansion)
@@ -172,6 +173,29 @@ def parser():
         else:
             job.add_argument("--poll-seconds", type=float, default=2)
             job.add_argument("--max-ticks", type=int)
+    tzdb = commands.add_parser("tzdb", help="Compare pinned TZif releases read-only and plan forward cutovers")
+    tzdb_modes = tzdb.add_subparsers(dest="tzdb_command", required=True)
+    tzdb_diff = tzdb_modes.add_parser("diff", help="Diff bounded occurrences between two explicit TZif sources")
+    _input(tzdb_diff)
+    tzdb_diff.add_argument("--old-tzif", required=True)
+    tzdb_diff.add_argument("--new-tzif", required=True)
+    _range(tzdb_diff)
+    tzdb_diff.add_argument("--output")
+    tzdb_plan = tzdb_modes.add_parser("plan-cutover", help="Plan a future TZif cutover read-only without mutating state")
+    _input(tzdb_plan)
+    tzdb_plan.add_argument("--old-tzif", required=True)
+    tzdb_plan.add_argument("--new-tzif", required=True)
+    tzdb_plan.add_argument("--cutover-at", required=True)
+    tzdb_plan.add_argument("--preview-before", required=True)
+    tzdb_plan.add_argument("--limit", type=int, default=100)
+    tzdb_plan.add_argument("--max-scan", type=int, default=100000)
+    tzdb_plan.add_argument("--binding")
+    tzdb_plan.add_argument("--new-binding-id")
+    tzdb_plan.add_argument("--materializer-state")
+    tzdb_plan.add_argument("--new-materializer-id")
+    tzdb_plan.add_argument("--ledger")
+    tzdb_plan.add_argument("--on-pending", choices=["reject", "defer_after_active"], default="reject")
+    tzdb_plan.add_argument("--output")
     return root
 
 
@@ -232,11 +256,87 @@ def _materializer_command(args):
             signal.signal(number, handler)
 
 
+def _tzdb_schedule_input(value: str, registry_path: str | None, old_source):
+    if value[:4].lower() != "urt:":
+        return _json_file(value)
+    import base64
+    import re
+    from .recurrence import normalize_schedule
+
+    norm = "urt:" + value[4:]
+    if len(norm) > 90_000 or not norm.isascii() or any(x in norm for x in ("?", "#", "%", "[", "]", "\\", " ")):
+        raise URTError("invalid_uri", "Expected bounded ASCII URT URI")
+    if re.fullmatch(r"urt:v1:sha256:[0-9a-f]{64}\Z", norm):
+        if not registry_path:
+            raise URTError("unresolved_reference", "A hash reference needs an explicit local registry")
+        raw_doc = Registry(registry_path, create=False).get(norm)
+        if not isinstance(raw_doc, dict) or raw_doc.get("kind") != "schedule":
+            raise URTError("invalid_schedule", "TZdb migration applies exclusively to kind='schedule' descriptors")
+        normalized = normalize_schedule(raw_doc, tzif_source=old_source)
+        if reference_uri(normalized) != norm:
+            raise URTError("reference_mismatch", "Registry body does not match reference digest")
+        return normalized
+    if norm.startswith("urt:v1:json:"):
+        encoded = norm[len("urt:v1:json:"):]
+        if not encoded or not re.fullmatch(r"[A-Za-z0-9_-]+", encoded):
+            raise URTError("invalid_uri", "Expected unpadded base64url")
+        try:
+            raw = base64.b64decode(encoded + "=" * (-len(encoded) % 4), altchars=b"-_", validate=True)
+        except ValueError as exc:
+            raise URTError("invalid_uri", "Invalid base64url") from exc
+        if base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=") != encoded:
+            raise URTError("invalid_uri", "Noncanonical base64 pad bits")
+        return read_json(raw)
+    raise URTError("invalid_schedule", "TZdb migration requires a schedule JSON descriptor or schedule URI")
+
+
+def _tzdb_command(args):
+    from .tzdb_migration import diff_schedule_tzdb, load_tzif_source, plan_tzdb_cutover
+
+    old_src = load_tzif_source(args.old_tzif)
+    new_src = load_tzif_source(args.new_tzif)
+    doc = _tzdb_schedule_input(args.input, args.registry, old_src)
+    if args.tzdb_command == "diff":
+        report = diff_schedule_tzdb(
+            doc,
+            old_source=old_src,
+            new_source=new_src,
+            after=parse_instant(args.after),
+            before=parse_instant(args.before),
+            limit=args.limit,
+            max_scan=args.max_scan,
+        )
+        _emit(report, args.output)
+        return
+    if args.tzdb_command == "plan-cutover":
+        old_binding = _json_file(args.binding) if args.binding else None
+        plan = plan_tzdb_cutover(
+            doc,
+            old_source=old_src,
+            new_source=new_src,
+            cutover_at=parse_instant(args.cutover_at),
+            preview_before=parse_instant(args.preview_before),
+            limit=args.limit,
+            max_scan=args.max_scan,
+            old_binding=old_binding,
+            new_binding_id=args.new_binding_id,
+            materializer_state=args.materializer_state,
+            new_materializer_id=args.new_materializer_id,
+            ledger_path=args.ledger,
+            on_pending=args.on_pending,
+        )
+        _emit(plan, args.output)
+        return
+
+
 def main(argv=None) -> int:
     args = parser().parse_args(argv)
     try:
         if args.command == "materializer":
             _materializer_command(args)
+            return 0
+        if args.command == "tzdb":
+            _tzdb_command(args)
             return 0
         if args.command == "autodo" and args.mode in {"identity", "upgrade-target"}:
             if args.mode == "identity":
@@ -253,7 +353,24 @@ def main(argv=None) -> int:
                     args.binding_id, expected_old_target=args.expected_old_target, sink=sink))
             return 0
         if args.command == "schedule":
-            _emit(make_schedule(args.dtstart, args.tzid, args.rrule, args.exclude), args.output)
+            if args.tzif:
+                from .recurrence import normalize_schedule
+                from .tzdb_migration import load_tzif_source
+
+                src = load_tzif_source(args.tzif)
+                candidate = {
+                    "urt": "1",
+                    "kind": "schedule",
+                    "dtstart": args.dtstart,
+                    "tzid": args.tzid,
+                    "tzdb": src.zone_metadata(args.tzid),
+                    "rrule": args.rrule,
+                }
+                if args.exclude:
+                    candidate["exdates"] = list(args.exclude)
+                _emit(normalize_schedule(candidate, tzif_source=src), args.output)
+            else:
+                _emit(make_schedule(args.dtstart, args.tzid, args.rrule, args.exclude), args.output)
             return 0
         if args.command == "anchor":
             _emit(Registry(args.registry).put_anchor(args.id, args.at, evidence=args.evidence))

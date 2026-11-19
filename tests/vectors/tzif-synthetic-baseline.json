@@ -1,0 +1,17 @@
+{
+  "description": "Synthetic baseline TZif v2 bundle (fixed +01:00 Synthetic/Offset and UTC) independent of country policy.",
+  "iana": "2098a",
+  "schema": "urt.tzif-bundle/v1",
+  "zones": {
+    "Synthetic/Offset": {
+      "sha256": "7eb5ee41688bb0b7130d4d9415ac38ac115abcaf15186b9d61cd783a53414882",
+      "size_bytes": 122,
+      "tzif_base64": "VFppZjIAAAAAAAAAAAAAAAAAAAAAAAABAAAAAQAAAAAAAAAAAAAAAQAAAAUAAA4QAABTWU5TAAAAVFppZjIAAAAAAAAAAAAAAAAAAAAAAAABAAAAAQAAAAAAAAAAAAAAAQAAAAUAAA4QAABTWU5TAAAAClNZTlMtMQo="
+    },
+    "UTC": {
+      "sha256": "ab1ddb33c7187e56408033a8165ea3b1432e024710e7ab2aafec036a8bd7f09a",
+      "size_bytes": 118,
+      "tzif_base64": "VFppZjIAAAAAAAAAAAAAAAAAAAAAAAABAAAAAQAAAAAAAAAAAAAAAQAAAAQAAAAAAABVVEMAAABUWmlmMgAAAAAAAAAAAAAAAAAAAAAAAAEAAAABAAAAAAAAAAAAAAABAAAABAAAAAAAAFVUQwAAAApVVEMwCg=="
+    }
+  }
+}
