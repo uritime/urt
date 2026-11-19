@@ -1,0 +1,84 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-016",
+  "summary": "Harden selector anchor key direction isolation and fail-closed knowledge cutoff",
+  "workstream": "application",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-016/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/uritime_urt/resolution.py",
+    "src/uritime_urt/selectors.py",
+    "tests/test_temporal_intent_conformance.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "76dd3d4b0e221d0f663417ae748c9fc27abf3190",
+    "outcome": "Isolate op direction in selector_anchor_key fallback keys so next/previous selectors cannot alias in pinned_anchors, and enforce fail-closed knowledge_cutoff filtering when recorded_at is missing.",
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxImplementationFiles": 3,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "nonGoals": [
+      "No breaking change for callers specifying explicit selector_id.",
+      "No modification to URT v1 schemas, materializer, or SQLite stores."
+    ],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Include stripped node['op'] in selector_anchor_key fallback JCS digest when selector_id is absent, and require a valid non-empty recorded_at string <= knowledge_cutoff when knowledge_cutoff is configured.",
+      "components": [
+        {
+          "name": "urt-temporal-intents",
+          "paths": [
+            "src/uritime_urt/resolution.py",
+            "src/uritime_urt/selectors.py",
+            "tests/test_temporal_intent_conformance.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-016 PR; explicit selector_id keys and unfiltered selectors remain unaffected."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "wellman run -- .venv/bin/python -m unittest discover -s tests -p 'test_*.py'"
+        ],
+        "evidence": "Full URT suite and new selector_anchor_key direction isolation + fail-closed knowledge_cutoff conformance tests PASS."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh --base origin/main",
+          "wellman check --json"
+        ],
+        "evidence": "GOV-PASS and zero Wellman errors or warnings."
+      }
+    ]
+  }
+}

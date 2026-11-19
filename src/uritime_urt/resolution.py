@@ -30,6 +30,9 @@ def selector_anchor_key(node: Mapping[str, Any]) -> str:
     selector = node.get("selector")
     if not isinstance(selector, Mapping):
         raise URTError("invalid_intent_ast", "Selector node must contain a 'selector' object")
+    op = node.get("op")
+    if isinstance(op, str) and op.strip():
+        return "sha256:" + jcs_digest({"op": op.strip(), "selector": dict(selector)})
     return "sha256:" + jcs_digest(dict(selector))
 
 
