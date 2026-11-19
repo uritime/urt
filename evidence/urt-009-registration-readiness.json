@@ -1,0 +1,116 @@
+{
+  "schema": "urt.qualification-evidence/v1",
+  "proposal": "URT-009",
+  "source_issue": "semcod/planfile#397",
+  "ticket": "ticket-015",
+  "base_commit": "93162f09e252d791f993ea9e66da420fd04abde9",
+  "runtime": {
+    "python": "3.13.12",
+    "tzdata": "2026.6",
+    "rfc8785": "0.1.4",
+    "jsonschema": "4.25.1",
+    "node": "v20.19.5"
+  },
+  "artifacts": {
+    "src/uritime_urt/registration.py": {
+      "sha256": "12e3e85f30038793e305b1f339060d84d7f6203c7e7984440e84e9e0641a2823",
+      "bytes": 13165
+    },
+    "planning/URT-009-URI-SCHEME-EVALUATION-AND-RFC7595-DRAFT.md": {
+      "sha256": "1289658a7faf066559c95e485adcb94bc1500451d20cfef07eb8122673f6f804",
+      "bytes": 4260
+    },
+    "tests/test_urt_009_scheme_registration.py": {
+      "sha256": "aa474ca09eb0e535c557e5345e06f571f856d326ec1a5d76eca0f7602a1e87b5",
+      "bytes": 4370
+    }
+  },
+  "draft_summary": {
+    "lifecycle_stage": "local_repository_draft",
+    "iana_registered": false,
+    "ietf_standard": false,
+    "external_submission": {
+      "submitted": false,
+      "iana_ticket_id": null,
+      "submission_url": null,
+      "review_required_before_submission": true
+    },
+    "scheme_evaluation": {
+      "schema": "urt.scheme-name-evaluation/v1",
+      "evaluated_on": "2026-11-19",
+      "candidate_scheme": "urt",
+      "experimental_prefix": "urt:v1:",
+      "iana_uri_scheme_registered": false,
+      "iana_urn_namespace_registered": false,
+      "ietf_standard": false,
+      "consulted_sources": [
+        {
+          "name": "IANA Uniform Resource Identifier (URI) Schemes Registry",
+          "url": "https://www.iana.org/assignments/uri-schemes/uri-schemes.xhtml",
+          "observed_on": "2026-11-19",
+          "finding": "'urt' is absent from permanent, provisional, and historical IANA URI scheme entries."
+        },
+        {
+          "name": "IANA Uniform Resource Names (URN) Namespaces Registry",
+          "url": "https://www.iana.org/assignments/urn-namespaces/urn-namespaces.xhtml",
+          "observed_on": "2026-11-19",
+          "finding": "'urt' is absent from registered URN NIDs; URT explicitly forbids minting urn:urt:."
+        },
+        {
+          "name": "RFC 7595 \u2014 Guidelines and Registration Procedures for URI Schemes",
+          "url": "https://www.rfc-editor.org/rfc/rfc7595.html",
+          "observed_on": "2026-11-19",
+          "finding": "Local code/usage never constitutes provisional or permanent registration."
+        }
+      ],
+      "collision_notes": [
+        "No registered IANA URI scheme uses 'urt' or 'urn:urt' as of 2026-11-19.",
+        "Informal non-URI acronyms and the historical phrase 'Uniform Resource Terms' exist in general prose and remain disambiguated by the closed 'urt:v1:' grammar."
+      ],
+      "decision": "retain_experimental_application_profile",
+      "requires_explicit_owner_decision_for_public_filing": true
+    },
+    "interoperability": {
+      "parity_verified": true,
+      "manifest_sha256": "870d8a812b835b0fc648ad43ba9812b8a38552921bd53f690db91b8163b7da18",
+      "tzif_bundle_sha256": "60f968eaeb7c1231f6a9381b91d052eda31968f0746b80f95f07f83db5b142f1",
+      "iana": "2026f",
+      "implementations": [
+        {
+          "name": "uritime-urt-python-reference",
+          "language": "python",
+          "version": "3.13.12",
+          "runner_path": "src/uritime_urt/conformance.py",
+          "runner_sha256": "cc77db0bd59081c07e898afc4dc9d340b494956de2a31bdb56ef372cb720c4ca",
+          "total_cases": 73,
+          "passed_cases": 73,
+          "failed_cases": 0,
+          "toolchain": {
+            "python": "3.13.12",
+            "rfc8785": "0.1.4",
+            "tzdata_bundle": "2026.6"
+          }
+        },
+        {
+          "name": "uritime-urt-nodejs-independent",
+          "language": "javascript",
+          "version": "v20.19.5",
+          "runner_path": "tools/urt_conformance_runner.mjs",
+          "runner_sha256": "1a783ac9d2f1a82cd542da0f7fd3974ae80ba7ee8a1bfba71dec297c521fdc76",
+          "total_cases": 73,
+          "passed_cases": 73,
+          "failed_cases": 0,
+          "toolchain": {
+            "node": "v20.19.5",
+            "v8": "11.3.244.8-node.30",
+            "tzdata_bundle": "2026.6"
+          }
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Local repository RFC 7595 draft only; no external IANA filing or provisional/standard registration has been submitted (submitted=false, iana_ticket_id=null).",
+    "IANA URI Schemes and URN Namespaces status reflects checks observed on 2026-11-19."
+  ]
+}

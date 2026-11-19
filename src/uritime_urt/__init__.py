@@ -20,6 +20,12 @@ from .recovery import (
     rollback_urt_stores,
 )
 from .references import parse_uri, to_uri
+from .registration import (
+    build_rfc7595_registration_draft,
+    build_scheme_compatibility_plan,
+    evaluate_uri_scheme_name,
+    verify_dual_implementation_conformance,
+)
 from .registry import Registry
 from .relations import relate
 from .resolver import (
@@ -94,5 +100,9 @@ __all__ = [
     "preview_binding_supersede",
     "execute_binding_supersede",
     "plan_supersede_rollback",
+    "evaluate_uri_scheme_name",
+    "verify_dual_implementation_conformance",
+    "build_rfc7595_registration_draft",
+    "build_scheme_compatibility_plan",
     "__version__",
 ]

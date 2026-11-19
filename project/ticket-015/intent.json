@@ -1,0 +1,137 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-015",
+  "summary": "URT-009: Evaluate urt URI scheme name, dual-runner interoperability, and RFC 7595 draft",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-015/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "planning/URT-009-URI-SCHEME-EVALUATION-AND-RFC7595-DRAFT.md",
+    "src/uritime_urt/__init__.py",
+    "src/uritime_urt/registration.py",
+    "src/uritime_urt/cli.py",
+    "tests/test_urt_009_scheme_registration.py",
+    "evidence/urt-009-registration-readiness.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md",
+    "src/uritime_urt/references.py",
+    "src/uritime_urt/canonical.py",
+    "src/uritime_urt/model.py"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "93162f09e252d791f993ea9e66da420fd04abde9",
+    "targetBranch": "main",
+    "outcome": "Deliver URT-009 (semcod/planfile#397): record verified 2026-11-19 IANA URI scheme and URN namespace evaluation, measure dual Python/Node conformance parity via verify_dual_implementation_conformance, generate structured RFC 7595 Section 7.4 draft and scheme compatibility plan in src/uritime_urt/registration.py and planning/URT-009-URI-SCHEME-EVALUATION-AND-RFC7595-DRAFT.md without touching urt:v1 parser semantics or claiming standard status, add CLI urt registration subcommands, tests, and qualification evidence.",
+    "nonGoals": [
+      "Do not submit any external IANA registration or claim IANA/IETF standard status.",
+      "Do not alter existing urt:v1 references, occurrence IDs, canonical hashes, or parse_uri behavior.",
+      "Do not modify docs/** or legacy worktrees ticket-001..ticket-009 or add external runtime dependencies."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 45,
+    "budgets": {
+      "maxImplementationFiles": 6,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep references.py, model.py, and canonical.py untouched; provide deterministic offline scheme-name evaluation, dual Python+Node conformance comparator, RFC 7595 draft builder, and immutable v1 compatibility plan in src/uritime_urt/registration.py alongside planning/URT-009-URI-SCHEME-EVALUATION-AND-RFC7595-DRAFT.md.",
+      "components": [
+        {
+          "name": "registration-material-and-interop",
+          "paths": [
+            "planning/URT-009-URI-SCHEME-EVALUATION-AND-RFC7595-DRAFT.md",
+            "src/uritime_urt/__init__.py",
+            "src/uritime_urt/registration.py",
+            "src/uritime_urt/cli.py"
+          ]
+        },
+        {
+          "name": "tests-and-evidence",
+          "paths": [
+            "tests/test_urt_009_scheme_registration.py",
+            "evidence/urt-009-registration-readiness.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Additive uritime_urt Python exports: evaluate_uri_scheme_name, verify_dual_implementation_conformance, build_rfc7595_registration_draft, build_scheme_compatibility_plan",
+        "Additive CLI subcommands: urt registration {evaluate,interoperability,draft}"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Remove additive uritime_urt.registration exports, CLI registration commands, and draft planning document while keeping urt:v1 identifiers untouched."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m unittest tests/test_urt_009_scheme_registration.py -v"
+        ],
+        "evidence": "evaluate_uri_scheme_name records 2026-11-19 registry observation, sources, collision analysis, and experimental status."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m unittest tests/test_urt_009_scheme_registration.py -v"
+        ],
+        "evidence": "Dual Python and Node.js conformance runners pass identical 100% vector results on conformance-v1.json + tzif-2026f.json."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python -m unittest tests/test_urt_009_scheme_registration.py -v"
+        ],
+        "evidence": "RFC 7595 Section 7.4 draft includes ABNF syntax, encoding, canonicalization, security, interoperability, and owner metadata."
+      },
+      {
+        "criterion": "AC-04",
+        "commands": [
+          "python -m unittest tests/test_urt_009_scheme_registration.py -v"
+        ],
+        "evidence": "Draft explicitly restricts SHA-256 to content identification and confirms zero implicit dereference or execution."
+      },
+      {
+        "criterion": "AC-05",
+        "commands": [
+          "python -m unittest tests/test_urt_009_scheme_registration.py -v"
+        ],
+        "evidence": "Scheme compatibility plan preserves immutable urt:v1 references and occurrence IDs across future revisions."
+      },
+      {
+        "criterion": "AC-06",
+        "commands": [
+          "python -m unittest tests/test_urt_009_scheme_registration.py -v"
+        ],
+        "evidence": "Draft status stays local_repository_draft with zero external IANA submission or standards claims."
+      },
+      {
+        "criterion": "AC-07",
+        "commands": [
+          "AUTODO_SOURCE=../autodo python -m unittest discover -s tests -v",
+          "./project/governance-check.sh --base origin/main"
+        ],
+        "evidence": "external_submission explicitly records submitted=False and iana_ticket_id=None; full suite and governance pass."
+      }
+    ]
+  }
+}
