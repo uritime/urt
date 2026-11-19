@@ -22,6 +22,12 @@ from .recovery import (
 from .references import parse_uri, to_uri
 from .registry import Registry
 from .relations import relate
+from .resolver import (
+    ContentResolver,
+    sign_urt_descriptor,
+    validate_trust_policy,
+    verify_signed_envelope,
+)
 from .resolution import (
     resolve_temporal_intent,
     revise_plan_anchor_resolution,
@@ -74,5 +80,9 @@ __all__ = [
     "migrate_urt_stores",
     "restore_urt_stores",
     "rollback_urt_stores",
+    "ContentResolver",
+    "sign_urt_descriptor",
+    "validate_trust_policy",
+    "verify_signed_envelope",
     "__version__",
 ]

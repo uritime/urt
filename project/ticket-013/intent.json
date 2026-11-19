@@ -1,0 +1,130 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-013",
+  "summary": "URT-007: Add optional content resolver and signed envelope trust layer without parser network calls",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-013/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "planning/ADR-URT-007-integrity-issuer-execution.md",
+    "src/uritime_urt/__init__.py",
+    "src/uritime_urt/resolver.py",
+    "src/uritime_urt/cli.py",
+    "tests/test_urt_007_resolver_signatures.py",
+    "evidence/urt-007-resolver-signatures-qualification.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md",
+    "src/uritime_urt/references.py",
+    "src/uritime_urt/canonical.py",
+    "src/uritime_urt/model.py"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "790b135770767f49df183a719a8cfdb8defc027d",
+    "targetBranch": "main",
+    "outcome": "Deliver URT-007 (semcod/planfile#395): document integrity/issuer/execution separation in planning/ADR-URT-007-integrity-issuer-execution.md, implement pure-stdlib RFC 8032 Ed25519 signed envelopes, versioned trust policies, bounded explicit ContentResolver and versioned local cache in src/uritime_urt/resolver.py without mutating parser/normalizer modules, wire urt resolver CLI subcommands, local HTTP server tests, and qualification evidence.",
+    "nonGoals": [
+      "Do not add network calls or external runtime dependencies to parse_uri, normalize, to_uri, or Registry.",
+      "Do not embed real cryptographic signing material or execute Autodo goals/workers during resolve or verify.",
+      "Do not modify docs/** or legacy worktrees ticket-001..ticket-009."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 60,
+    "budgets": {
+      "maxImplementationFiles": 6,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep parse_uri and normalize 100% network-free in references.py/model.py; isolate optional origin-allowlisted HTTP resolution, versioned local cache, and domain-separated RFC 8032 Ed25519 envelope verification in src/uritime_urt/resolver.py.",
+      "components": [
+        {
+          "name": "resolver-and-trust-layer",
+          "paths": [
+            "planning/ADR-URT-007-integrity-issuer-execution.md",
+            "src/uritime_urt/__init__.py",
+            "src/uritime_urt/resolver.py",
+            "src/uritime_urt/cli.py"
+          ]
+        },
+        {
+          "name": "tests-and-evidence",
+          "paths": [
+            "tests/test_urt_007_resolver_signatures.py",
+            "evidence/urt-007-resolver-signatures-qualification.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Additive uritime_urt Python exports: ContentResolver, sign_urt_descriptor, verify_signed_envelope, validate_trust_policy",
+        "Additive CLI subcommands: urt resolver {verify,resolve}"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Remove additive uritime_urt.resolver exports and urt resolver CLI commands; local offline parsing and verified registry entries remain unaffected."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m unittest tests/test_urt_007_resolver_signatures.py -v"
+        ],
+        "evidence": "parse_uri, to_uri, normalize, expand, and Registry trigger zero socket calls; RFC 8032 vectors pass."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m unittest tests/test_urt_007_resolver_signatures.py -v"
+        ],
+        "evidence": "ContentResolver rejects foreign origins, cross-origin redirects, oversized responses, timeouts, and hash mismatches before writing Registry or cache."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python -m unittest tests/test_urt_007_resolver_signatures.py -v"
+        ],
+        "evidence": "Signed envelope rejects payload, reference, issuer, and context substitution using domain-separated JCS signing."
+      },
+      {
+        "criterion": "AC-04",
+        "commands": [
+          "python -m unittest tests/test_urt_007_resolver_signatures.py -v"
+        ],
+        "evidence": "Versioned trust policy rejects unknown, revoked, and expired keys without background remote lookups."
+      },
+      {
+        "criterion": "AC-05",
+        "commands": [
+          "python -m unittest tests/test_urt_007_resolver_signatures.py -v"
+        ],
+        "evidence": "Controlled local ThreadingHTTPServer verifies timeout, redirect, oversize, signature tamper, and cache conflict handling."
+      },
+      {
+        "criterion": "AC-06",
+        "commands": [
+          "AUTODO_SOURCE=../autodo python -m unittest discover -s tests -v",
+          "./project/governance-check.sh --base origin/main"
+        ],
+        "evidence": "Resolving and verifying signed descriptors sets execution_authorized=False with zero create_goal or Materializer calls; full test suite and governance pass."
+      }
+    ]
+  }
+}
