@@ -9,8 +9,20 @@ from .occurrences import Occurrence, contains, expand
 from .references import parse_uri, to_uri
 from .registry import Registry
 from .relations import relate
-from .resolution import resolve_temporal_intent
-from .selectors import select_next_event, select_previous_event, validate_event_selector, validate_plan_anchor
+from .resolution import (
+    resolve_temporal_intent,
+    revise_plan_anchor_resolution,
+    selector_anchor_key,
+    validate_temporal_constraint_graph,
+)
+from .selectors import (
+    select_across_sources,
+    select_next_event,
+    select_previous_event,
+    validate_event_selector,
+    validate_multi_source_selector,
+    validate_plan_anchor,
+)
 
 __all__ = [
     "URTError",
@@ -25,12 +37,17 @@ __all__ = [
     "relate",
     "bind_resource",
     "validate_event_selector",
+    "validate_multi_source_selector",
     "validate_plan_anchor",
+    "select_across_sources",
     "select_next_event",
     "select_previous_event",
     "validate_temporal_intent",
     "intent_digest",
     "validate_temporal_monitor",
     "resolve_temporal_intent",
+    "revise_plan_anchor_resolution",
+    "selector_anchor_key",
+    "validate_temporal_constraint_graph",
     "__version__",
 ]
