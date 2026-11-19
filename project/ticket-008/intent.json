@@ -1,0 +1,95 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-008",
+  "summary": "Implement pinned multi-source selectors, before/after constraint graphs, and TemporalIntent conformance (CQRS-015, CQRS-016, CQRS-032)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P0",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-008/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/uritime_urt/__init__.py",
+    "src/uritime_urt/intents.py",
+    "src/uritime_urt/resolution.py",
+    "src/uritime_urt/selectors.py",
+    "tests/test_temporal_intent_conformance.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "aff3792ae6627b6eea2b1dac4f70700a63e9ce3f",
+    "outcome": "Deliver pinned multi-source event selectors with knowledge cutoff filtering, non-retroactive before/after constraint resolution, range resolution, topological cycle detection, and immutable plan anchor revision.",
+    "complexity": "L",
+    "estimatedMinutes": 60,
+    "budgets": {
+      "maxImplementationFiles": 8,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "nonGoals": [
+      "No modification of URT v1 descriptor grammar, canonicalization, or SQLite registry/materializer modules.",
+      "No network calls, LLM calls, or Autodo database writes inside uritime_urt selector/intent/resolution modules."
+    ],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Extend pure uritime_urt selector, AST validator, and resolution helpers while maintaining full schema compliance with urt.temporal-intent/v1 and urt.resolution/v1.",
+      "components": [
+        {
+          "name": "urt-temporal-intents",
+          "paths": [
+            "src/uritime_urt/selectors.py",
+            "src/uritime_urt/intents.py",
+            "src/uritime_urt/resolution.py",
+            "src/uritime_urt/__init__.py"
+          ]
+        },
+        {
+          "name": "urt-conformance-tests",
+          "paths": [
+            "tests/test_temporal_intent_conformance.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Export select_across_sources, validate_multi_source_selector, validate_temporal_constraint_graph, revise_plan_anchor_resolution, and selector_anchor_key from uritime_urt."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-008 PR; existing URT v1 descriptors and TemporalIntent v1 callers remain backward compatible."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "wellman run -- .venv/bin/python -m unittest discover -s tests -p 'test_*.py'"
+        ],
+        "evidence": "All existing 183 URT tests and new CQRS-015/CQRS-016/CQRS-032 conformance tests pass."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh --base origin/main",
+          "wellman check --json"
+        ],
+        "evidence": "GOV-PASS and zero Wellman errors or warnings."
+      }
+    ]
+  }
+}

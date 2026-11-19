@@ -6,7 +6,7 @@ from typing import Any
 from .canonical import digest as jcs_digest
 from .errors import URTError
 from .recurrence import load_zone
-from .selectors import validate_event_selector, validate_plan_anchor
+from .selectors import validate_event_selector, validate_multi_source_selector, validate_plan_anchor
 from .timeutil import parse_duration, parse_instant
 
 MAX_AST_DEPTH = 8
@@ -53,7 +53,14 @@ def validate_ast(node: Any, depth: int = 0) -> None:
         for child in operands:
             validate_ast(child, depth + 1)
     elif op in ("next", "previous"):
-        validate_event_selector(node.get("selector"))
+        selector = node.get("selector")
+        if type(selector) is dict and "sources" in selector:
+            validate_multi_source_selector(selector)
+        else:
+            validate_event_selector(selector)
+        if "selector_id" in node and node["selector_id"] is not None:
+            if not isinstance(node["selector_id"], str) or not node["selector_id"].strip():
+                raise URTError("invalid_intent_ast", "selector_id must be a non-empty string")
     elif op == "after":
         anchor = node.get("anchor")
         if type(anchor) is dict and "op" in anchor:
@@ -82,6 +89,15 @@ def validate_ast(node: Any, depth: int = 0) -> None:
             parse_duration(node["margin"], allow_negative=False)
         if "boundary" in node and node["boundary"] not in ("exclusive", "inclusive"):
             raise URTError("invalid_intent_ast", "before.boundary must be 'exclusive' or 'inclusive'")
+        if "on_unknown_deadline" in node and node["on_unknown_deadline"] is not None:
+            if node["on_unknown_deadline"] not in ("rejected", "waiting", "needs_clarification"):
+                raise URTError(
+                    "invalid_intent_ast",
+                    "before.on_unknown_deadline must be 'rejected', 'waiting', or 'needs_clarification'",
+                )
+        if "allow_accepted_forecast" in node and node["allow_accepted_forecast"] is not None:
+            if type(node["allow_accepted_forecast"]) is not bool:
+                raise URTError("invalid_intent_ast", "before.allow_accepted_forecast must be a boolean")
     elif op == "instant":
         parse_instant(node.get("at"))
     elif op == "calendar_window":
