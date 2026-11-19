@@ -6,10 +6,10 @@ databases are inspected read-only before any DDL or mutating pragma.
 from __future__ import annotations
 
 import os
-import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
+from ._sqlite import sqlite_connection
 from .canonical import canonical_bytes, read_json, reference_uri
 from .errors import URTError
 from .model import absolute_identifier, normalize
@@ -86,23 +86,11 @@ class Registry:
             raise URTError("readonly_registry", "Registry was opened read-only")
         if self.path.is_symlink():
             raise URTError("registry_path", "Explicit nonsymlink registry file required")
-        db = None
-        try:
-            if write:
-                db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
-                db.execute("PRAGMA synchronous=FULL")
-            else:
-                db = sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True, timeout=10)
-            db.row_factory = sqlite3.Row
+        mode = "rwc" if write else "ro"
+        with sqlite_connection(self.path, mode=mode, error_code="registry_io") as db:
             if not write:
-                db.execute("BEGIN")
                 self._guard(db)
             yield db
-        except sqlite3.Error as exc:
-            raise URTError("registry_io", str(exc)) from exc
-        finally:
-            if db is not None:
-                db.close()
 
     def put(self, document: dict) -> str:
         doc = normalize(document)
