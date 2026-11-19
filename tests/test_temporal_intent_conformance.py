@@ -403,6 +403,42 @@ class TemporalIntentConformanceTests(unittest.TestCase):
         self.assertIsNotNone(multi_ok)
         self.assertEqual(multi_ok["id"], "valid-rec")
 
+        # Malformed non-empty recorded_at and occurred_at strings must fail closed (never crash selector matching).
+        ev_bad_rec = _event(
+            eid="bad-rec",
+            seq=11,
+            occurred_at="2026-11-18T09:00:30Z",
+            recorded_at="not-an-iso-ts",
+        )
+        ev_bad_calendar_rec = _event(
+            eid="bad-cal-rec",
+            seq=12,
+            occurred_at="2026-11-18T09:00:40Z",
+            recorded_at="2026-99-99T00:00:00Z",
+        )
+        ev_bad_occ = _event(
+            eid="bad-occ",
+            seq=12,
+            occurred_at="not-an-occurred-ts",
+            recorded_at="2026-11-18T09:01:00Z",
+        )
+        sel_next_cutoff = {
+            **base_sel,
+            "start_cursor": {**base_sel["start_cursor"], "sequence": 10},
+            "knowledge_cutoff": "2026-11-18T09:05:00Z",
+        }
+        self.assertIsNone(select_previous_event(sel_cutoff, [ev_bad_rec, ev_bad_calendar_rec, ev_bad_occ]))
+        self.assertIsNone(select_next_event(sel_next_cutoff, [ev_bad_rec, ev_bad_calendar_rec, ev_bad_occ]))
+        self.assertIsNone(select_across_sources(multi_cutoff, [ev_bad_rec, ev_bad_calendar_rec, ev_bad_occ], direction="next"))
+        next_valid = select_next_event(sel_next_cutoff, [ev_bad_rec, ev_bad_calendar_rec, ev_bad_occ, ev_valid_rec])
+        self.assertIsNotNone(next_valid)
+        self.assertEqual(next_valid["id"], "valid-rec")
+        multi_bad_then_valid = select_across_sources(
+            multi_cutoff, [ev_bad_rec, ev_bad_occ, ev_valid_rec], direction="next"
+        )
+        self.assertIsNotNone(multi_bad_then_valid)
+        self.assertEqual(multi_bad_then_valid["id"], "valid-rec")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,82 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-017",
+  "summary": "Fail-closed malformed recorded_at and occurred_at timestamps in selectors",
+  "workstream": "application",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "regression"
+  },
+  "allowedPaths": [
+    "project/ticket-017/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/uritime_urt/selectors.py",
+    "tests/test_temporal_intent_conformance.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "0c22a522732951c0fe36105df655eff3f8c69f19",
+    "outcome": "Exclude events with malformed or unparseable recorded_at/occurred_at strings fail-closed during selector matching instead of raising URTError.",
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "nonGoals": [
+      "No change to strict validate_event_selector validation on caller-provided cutoff instants.",
+      "No schema or storage format changes."
+    ],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Extract _parse_event_instant helper in src/uritime_urt/selectors.py to return None on non-string, blank, or URTError instants and exclude matching candidates fail-closed for both recorded_at (under knowledge_cutoff) and occurred_at.",
+      "components": [
+        {
+          "name": "urt-temporal-selectors",
+          "paths": [
+            "src/uritime_urt/selectors.py",
+            "tests/test_temporal_intent_conformance.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-017 PR; selector behavior returns to raising URTError on malformed event instants."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "wellman run -- .venv/bin/python -m unittest discover -s tests -p 'test_*.py'"
+        ],
+        "evidence": "Full URT suite and new malformed recorded_at/occurred_at fail-closed tests pass without URTError crashes."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh --base origin/main",
+          "wellman check --json"
+        ],
+        "evidence": "GOV-PASS and zero Wellman errors or warnings."
+      }
+    ]
+  }
+}

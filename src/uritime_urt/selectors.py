@@ -169,6 +169,15 @@ def _event_stream(event: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _parse_event_instant(raw: Any) -> datetime | None:
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    try:
+        return parse_instant(raw)
+    except URTError:
+        return None
+
+
 def _match_single_source_event(
     event: dict[str, Any],
     *,
@@ -209,14 +218,13 @@ def _match_single_source_event(
         return None
 
     if knowledge_cutoff_dt is not None:
-        raw_rec = _event_field(event, "recorded_at")
-        if not isinstance(raw_rec, str) or not raw_rec.strip() or parse_instant(raw_rec) > knowledge_cutoff_dt:
+        rec_dt = _parse_event_instant(_event_field(event, "recorded_at"))
+        if rec_dt is None or rec_dt > knowledge_cutoff_dt:
             return None
 
-    raw_occ = _event_field(event, "occurred_at") or event.get("time")
-    if not isinstance(raw_occ, str):
+    occ_dt = _parse_event_instant(_event_field(event, "occurred_at") or event.get("time"))
+    if occ_dt is None:
         return None
-    occ_dt = parse_instant(raw_occ)
     if cutoff_dt is not None and late_policy in (
         "exclude_events_before_reference",
         "reject_late",
