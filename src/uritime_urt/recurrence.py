@@ -58,15 +58,46 @@ def _zone_data(tzid: str) -> tuple[ZoneInfo, str, str]:
     return zone, iana, hashlib.sha256(data).hexdigest()
 
 
-def load_zone(tzid: str) -> ZoneInfo:
-    """Load an IANA zone directly from the installed, dependency-pinned wheel."""
-    return _zone_data(_validate_tzid(tzid))[0]
+_IANA_RE = re.compile(r"[0-9]{4}[a-z]+\Z")
+_SHA256_RE = re.compile(r"[0-9a-f]{64}\Z")
 
 
-def zone_metadata(tzid: str) -> dict[str, str]:
-    """Return release and SHA-256 of the actual TZif bytes used by load_zone."""
-    _, iana, sha256 = _zone_data(_validate_tzid(tzid))
+def _validate_tzdb_metadata(metadata: Any) -> dict[str, str]:
+    if not isinstance(metadata, dict) or set(metadata) != {"iana", "sha256"}:
+        raise _error("invalid_tzdb_source", "tzdb metadata must contain exactly iana and sha256")
+    iana = metadata["iana"]
+    sha256 = metadata["sha256"]
+    if not isinstance(iana, str) or not 5 <= len(iana) <= 32 or not _IANA_RE.fullmatch(iana):
+        raise _error("invalid_tzdb_source", "tzdb iana must match ^[0-9]{4}[a-z]+$ with length 5..32")
+    if not isinstance(sha256, str) or not _SHA256_RE.fullmatch(sha256):
+        raise _error("invalid_tzdb_source", "tzdb sha256 must be 64 lowercase hex characters")
     return {"iana": iana, "sha256": sha256}
+
+
+def _check_tzif_source(tzif_source: Any) -> Any:
+    if not callable(getattr(tzif_source, "zone_metadata", None)) or not callable(getattr(tzif_source, "load_zone", None)):
+        raise _error("invalid_tzdb_source", "tzif_source must implement zone_metadata(tzid) and load_zone(tzid)")
+    return tzif_source
+
+
+def load_zone(tzid: str, *, tzif_source: Any = None) -> ZoneInfo:
+    """Load an IANA zone directly from the installed wheel or explicit tzif_source."""
+    key = _validate_tzid(tzid)
+    if tzif_source is None:
+        return _zone_data(key)[0]
+    zone = _check_tzif_source(tzif_source).load_zone(key)
+    if not isinstance(zone, ZoneInfo):
+        raise _error("timezone_unavailable", f"Explicit tzif_source did not return a ZoneInfo for {key!r}")
+    return zone
+
+
+def zone_metadata(tzid: str, *, tzif_source: Any = None) -> dict[str, str]:
+    """Return release and SHA-256 of the actual TZif bytes used by load_zone."""
+    key = _validate_tzid(tzid)
+    if tzif_source is None:
+        _, iana, sha256 = _zone_data(key)
+        return {"iana": iana, "sha256": sha256}
+    return _validate_tzdb_metadata(_check_tzif_source(tzif_source).zone_metadata(key))
 
 
 @dataclass(frozen=True)
@@ -186,7 +217,7 @@ class _Prepared:
     exdates: frozenset[datetime]
 
 
-def _prepare(document: object) -> _Prepared:
+def _prepare(document: object, *, tzif_source: Any = None) -> _Prepared:
     # Local imports keep load_zone usable while timeutil is being imported.
     from .timeutil import format_instant, parse_instant, parse_local
 
@@ -198,10 +229,10 @@ def _prepare(document: object) -> _Prepared:
     if not required <= document.keys():
         raise _error("invalid_schedule", "Schedule requires dtstart, tzid, tzdb, and rrule")
     tzid = _validate_tzid(document["tzid"])
-    actual = zone_metadata(tzid)
+    actual = zone_metadata(tzid, tzif_source=tzif_source)
     if not isinstance(document["tzdb"], dict) or document["tzdb"] != actual:
         raise _error("tzdb_mismatch", "Schedule tzdb metadata does not match the installed zone bytes; explicit migration is required")
-    zone = load_zone(tzid)
+    zone = load_zone(tzid, tzif_source=tzif_source)
     start = parse_local(document["dtstart"])
     rule = _parse_rule(document["rrule"], start)
     start_utc = _resolve_local(start, zone)
@@ -220,9 +251,9 @@ def _prepare(document: object) -> _Prepared:
     return _Prepared(normalized, start, start_utc, zone, rule, exdates)
 
 
-def normalize_schedule(document: dict[str, Any]) -> dict[str, Any]:
+def normalize_schedule(document: dict[str, Any], *, tzif_source: Any = None) -> dict[str, Any]:
     """Validate and canonicalize a full schedule descriptor without expansion."""
-    return _prepare(document).document
+    return _prepare(document, tzif_source=tzif_source).document
 
 
 class _Budget:
@@ -294,7 +325,7 @@ def _query_instant(value: object, name: str) -> datetime:
 
 
 def expand_schedule(document: dict[str, Any], *, after: datetime, before: datetime,
-                    limit: int, max_scan: int) -> list[tuple[datetime, str, int | None]]:
+                    limit: int, max_scan: int, tzif_source: Any = None) -> list[tuple[datetime, str, int | None]]:
     """Expand [after, before), or raise if the whole result cannot fit budgets.
 
     COUNT counts valid resolved occurrences before EXDATE and before the query
@@ -309,7 +340,7 @@ def expand_schedule(document: dict[str, Any], *, after: datetime, before: dateti
     before = _query_instant(before, "before")
     if before < after:
         raise _error("invalid_schedule", "before must be at or after after")
-    prepared = _prepare(document)
+    prepared = _prepare(document, tzif_source=tzif_source)
     start, rule = prepared.start, prepared.rule
     if before == after or before <= prepared.start_utc or (rule.until is not None and rule.until < after):
         return []
