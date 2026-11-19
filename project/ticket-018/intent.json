@@ -1,0 +1,112 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-018",
+  "summary": "Close sqlite3 connections in autodo preflight and tests (PLF-016)",
+  "workstream": "application",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-018/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/uritime_urt/autodo.py",
+    "tests/test_autodo.py",
+    "tests/test_autodo_real.py",
+    "tests/test_cli.py",
+    "tests/test_core.py",
+    "tests/test_identity_migration.py",
+    "tests/test_materializer.py",
+    "tests/test_materializer_qualification.py",
+    "tests/test_regressions.py",
+    "tests/test_tzdb_migration.py",
+    "tests/test_urt_006_recovery.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "3c1c3f44f49a00132a78f092023ffc2dc892fc98",
+    "outcome": "Close sqlite3.Connection handles cleanly via contextlib.closing in src/uritime_urt/autodo.py and URT test helpers so full unittest runs produce zero sqlite3 ResourceWarnings (PLF-016).",
+    "complexity": "L",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 12,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "nonGoals": [
+      "No schema, protocol, or public API changes.",
+      "No changes to error codes or URTError messages."
+    ],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Wrap sqlite3.connect in preflight_autodo_store (src/uritime_urt/autodo.py) and test-suite sqlite3.connect context blocks with contextlib.closing so connections are closed immediately on scope exit while preserving transaction semantics.",
+      "components": [
+        {
+          "name": "urt-autodo-preflight",
+          "paths": [
+            "src/uritime_urt/autodo.py"
+          ]
+        },
+        {
+          "name": "urt-sqlite-tests",
+          "paths": [
+            "tests/test_autodo.py",
+            "tests/test_autodo_real.py",
+            "tests/test_cli.py",
+            "tests/test_core.py",
+            "tests/test_identity_migration.py",
+            "tests/test_materializer.py",
+            "tests/test_materializer_qualification.py",
+            "tests/test_regressions.py",
+            "tests/test_tzdb_migration.py",
+            "tests/test_urt_006_recovery.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-018 PR to restore previous sqlite3.connect context blocks."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "wellman run -- .venv/bin/python -W error::ResourceWarning -m unittest tests/test_autodo.py tests/test_autodo_real.py"
+        ],
+        "evidence": "preflight_autodo_store and Autodo integration tests pass with zero ResourceWarnings."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "wellman run -- .venv/bin/python -W default -m unittest discover -s tests -p 'test_*.py'"
+        ],
+        "evidence": "Full URT test suite passes with zero sqlite3 ResourceWarnings."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "./project/governance-check.sh --base origin/main",
+          "wellman check --json"
+        ],
+        "evidence": "GOV-PASS and zero Wellman errors."
+      }
+    ]
+  }
+}

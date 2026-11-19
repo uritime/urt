@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from contextlib import closing
 import sqlite3
 import subprocess
 import sys
@@ -189,7 +190,7 @@ class CLITests(unittest.TestCase):
         descriptor, binding, _ = self.binding_files(forbid_sdk=True)
         ledger = self.base / "deliveries.sqlite"
         autodo = self.base / "foreign.sqlite"
-        with sqlite3.connect(autodo) as db:
+        with closing(sqlite3.connect(autodo)) as db, db:
             db.execute("CREATE TABLE foreign_data(payload TEXT)")
             db.execute("INSERT INTO foreign_data VALUES('preserve')")
         before = hashlib.sha256(autodo.read_bytes()).hexdigest()
@@ -215,7 +216,7 @@ class CLITests(unittest.TestCase):
         goal_id = first["deliveries"][0]["goal_id"]
         self.assertEqual(replay["deliveries"][0]["goal_id"], goal_id)
         self.assertEqual(first["deliveries"][0]["status"], "acknowledged")
-        with sqlite3.connect(autodo.as_uri() + "?mode=ro", uri=True) as db:
+        with closing(sqlite3.connect(autodo.as_uri() + "?mode=ro", uri=True)) as db, db:
             rows = db.execute("SELECT id,status,payload FROM goals").fetchall()
             self.assertEqual(len(rows), 1)
             self.assertEqual((rows[0][0], rows[0][1]), (goal_id, "scheduled"))

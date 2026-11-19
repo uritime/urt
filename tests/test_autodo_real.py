@@ -5,6 +5,7 @@ No worker, model, proxy, GPU, Docker, action execution or network is started.
 from __future__ import annotations
 
 import os
+from contextlib import closing
 import sqlite3
 import sys
 import tempfile
@@ -128,7 +129,7 @@ class RealAutodoTests(unittest.TestCase):
 
     def test_real_autodo_preflight_checks_schema_without_store_constructor(self):
         self.assertEqual(self.store.path, preflight_autodo_store(self.store.path))
-        with sqlite3.connect(self.store.path) as db:
+        with closing(sqlite3.connect(self.store.path)) as db, db:
             db.execute("UPDATE meta SET value='999' WHERE key='schema_version'")
         with self.assertRaises(URTError) as caught:
             preflight_autodo_store(self.store.path)

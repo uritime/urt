@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+from contextlib import closing
 import sqlite3
 import sys
 import tempfile
@@ -127,13 +128,13 @@ class RealIdentityMigrationTests(unittest.TestCase):
         return StoreSink(LegacyFacade(self.store, lose_reply=lose_reply), legacy_path_identity=True)
 
     def pin(self):
-        with sqlite3.connect(self.ledger.path) as db:
+        with closing(sqlite3.connect(self.ledger.path)) as db, db:
             return db.execute("SELECT target_id FROM bindings WHERE id=?", (self.binding["id"],)).fetchone()[0]
 
     def downgrade_fixture_to_v1(self):
         # Produce the exact old table layout from real persisted goal state.
         # This is test-only fixture setup, not an application migration API.
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("DROP INDEX goals_deadline")
             db.execute("ALTER TABLE goals DROP COLUMN deadline_at")
             db.execute("DELETE FROM meta WHERE key IN ('database_uuid','generation')")
@@ -252,7 +253,7 @@ class RealIdentityMigrationTests(unittest.TestCase):
         legacy = self.legacy()
         self.deliver(legacy)
         rows = sorted(self.ledger.deliveries(), key=lambda r: r["goal_id"])
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("DELETE FROM goals WHERE id=?", (rows[-1]["goal_id"],))
         before = self.ledger.path.read_bytes()
         with patch.object(self.store, "get_goal", wraps=self.store.get_goal) as reads:
@@ -267,7 +268,7 @@ class RealIdentityMigrationTests(unittest.TestCase):
         legacy = self.legacy()
         first = self.deliver(legacy)
         goal_id = first["deliveries"][0]["goal_id"]
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             value = json.loads(db.execute("SELECT payload FROM goals WHERE id=?", (goal_id,)).fetchone()[0])
             value["spec"]["objective"] = "different frozen objective"
             db.execute("UPDATE goals SET payload=? WHERE id=?", (json.dumps(value), goal_id))
@@ -323,7 +324,7 @@ class RealIdentityMigrationTests(unittest.TestCase):
         for field, value in (("database_uuid", "bad"), ("generation", "0"), ("generation", "9007199254740992")):
             path = self.path.with_name(field + "-" + value + ".db")
             store = self.Store(path)
-            with sqlite3.connect(path) as db:
+            with closing(sqlite3.connect(path)) as db, db:
                 db.execute("UPDATE meta SET value=? WHERE key=?", (value, field))
             before = path.read_bytes()
             with self.assertRaises(URTError) as caught:
