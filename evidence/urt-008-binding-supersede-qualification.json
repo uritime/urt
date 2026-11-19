@@ -1,0 +1,44 @@
+{
+  "schema": "urt.qualification-evidence/v1",
+  "proposal": "URT-008",
+  "source_issue": "semcod/planfile#396",
+  "ticket": "ticket-014",
+  "base_commit": "21f7ca6be7cb252d2398e158fe457adcc8bb0580",
+  "runtime": {
+    "python": "3.13.12",
+    "tzdata": "2026.6",
+    "rfc8785": "0.1.4",
+    "jsonschema": "4.25.1"
+  },
+  "artifacts": {
+    "src/uritime_urt/supersede.py": {
+      "sha256": "ccdabd018a3ec2e17aa46d1e11b837a18ff59cdf62f3f9d91a6d43eedd8603c0",
+      "bytes": 28030
+    },
+    "tests/test_urt_008_binding_supersede.py": {
+      "sha256": "2205dffacdb4cc1d0a4f4b2b4c8e8d5ae106c655f3b81e5105a13ec8270e3de0",
+      "bytes": 20222
+    }
+  },
+  "supersede_summary": {
+    "plan_id": "sup-e3e92333a80011467809162e",
+    "plan_digest": "e3e92333a80011467809162eb22568e09f0aae63843090dc5b73f9a893b1df3f",
+    "preview_counts": {
+      "preserve": 1,
+      "preserve_not_submitted": 0,
+      "suppress_unsubmitted": 0,
+      "cancel_scheduled": 2,
+      "already_cancelled": 0,
+      "reconcile_required": 1
+    },
+    "cancelled_count": 2,
+    "reconcile_required_count": 1,
+    "idempotent_replay": true,
+    "external_effect_retracted": false,
+    "new_materializer_cursor": "2026-09-01T10:30:00Z"
+  },
+  "limitations": [
+    "Scheduled goal cancellation prevents execution only when target status allows cancellation before launch; running, completed, and unconfirmed goals require explicit external reconciliation and are never reported as undone.",
+    "Forward rollback allocates a distinct binding version and performs fresh readback without rewinding historical cursors."
+  ]
+}
