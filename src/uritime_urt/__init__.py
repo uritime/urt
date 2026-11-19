@@ -42,6 +42,12 @@ from .selectors import (
     validate_multi_source_selector,
     validate_plan_anchor,
 )
+from .supersede import (
+    BindingSupersedeJournal,
+    execute_binding_supersede,
+    plan_supersede_rollback,
+    preview_binding_supersede,
+)
 
 __all__ = [
     "URTError",
@@ -84,5 +90,9 @@ __all__ = [
     "sign_urt_descriptor",
     "validate_trust_policy",
     "verify_signed_envelope",
+    "BindingSupersedeJournal",
+    "preview_binding_supersede",
+    "execute_binding_supersede",
+    "plan_supersede_rollback",
     "__version__",
 ]

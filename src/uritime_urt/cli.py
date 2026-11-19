@@ -268,6 +268,29 @@ def parser():
     res_fetch.add_argument("--max-bytes", type=int, default=65536)
     res_fetch.add_argument("--timeout", type=float, default=5.0)
     res_fetch.add_argument("--output")
+    sup_cmd = commands.add_parser("supersede", help="Preview, execute, or roll back versioned binding superseding safely")
+    sup_modes = sup_cmd.add_subparsers(dest="supersede_command", required=True)
+    for sub in ("preview", "plan-rollback"):
+        sp = sup_modes.add_parser(sub)
+        sp.add_argument("--ledger", required=True)
+        sp.add_argument("--autodo-db", required=True)
+        sp.add_argument("--old-binding-id", required=True)
+        sp.add_argument("--new-binding", required=True)
+        sp.add_argument("--new-descriptor", required=True)
+        sp.add_argument("--cutoff-at", required=True)
+        sp.add_argument("--old-state")
+        sp.add_argument("--output")
+    sup_exec = sup_modes.add_parser("execute")
+    sup_exec.add_argument("--journal", required=True)
+    sup_exec.add_argument("--plan", required=True)
+    sup_exec.add_argument("--ledger", required=True)
+    sup_exec.add_argument("--autodo-db", required=True)
+    sup_exec.add_argument("--now", required=True)
+    sup_exec.add_argument("--owner", default="urt-supersede")
+    sup_exec.add_argument("--old-state")
+    sup_exec.add_argument("--expected-old-fence", type=int)
+    sup_exec.add_argument("--new-state")
+    sup_exec.add_argument("--output")
     return root
 
 
@@ -555,6 +578,56 @@ def _resolver_command(args):
         return
 
 
+def _supersede_command(args):
+    from .supersede import execute_binding_supersede, plan_supersede_rollback, preview_binding_supersede
+
+    sink = _store_sink(args.autodo_db, create=False)
+    if args.supersede_command == "preview":
+        _emit(
+            preview_binding_supersede(
+                ledger_path=args.ledger,
+                old_binding_id=args.old_binding_id,
+                new_binding=_json_file(args.new_binding),
+                new_descriptor=_document(args.new_descriptor, None),
+                cutoff_at=args.cutoff_at,
+                sink=sink,
+                old_state_path=args.old_state,
+            ),
+            args.output,
+        )
+        return
+    if args.supersede_command == "plan-rollback":
+        _emit(
+            plan_supersede_rollback(
+                ledger_path=args.ledger,
+                current_binding_id=args.old_binding_id,
+                rollback_binding=_json_file(args.new_binding),
+                rollback_descriptor=_document(args.new_descriptor, None),
+                cutoff_at=args.cutoff_at,
+                sink=sink,
+                current_state_path=args.old_state,
+            ),
+            args.output,
+        )
+        return
+    if args.supersede_command == "execute":
+        _emit(
+            execute_binding_supersede(
+                journal_path=args.journal,
+                plan=_json_file(args.plan),
+                ledger_path=args.ledger,
+                sink=sink,
+                now=args.now,
+                owner=args.owner,
+                old_state_path=args.old_state,
+                expected_old_fence=args.expected_old_fence,
+                new_state_path=args.new_state,
+            ),
+            args.output,
+        )
+        return
+
+
 def main(argv=None) -> int:
     args = parser().parse_args(argv)
     try:
@@ -572,6 +645,9 @@ def main(argv=None) -> int:
             return 0
         if args.command == "resolver":
             _resolver_command(args)
+            return 0
+        if args.command == "supersede":
+            _supersede_command(args)
             return 0
         if args.command == "autodo" and args.mode in {"identity", "upgrade-target"}:
             if args.mode == "identity":

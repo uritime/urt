@@ -1,0 +1,132 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-014",
+  "summary": "URT-008: Add controlled binding version superseding, cutoff preview, and fenced cancellation",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-014/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/uritime_urt/__init__.py",
+    "src/uritime_urt/supersede.py",
+    "src/uritime_urt/cli.py",
+    "tests/test_urt_008_binding_supersede.py",
+    "evidence/urt-008-binding-supersede-qualification.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "21f7ca6be7cb252d2398e158fe457adcc8bb0580",
+    "targetBranch": "main",
+    "outcome": "Deliver URT-008 (semcod/planfile#396): implement read-only preview_binding_supersede, durable resumable execute_binding_supersede with Materializer retire + DeliveryLedger invalidate_binding fencing before idempotent UUID/generation-bound cancel requests, explicit reconcile_required separation for running/unconfirmed outcomes, forward-only plan_supersede_rollback, CLI urt supersede commands, tests, and qualification evidence.",
+    "nonGoals": [
+      "Do not mutate historical binding_id, goal_spec, occurrence_id, receipts, or old Materializer cursors in place.",
+      "Do not treat scheduled goal cancellation as proof that an external effect was undone.",
+      "Do not add external runtime dependencies or modify docs/** or legacy worktrees ticket-001..ticket-009."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 60,
+    "budgets": {
+      "maxImplementationFiles": 6,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Retain existing DeliveryLedger and Materializer SQLite table schemas; add pure-stdlib src/uritime_urt/supersede.py with a dedicated SQLite BindingSupersedeJournal to coordinate read-only cutoff classification, fenced retirement/invalidation before target cancellations, idempotent cancel receipt persistence, and forward-only rollback plans.",
+      "components": [
+        {
+          "name": "binding-supersede-engine",
+          "paths": [
+            "src/uritime_urt/__init__.py",
+            "src/uritime_urt/supersede.py",
+            "src/uritime_urt/cli.py"
+          ]
+        },
+        {
+          "name": "tests-and-evidence",
+          "paths": [
+            "tests/test_urt_008_binding_supersede.py",
+            "evidence/urt-008-binding-supersede-qualification.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Additive uritime_urt Python exports: BindingSupersedeJournal, preview_binding_supersede, execute_binding_supersede, plan_supersede_rollback",
+        "Additive CLI subcommands: urt supersede {preview,execute,plan-rollback}"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Remove additive uritime_urt.supersede exports and urt supersede CLI subcommands while retaining all immutable binding histories, retirement records, and cancel receipts."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m unittest tests/test_urt_008_binding_supersede.py -v"
+        ],
+        "evidence": "Read-only preview enumerates exact known goals, readbacks, cutoff boundary, and decisions without target mutation."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m unittest tests/test_urt_008_binding_supersede.py -v"
+        ],
+        "evidence": "Distinct new binding ID + lineage preserves old goal_spec, reference, occurrence_id, receipts, and old cursor intact."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python -m unittest tests/test_urt_008_binding_supersede.py -v"
+        ],
+        "evidence": "Execute and replay allocate zero additional goals and bind cancel replies to exact Store UUID/generation and goal_id."
+      },
+      {
+        "criterion": "AC-04",
+        "commands": [
+          "python -m unittest tests/test_urt_008_binding_supersede.py -v"
+        ],
+        "evidence": "Running/completed/unconfirmed goals enter reconcile_required while scheduled cancellations record external_effect_retracted=False."
+      },
+      {
+        "criterion": "AC-05",
+        "commands": [
+          "python -m unittest tests/test_urt_008_binding_supersede.py -v"
+        ],
+        "evidence": "Concurrent tick vs supersede race and stale fence tests reject post-cutoff old batches and stale transitions."
+      },
+      {
+        "criterion": "AC-06",
+        "commands": [
+          "AUTODO_SOURCE=../autodo python -m unittest tests/test_urt_008_binding_supersede.py -v"
+        ],
+        "evidence": "Restart after fault injection at every transition boundary resumes the persisted plan cleanly without reactivating old goals."
+      },
+      {
+        "criterion": "AC-07",
+        "commands": [
+          "AUTODO_SOURCE=../autodo python -m unittest discover -s tests -v",
+          "./project/governance-check.sh --base origin/main"
+        ],
+        "evidence": "Forward-only plan_supersede_rollback enforces a new binding ID and fresh readback; full suite and governance pass."
+      }
+    ]
+  }
+}
