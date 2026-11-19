@@ -20,19 +20,33 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from ._sqlite import sqlite_connection
-from .canonical import canonical_bytes, digest, reference_uri
+from .canonical import canonical_bytes, digest, read_json, reference_uri
 from .errors import URTError
 from .model import normalize
 from .occurrences import expand
 from .timeutil import ensure_utc, format_duration, format_instant, parse_duration, parse_instant
 
-_BINDING_KEYS = {"schema", "id", "reference", "goal_template", "window", "misfire"}
+_BINDING_KEYS = {"schema", "id", "reference", "goal_template", "window", "misfire", "plan_handoff"}
 _TEMPLATE_KEYS = {"objective", "input", "success", "max_runs", "max_steps", "max_failures",
                   "max_syntheses", "allowed_operations", "depends_on", "capability",
-                  "acceptance_tests", "require_independent_tests"}
+                  "acceptance_tests", "require_independent_tests", "ownership", "schedule",
+                  "data_binding", "outputs_expected"}
 _GOAL_ID = re.compile(r"[A-Za-z0-9_.-]{1,96}\Z")
+_SAFE_ID = re.compile(r"[A-Za-z0-9_.:/-]{1,128}\Z")
 _CAPABILITY_ID = re.compile(r"[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+\Z")
 _REFERENCE = re.compile(r"urt:v1:sha256:[0-9a-f]{64}\Z")
+_HEX64 = re.compile(r"[0-9a-f]{64}\Z")
+_SUPPORTED_DATA_URN = re.compile(
+    r"(?:urn:(?:sha256:[0-9a-f]{64}|uritime:[a-z0-9][a-z0-9._:/-]*|uuid:[0-9a-f-]+)"
+    r"|ni:///sha-256;(?:[0-9a-f]{64}|[A-Za-z0-9_-]{43,88}=*))\Z"
+)
+_SHA_URN = re.compile(r"(?:urn:sha256:|ni:///sha-256;)([0-9a-f]{64})\Z")
+_VERSION_SUFFIX = re.compile(r":v[0-9]+\Z")
+_VALID_SERVICES = frozenset({"uritime", "autodo", "autonom"})
+_VALID_BINDING_POLICIES = frozenset({"at_plan_acceptance", "at_dispatch", "from_event_output"})
+_FORBIDDEN_EXPECTED_FIELDS = frozenset({"data_urn", "content_sha256", "content_ref", "sha256", "size_bytes"})
+_ALLOWED_EXPECTED_FIELDS = frozenset({"name", "media_type", "schema", "schema_ref", "logical_urn"})
+_BINDING_CONTROL_PREFIX = "binding_control/v1:"
 _MAX_SPEC_BYTES = 131072
 _MAX_BATCH = 100000
 _LEDGER_KIND = "urt.autodo-delivery-ledger"
@@ -118,6 +132,163 @@ def _condition(value: Any, depth: int = 0) -> None:
         _error("invalid_goal_template", "success is {path,equals} or {all:[1..20 conditions]}")
 
 
+def _validate_outputs_expected_list(outputs_expected: Any) -> list[dict]:
+    if not isinstance(outputs_expected, list) or len(outputs_expected) > 64:
+        _error("invalid_goal_template", "outputs_expected must be an array of at most 64 items")
+    seen_names: set[str] = set()
+    normalized: list[dict] = []
+    for idx, item in enumerate(outputs_expected):
+        if not isinstance(item, dict):
+            _error("invalid_goal_template", f"outputs_expected[{idx}] must be an object")
+        forbidden = sorted(_FORBIDDEN_EXPECTED_FIELDS & set(item))
+        if forbidden:
+            _error("invalid_goal_template", f"outputs_expected[{idx}] cannot predeclare materialized fields {forbidden}")
+        extra = sorted(set(item) - _ALLOWED_EXPECTED_FIELDS)
+        if extra:
+            _error("invalid_goal_template", f"outputs_expected[{idx}] contains unsupported fields {extra}")
+        name = item.get("name")
+        if not isinstance(name, str) or not 1 <= len(name.strip()) <= 256 or name.strip() in seen_names:
+            _error("invalid_goal_template", f"outputs_expected[{idx}].name must be a unique nonempty string")
+        clean_name = name.strip()
+        seen_names.add(clean_name)
+        media_type = item.get("media_type", "application/json")
+        if not isinstance(media_type, str) or not 3 <= len(media_type.strip()) <= 128:
+            _error("invalid_goal_template", "outputs_expected.media_type must be a bounded string")
+        entry: dict[str, Any] = {"name": clean_name, "media_type": media_type.strip()}
+        if item.get("schema") is not None:
+            if not isinstance(item["schema"], dict):
+                _error("invalid_goal_template", "outputs_expected.schema must be an object")
+            entry["schema"] = deepcopy(item["schema"])
+        if item.get("schema_ref") is not None:
+            if not isinstance(item["schema_ref"], str) or not 1 <= len(item["schema_ref"].strip()) <= 512:
+                _error("invalid_goal_template", "outputs_expected.schema_ref must be a bounded string")
+            entry["schema_ref"] = item["schema_ref"].strip()
+        if item.get("logical_urn") is not None:
+            lurn = item["logical_urn"]
+            if not isinstance(lurn, str) or not 1 <= len(lurn.strip()) <= 2048:
+                _error("invalid_goal_template", "outputs_expected.logical_urn must be a bounded string")
+            lurn = lurn.strip()
+            if _SHA_URN.fullmatch(lurn) or _VERSION_SUFFIX.search(lurn) or not _SUPPORTED_DATA_URN.fullmatch(lurn):
+                _error("invalid_goal_template", "outputs_expected.logical_urn must be an unversioned non-CAS URN")
+            entry["logical_urn"] = lurn
+        normalized.append(entry)
+    return normalized
+
+
+def _validate_data_binding_obj(db_obj: Any) -> dict:
+    if not isinstance(db_obj, dict):
+        _error("invalid_goal_template", "data_binding must be an object")
+    policy = db_obj.get("policy")
+    if not isinstance(policy, str) or policy not in _VALID_BINDING_POLICIES:
+        _error("invalid_goal_template", "data_binding.policy must be at_plan_acceptance, at_dispatch, or from_event_output")
+    raw_inputs = db_obj.get("inputs")
+    if not isinstance(raw_inputs, list) or not 1 <= len(raw_inputs) <= 64:
+        _error("invalid_goal_template", "data_binding.inputs must be a nonempty array of at most 64 items")
+    for idx, item in enumerate(raw_inputs):
+        if not isinstance(item, dict) or not isinstance(item.get("name"), str) or not item["name"].strip():
+            _error("invalid_goal_template", f"data_binding.inputs[{idx}].name must be a nonempty string")
+        if policy == "from_event_output":
+            if not isinstance(item.get("source_action_id"), str) or not item["source_action_id"].strip():
+                _error("invalid_goal_template", f"data_binding.inputs[{idx}] requires source_action_id")
+        else:
+            ref = item.get("urn") or item.get("logical_urn") or item.get("alias_urn")
+            if not isinstance(ref, str) or not 1 <= len(ref.strip()) <= 2048:
+                _error("invalid_goal_template", f"data_binding.inputs[{idx}] requires urn")
+    return deepcopy(db_obj)
+
+
+def _validate_ownership_obj(own_obj: Any) -> dict:
+    allowed = {
+        "schema", "mode", "run_id", "plan_owner", "execution_owner", "owner_generation",
+        "proposal_source", "proposal_id", "accepted_plan_id", "accepted_plan_revision",
+        "autonom_local_role", "assigned_executors",
+    }
+    required = {"schema", "mode", "run_id", "execution_owner", "owner_generation"}
+    if (not isinstance(own_obj, dict) or not required <= set(own_obj) or set(own_obj) - allowed
+            or own_obj.get("schema") != "ur.ownership/v1" or own_obj.get("mode") not in {"standalone", "integrated"}
+            or not isinstance(own_obj.get("run_id"), str) or not _SAFE_ID.fullmatch(own_obj["run_id"])
+            or not isinstance(own_obj.get("execution_owner"), str)
+            or type(own_obj.get("owner_generation")) is not int or not 1 <= own_obj["owner_generation"] <= 2**53 - 1):
+        _error("invalid_goal_template", "Invalid goal_template.ownership ur.ownership/v1 object")
+    return deepcopy(own_obj)
+
+
+def _validate_schedule_obj(sched_obj: Any) -> dict:
+    allowed = {"owner_service", "schedule_id", "occurrence_id", "owner_epoch", "request_digest"}
+    required = {"owner_service", "schedule_id", "occurrence_id", "owner_epoch"}
+    if (not isinstance(sched_obj, dict) or not required <= set(sched_obj) or set(sched_obj) - allowed
+            or not isinstance(sched_obj.get("owner_service"), str) or not sched_obj["owner_service"]
+            or not isinstance(sched_obj.get("schedule_id"), str) or not _SAFE_ID.fullmatch(sched_obj["schedule_id"])
+            or not isinstance(sched_obj.get("occurrence_id"), str) or not _SAFE_ID.fullmatch(sched_obj["occurrence_id"])
+            or type(sched_obj.get("owner_epoch")) is not int or not 1 <= sched_obj["owner_epoch"] <= 2**53 - 1):
+        _error("invalid_goal_template", "Invalid goal_template.schedule object")
+    if "request_digest" in sched_obj and (not isinstance(sched_obj["request_digest"], str) or not _HEX64.fullmatch(sched_obj["request_digest"])):
+        _error("invalid_goal_template", "goal_template.schedule.request_digest must be 64-char hex")
+    return deepcopy(sched_obj)
+
+
+def _validate_plan_handoff(ph: Any) -> dict:
+    required = {"schema", "plan_id", "plan_revision", "resolution_digest", "plan_owner", "execution_owner", "owner_generation"}
+    allowed = required | {"run_id", "proposal_id", "pinned_inputs", "recipient_capabilities"}
+    if not isinstance(ph, dict) or not required <= set(ph) or set(ph) - allowed or ph.get("schema") != "urt.plan-handoff/v1":
+        _error("invalid_binding", "plan_handoff must be a closed urt.plan-handoff/v1 object")
+    if not isinstance(ph["plan_id"], str) or not _SAFE_ID.fullmatch(ph["plan_id"]):
+        _error("invalid_binding", "plan_handoff.plan_id must match ^[A-Za-z0-9_.:/-]{1,128}$")
+    if type(ph["plan_revision"]) is not int or not 1 <= ph["plan_revision"] <= 2**53 - 1:
+        _error("invalid_binding", "plan_handoff.plan_revision must be a positive integer")
+    if not isinstance(ph["resolution_digest"], str) or not _HEX64.fullmatch(ph["resolution_digest"]):
+        _error("invalid_binding", "plan_handoff.resolution_digest must be a 64-character lowercase SHA-256 hex digest")
+    if ph["plan_owner"] not in _VALID_SERVICES or ph["execution_owner"] not in _VALID_SERVICES:
+        _error("invalid_binding", "plan_handoff owners must be valid URTime/Autodo/Autonom services")
+    if type(ph["owner_generation"]) is not int or not 1 <= ph["owner_generation"] <= 2**53 - 1:
+        _error("invalid_binding", "plan_handoff.owner_generation must be a positive integer")
+    for opt_id in ("run_id", "proposal_id"):
+        if opt_id in ph and ph[opt_id] is not None:
+            if not isinstance(ph[opt_id], str) or not _SAFE_ID.fullmatch(ph[opt_id]):
+                _error("invalid_binding", f"plan_handoff.{opt_id} is invalid")
+    if "pinned_inputs" in ph and ph["pinned_inputs"] is not None:
+        pins = ph["pinned_inputs"]
+        if not isinstance(pins, list) or not 1 <= len(pins) <= 64:
+            _error("invalid_binding", "plan_handoff.pinned_inputs must contain 1..64 DataRef objects")
+        pin_req = {"name", "urn", "media_type", "size_bytes"}
+        pin_allowed = pin_req | {"content_sha256", "logical_urn", "inject_into"}
+        for idx, pin in enumerate(pins):
+            if not isinstance(pin, dict) or not pin_req <= set(pin) or set(pin) - pin_allowed:
+                _error("invalid_binding", f"plan_handoff.pinned_inputs[{idx}] must be a closed DataRef object")
+            if not isinstance(pin["name"], str) or not 1 <= len(pin["name"].strip()) <= 256:
+                _error("invalid_binding", f"plan_handoff.pinned_inputs[{idx}].name is invalid")
+            if not isinstance(pin["urn"], str) or not _SUPPORTED_DATA_URN.fullmatch(pin["urn"]):
+                _error("invalid_binding", f"plan_handoff.pinned_inputs[{idx}].urn scheme is unsupported")
+            if not isinstance(pin["media_type"], str) or not 3 <= len(pin["media_type"].strip()) <= 128:
+                _error("invalid_binding", f"plan_handoff.pinned_inputs[{idx}].media_type is invalid")
+            if type(pin["size_bytes"]) is not int or pin["size_bytes"] < 0:
+                _error("invalid_binding", f"plan_handoff.pinned_inputs[{idx}].size_bytes must be non-negative int")
+            if pin.get("content_sha256") is not None and (
+                not isinstance(pin["content_sha256"], str) or not _HEX64.fullmatch(pin["content_sha256"])
+            ):
+                _error("invalid_binding", f"plan_handoff.pinned_inputs[{idx}].content_sha256 must be 64-char hex")
+            if pin.get("logical_urn") is not None and (
+                not isinstance(pin["logical_urn"], str) or not _SUPPORTED_DATA_URN.fullmatch(pin["logical_urn"])
+            ):
+                _error("invalid_binding", f"plan_handoff.pinned_inputs[{idx}].logical_urn is invalid")
+            if pin.get("inject_into") is not None and (
+                not isinstance(pin["inject_into"], str) or not 1 <= len(pin["inject_into"].strip()) <= 128
+            ):
+                _error("invalid_binding", f"plan_handoff.pinned_inputs[{idx}].inject_into is invalid")
+    if "recipient_capabilities" in ph and ph["recipient_capabilities"] is not None:
+        rc = ph["recipient_capabilities"]
+        rc_req = {"remote_fencing_supported", "remote_cancel_supported"}
+        rc_allowed = rc_req | {"fencing_protocol"}
+        if not isinstance(rc, dict) or not rc_req <= set(rc) or set(rc) - rc_allowed:
+            _error("invalid_binding", "plan_handoff.recipient_capabilities must be a closed object")
+        if type(rc["remote_fencing_supported"]) is not bool or type(rc["remote_cancel_supported"]) is not bool:
+            _error("invalid_binding", "recipient_capabilities flags must be strict booleans")
+        if "fencing_protocol" in rc and rc["fencing_protocol"] is not None:
+            if not isinstance(rc["fencing_protocol"], str) or not 1 <= len(rc["fencing_protocol"].strip()) <= 128:
+                _error("invalid_binding", "recipient_capabilities.fencing_protocol must be a bounded nonempty string")
+    return deepcopy(ph)
+
+
 def _validate_template(template: Any) -> None:
     if not isinstance(template, dict) or set(template) - _TEMPLATE_KEYS:
         _error("invalid_goal_template", "Unknown goal_template fields; id and time/recurrence fields are adapter-owned")
@@ -159,6 +330,14 @@ def _validate_template(template: Any) -> None:
     independent = template.get("require_independent_tests", False)
     if type(independent) is not bool or (independent and not tests):
         _error("invalid_goal_template", "Independent tests require a boolean flag and nonempty tests")
+    if "ownership" in template and template["ownership"] is not None:
+        _validate_ownership_obj(template["ownership"])
+    if "schedule" in template and template["schedule"] is not None:
+        _validate_schedule_obj(template["schedule"])
+    if "data_binding" in template and template["data_binding"] is not None:
+        _validate_data_binding_obj(template["data_binding"])
+    if "outputs_expected" in template and template["outputs_expected"] is not None:
+        _validate_outputs_expected_list(template["outputs_expected"])
 
 
 def _binding(binding: dict, document: dict) -> tuple[dict, dict]:
@@ -189,6 +368,8 @@ def _binding(binding: dict, document: dict) -> tuple[dict, dict]:
             _error("invalid_window", "An interval supplies its own end; window must be absent")
     elif "window" not in binding or parse_duration(binding["window"]) <= 0:
         _error("invalid_window", "A positive elapsed whole-second window is required")
+    if "plan_handoff" in binding and binding["plan_handoff"] is not None:
+        _validate_plan_handoff(binding["plan_handoff"])
     result = deepcopy(binding)
     result["misfire"]["grace"] = format_duration(grace)
     if "window" in result:
@@ -196,6 +377,10 @@ def _binding(binding: dict, document: dict) -> tuple[dict, dict]:
     for field in ("depends_on", "allowed_operations"):
         if field in result["goal_template"]:
             result["goal_template"][field] = sorted(set(result["goal_template"][field]))
+    if result.get("goal_template", {}).get("outputs_expected") is not None:
+        result["goal_template"]["outputs_expected"] = _validate_outputs_expected_list(
+            result["goal_template"]["outputs_expected"]
+        )
     # JCS-normalize numeric representations once.  This exact parsed snapshot is
     # frozen in the ledger; later replies use Autodo's legacy spec digest.
     return json.loads(_bounded_json(result)), normalized
@@ -228,6 +413,99 @@ def _target_instant(value: datetime) -> datetime:
     return value
 
 
+def _apply_plan_handoff(spec: dict, ph: dict, occurrence_id: str, due: datetime) -> str:
+    occ_safe = occurrence_id if _SAFE_ID.fullmatch(occurrence_id) else "occ-" + digest({"occurrence_id": occurrence_id})[:24]
+    idempotency_key = "urt-handoff-" + digest(
+        {
+            "schema": "urt.handoff-key/v1",
+            "plan_id": ph["plan_id"],
+            "plan_revision": ph["plan_revision"],
+            "resolution_digest": ph["resolution_digest"],
+            "occurrence_id": occurrence_id,
+        }
+    )
+    run_id = ph.get("run_id") or f"plan:{ph['plan_id']}"
+    if "ownership" not in spec:
+        ownership: dict[str, Any] = {
+            "schema": "ur.ownership/v1",
+            "mode": "integrated" if ph["plan_owner"] == "uritime" and ph["execution_owner"] == "autodo" else "standalone",
+            "run_id": run_id,
+            "plan_owner": ph["plan_owner"],
+            "execution_owner": ph["execution_owner"],
+            "owner_generation": ph["owner_generation"],
+            "accepted_plan_id": ph["plan_id"],
+            "accepted_plan_revision": ph["plan_revision"],
+            "autonom_local_role": "projection_view"
+            if ph["plan_owner"] == "uritime" and ph["execution_owner"] == "autodo"
+            else "standalone_local",
+        }
+        if ph.get("proposal_id") is not None:
+            ownership["proposal_id"] = ph["proposal_id"]
+        spec["ownership"] = ownership
+    if "schedule" not in spec:
+        spec["schedule"] = {
+            "owner_service": ph["plan_owner"],
+            "schedule_id": ph["plan_id"],
+            "occurrence_id": occ_safe,
+            "owner_epoch": ph["owner_generation"],
+            "request_digest": ph["resolution_digest"],
+        }
+    if ph.get("pinned_inputs") and "data_binding" not in spec:
+        decl_inputs: list[dict[str, Any]] = []
+        pinned_list: list[dict[str, Any]] = []
+        due_ts = float(due.timestamp())
+        for pin in ph["pinned_inputs"]:
+            sha_match = _SHA_URN.fullmatch(pin["urn"])
+            sha_hex = pin.get("content_sha256") or (sha_match.group(1) if sha_match else None)
+            if not sha_hex:
+                _error("invalid_binding", f"plan_handoff.pinned_inputs[{pin['name']!r}] requires content_sha256 or SHA URN")
+            decl_entry: dict[str, Any] = {
+                "name": pin["name"],
+                "urn": pin["urn"],
+                "media_type": pin["media_type"],
+            }
+            if pin.get("logical_urn") is not None:
+                decl_entry["logical_urn"] = pin["logical_urn"]
+            if pin.get("inject_into") is not None:
+                decl_entry["inject_into"] = pin["inject_into"]
+            decl_inputs.append(decl_entry)
+            pinned_entry: dict[str, Any] = {
+                "schema": "ur.pinned-data-input/v1",
+                "name": pin["name"],
+                "urn": pin["urn"],
+                "data_urn": pin["urn"],
+                "logical_urn": pin.get("logical_urn") or pin["urn"],
+                "content_ref": f"ni:///sha-256;{sha_hex}",
+                "content_sha256": sha_hex,
+                "media_type": pin["media_type"],
+                "size_bytes": int(pin["size_bytes"]),
+                "schema_digest": None,
+                "expected_schema": None,
+                "inject_into": pin.get("inject_into"),
+                "selection_evidence": {
+                    "policy": "at_plan_acceptance",
+                    "requested_urn": pin["urn"],
+                    "resolved_data_urn": pin["urn"],
+                    "resolved_at": due_ts,
+                    "plan_id": ph["plan_id"],
+                    "plan_revision": ph["plan_revision"],
+                },
+            }
+            pinned_list.append(pinned_entry)
+        spec["data_binding"] = {
+            "schema": "ur.data-binding/v1",
+            "policy": "at_plan_acceptance",
+            "inputs": decl_inputs,
+            "pinned_inputs": pinned_list,
+            "inputs_digest": _spec_digest(pinned_list),
+        }
+    spec_input = dict(spec.get("input") or {})
+    spec_input.setdefault("handoff_idempotency_key", idempotency_key)
+    spec_input.setdefault("resolution_digest", ph["resolution_digest"])
+    spec["input"] = spec_input
+    return idempotency_key
+
+
 def plan_goals(binding: dict, document: dict, *, after: datetime, before: datetime,
                now: datetime, anchors: Mapping[str, str] | None = None,
                limit: int = 100, max_scan: int = 100000) -> list[dict]:
@@ -243,6 +521,7 @@ def plan_goals(binding: dict, document: dict, *, after: datetime, before: dateti
     grace = parse_duration(binding["misfire"]["grace"])
     window = parse_duration(binding["window"]) if "window" in binding else None
     policy = binding["misfire"]["policy"]
+    handoff = binding.get("plan_handoff")
     items = []
     late = []
     for occurrence in occurrences:
@@ -259,6 +538,7 @@ def plan_goals(binding: dict, document: dict, *, after: datetime, before: dateti
         spec = {**deepcopy(binding["goal_template"]), "id": goal_id,
                 "not_before": format_instant(due), "deadline": format_instant(end), "max_runs": 1}
         spec.setdefault("input", {})
+        handoff_key = _apply_plan_handoff(spec, handoff, occurrence.occurrence_id, due) if handoff is not None else None
         if goal_id in spec.get("depends_on", []):
             _error("dependency_cycle", "Compiled goal depends on itself")
         spec = json.loads(_bounded_json(spec, limit=_MAX_SPEC_BYTES))
@@ -272,11 +552,14 @@ def plan_goals(binding: dict, document: dict, *, after: datetime, before: dateti
         elif is_late:
             reason = "catch_up" if policy == "catch_up" else "latest_late_occurrence"
             late.append(len(items))
-        items.append({"occurrence_id": occurrence.occurrence_id, "goal_id": goal_id,
-                      "goal_spec": spec if decision == "submit" else None,
-                      "spec_digest": fingerprint if decision == "submit" else None,
-                      "decision": decision, "reason": reason,
-                      "due": format_instant(due), "end": format_instant(end)})
+        entry = {"occurrence_id": occurrence.occurrence_id, "goal_id": goal_id,
+                 "goal_spec": spec if decision == "submit" else None,
+                 "spec_digest": fingerprint if decision == "submit" else None,
+                 "decision": decision, "reason": reason,
+                 "due": format_instant(due), "end": format_instant(end)}
+        if handoff_key is not None:
+            entry["idempotency_key"] = handoff_key
+        items.append(entry)
     if policy == "catch_up" and len(late) > binding["misfire"]["max_catch_up"]:
         _error("catch_up_limit", "Still-valid late occurrences exceed max_catch_up; no partial plan returned")
     if policy == "coalesce" and late:
@@ -447,8 +730,12 @@ class StoreSink:
         self._check_identity()
         try:
             receipt = self.store.create_goal(deepcopy(spec), now=ensure_utc(now).timestamp())
-        except Exception:
+        except Exception as exc:
             self._check_identity()
+            if type(exc).__name__ == "Conflict" and ("ownership" in spec or "schedule" in spec):
+                msg = str(exc)
+                code = "generation_fenced" if "generation" in msg.lower() else "handoff_conflict"
+                raise URTError(code, msg) from exc
             raise
         self._check_identity()
         return receipt
@@ -824,12 +1111,209 @@ class DeliveryLedger:
             db.execute("UPDATE deliveries SET status='acknowledged',receipt=?,last_error=NULL WHERE goal_id=?",
                        (canonical_bytes(evidence).decode(), item["goal_id"]))
 
+    @staticmethod
+    def _control_key(binding_id: str) -> str:
+        return _BINDING_CONTROL_PREFIX + digest(binding_id)
+
+    @classmethod
+    def _assert_active(cls, db: sqlite3.Connection, binding_id: str) -> None:
+        row = db.execute("SELECT value FROM meta WHERE key=?", (cls._control_key(binding_id),)).fetchone()
+        if row is not None:
+            control = json.loads(row[0])
+            if control.get("mode") in {"cancelled", "superseded"}:
+                _error(
+                    "binding_invalidated",
+                    f"Binding {binding_id!r} was {control['mode']}: {control.get('reason')}",
+                )
+
+    def binding_target(self, binding_id: str) -> str | None:
+        if not isinstance(binding_id, str) or not 1 <= len(binding_id) <= 200:
+            _error("invalid_binding", "Expected a bounded binding_id")
+        with self._connection() as db:
+            row = db.execute("SELECT target_id FROM bindings WHERE id=?", (binding_id,)).fetchone()
+            return str(row[0]) if row is not None else None
+
+    def binding_control(self, binding_id: str) -> dict | None:
+        if not isinstance(binding_id, str) or not 1 <= len(binding_id) <= 200:
+            _error("invalid_binding", "Expected a bounded binding_id")
+        with self._connection() as db:
+            row = db.execute("SELECT value FROM meta WHERE key=?", (self._control_key(binding_id),)).fetchone()
+            return json.loads(row[0]) if row is not None else None
+
+    def invalidate_binding(
+        self,
+        binding_id: str,
+        *,
+        reason: str,
+        now: datetime,
+        mode: str = "cancelled",
+        superseded_by_binding_id: str | None = None,
+        new_plan_revision: int | None = None,
+        owner_generation: int | None = None,
+        claim_url_rejection: bool = False,
+        remote_fence_verifier=None,
+    ) -> dict:
+        """Invalidate a staged/active binding, stopping new dispatches while keeping attempted history explicit."""
+        if not isinstance(binding_id, str) or not 1 <= len(binding_id) <= 200 or any(ord(c) < 32 for c in binding_id):
+            _error("invalid_binding", "Expected a bounded binding_id")
+        if not isinstance(reason, str) or not 1 <= len(reason.strip()) <= 512 or any(ord(c) < 32 for c in reason):
+            _error("invalid_binding", "Expected a bounded nonempty cancellation reason")
+        if mode not in {"cancelled", "superseded"}:
+            _error("invalid_binding", "Invalidation mode must be cancelled or superseded")
+        if type(claim_url_rejection) is not bool:
+            _error("invalid_binding", "claim_url_rejection must be boolean")
+        if new_plan_revision is not None and (type(new_plan_revision) is not int or new_plan_revision < 1):
+            _error("invalid_binding", "new_plan_revision must be a positive integer")
+        if owner_generation is not None and (type(owner_generation) is not int or owner_generation < 1):
+            _error("invalid_binding", "owner_generation must be a positive integer")
+        if superseded_by_binding_id is not None and (
+            not isinstance(superseded_by_binding_id, str)
+            or not 1 <= len(superseded_by_binding_id) <= 200
+            or any(ord(c) < 32 for c in superseded_by_binding_id)
+        ):
+            _error("invalid_binding", "superseded_by_binding_id must be a bounded string")
+
+        now_iso = format_instant(ensure_utc(now))
+        with self._connection() as db:
+            existing_ctrl_row = db.execute("SELECT value FROM meta WHERE key=?", (self._control_key(binding_id),)).fetchone()
+            existing_ctrl = json.loads(existing_ctrl_row[0]) if existing_ctrl_row is not None else None
+            b_row = db.execute("SELECT payload, target_id FROM bindings WHERE id=?", (binding_id,)).fetchone()
+            delivery_rows = [
+                self._decode(r)
+                for r in db.execute(
+                    "SELECT d.*, b.target_id FROM deliveries d JOIN bindings b ON b.id=d.binding_id "
+                    "WHERE d.binding_id=? AND (d.attempts > 0 OR d.status IN ('unconfirmed', 'acknowledged')) "
+                    "ORDER BY d.due, d.goal_id",
+                    (binding_id,),
+                ).fetchall()
+            ]
+
+        remote_fencing_supported = False
+        remote_cancel_supported = False
+        fencing_protocol = None
+        if b_row is not None:
+            payload = json.loads(b_row["payload"])
+            caps = (payload.get("plan_handoff") or {}).get("recipient_capabilities") or {}
+            remote_fencing_supported = bool(caps.get("remote_fencing_supported", False))
+            remote_cancel_supported = bool(caps.get("remote_cancel_supported", False))
+            fencing_protocol = caps.get("fencing_protocol")
+
+        if claim_url_rejection and (not remote_fencing_supported or not callable(remote_fence_verifier)):
+            _error(
+                "unsupported_remote_fencing",
+                "URL rejection cannot be claimed without remote_fencing_supported=True and remote_fence_verifier",
+            )
+
+        in_flight: list[dict[str, Any]] = []
+        for row in delivery_rows:
+            url_rejection_declared = False
+            disposition = "explicit_readback_reconcile_required"
+            fence_proof = None
+            if remote_fencing_supported and callable(remote_fence_verifier):
+                proof = remote_fence_verifier(deepcopy(row))
+                if isinstance(proof, dict) and proof.get("fenced") is True:
+                    url_rejection_declared = True
+                    disposition = "remote_fenced"
+                    fence_proof = read_json(_bounded_json(proof, limit=16384))
+                elif claim_url_rejection:
+                    _error("unsupported_remote_fencing", f"Recipient failed to prove fencing for {row['goal_id']}")
+            elif claim_url_rejection:
+                _error(
+                    "unsupported_remote_fencing",
+                    "Recipient does not support verified URL fencing; readback/reconcile is required",
+                )
+            in_flight.append(
+                {
+                    "goal_id": row["goal_id"],
+                    "occurrence_id": row["occurrence_id"],
+                    "status": row["status"],
+                    "attempts": row["attempts"],
+                    "url_rejection_declared": url_rejection_declared,
+                    "disposition": disposition,
+                    "remote_fence_proof": fence_proof,
+                }
+            )
+
+        if existing_ctrl is not None and (
+            existing_ctrl.get("mode") == mode
+            and existing_ctrl.get("reason") == reason.strip()
+            and existing_ctrl.get("superseded_by_binding_id") == superseded_by_binding_id
+            and existing_ctrl.get("new_plan_revision") == new_plan_revision
+            and existing_ctrl.get("owner_generation") == owner_generation
+            and not claim_url_rejection
+        ):
+            return existing_ctrl
+
+        record: dict[str, Any] = {
+            "schema": "urt.binding-control/v1",
+            "binding_id": binding_id,
+            "mode": mode,
+            "reason": reason.strip(),
+            "invalidated_at": now_iso,
+            "superseded_by_binding_id": superseded_by_binding_id,
+            "new_plan_revision": new_plan_revision,
+            "owner_generation": owner_generation,
+            "recipient_capabilities": {
+                "remote_fencing_supported": remote_fencing_supported,
+                "remote_cancel_supported": remote_cancel_supported,
+                "fencing_protocol": fencing_protocol,
+            },
+            "url_rejection_claimed": bool(claim_url_rejection),
+            "in_flight_deliveries": in_flight,
+        }
+        with self._transaction() as db:
+            cancelled_count = db.execute(
+                "UPDATE deliveries SET status='not_submitted', decision='cancelled', reason=? "
+                "WHERE binding_id=? AND status='pending' AND attempts=0",
+                (reason.strip(), binding_id),
+            ).rowcount
+            record["cancelled_pending_count"] = int(cancelled_count)
+            encoded = canonical_bytes(record).decode()
+            _bounded_json(record, limit=131072)
+            db.execute(
+                "INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)",
+                (self._control_key(binding_id), encoded),
+            )
+        return record
+
+    def recover_delivery(self, goal_id: str, *, sink) -> dict:
+        """Read back one unconfirmed delivery from sink without resetting or fabricating history."""
+        if not isinstance(goal_id, str) or not _GOAL_ID.fullmatch(goal_id):
+            _error("invalid_goal_ids", "Expected a valid goal_id")
+        item = self._get(goal_id)
+        if _sink_target(sink) != item["target_id"]:
+            _error("target_conflict", "Recovery sink target_id does not match delivery binding")
+        if item["status"] == "acknowledged":
+            return {"goal_id": goal_id, "status": "acknowledged", "recovered": False}
+        if not callable(getattr(sink, "get_goal", None)):
+            _error("invalid_sink", "Sink must implement get_goal(goal_id) for delivery recovery")
+        try:
+            receipt = sink.get_goal(goal_id)
+        except URTError:
+            raise
+        except KeyError:
+            receipt = None
+        except Exception as exc:
+            raise URTError("delivery_unconfirmed", "Target readback failed during explicit recovery") from exc
+        if receipt is not None:
+            self._ack(item, receipt)
+            return {"goal_id": goal_id, "status": "acknowledged", "recovered": True}
+        return {"goal_id": goal_id, "status": item["status"], "recovered": False}
+
     def materialize(self, binding: dict, document: dict, *, after: datetime, before: datetime,
                     now: datetime, sink, anchors: Mapping[str, str] | None = None,
-                    limit: int = 100, max_scan: int = 100000) -> dict:
+                    limit: int = 100, max_scan: int = 100000, fence_check=None) -> dict:
         binding, document = _binding(binding, document)
         now = ensure_utc(now)
         context = _anchor_context(document, anchors)
+        control = self.binding_control(binding["id"])
+        if control is not None and control.get("mode") in {"cancelled", "superseded"}:
+            _error(
+                "binding_invalidated",
+                f"Binding {binding['id']!r} was {control['mode']}: {control.get('reason')}",
+            )
+        if callable(fence_check):
+            fence_check({"stage": "staging", "binding_id": binding["id"]})
         plan = plan_goals(binding, document, after=after, before=before, now=now,
                           anchors=anchors, limit=limit, max_scan=max_scan)
         if not callable(getattr(sink, "create_goal", None)):
@@ -870,8 +1354,16 @@ class DeliveryLedger:
                     db.execute("UPDATE deliveries SET status='not_submitted',decision=?,reason=? WHERE goal_id=? AND attempts=0",
                                (planned["decision"], planned["reason"], item["goal_id"]))
                 continue
+            if callable(fence_check):
+                fence_check({
+                    "stage": "dispatch",
+                    "binding_id": item["binding_id"],
+                    "goal_id": item["goal_id"],
+                    "occurrence_id": item["occurrence_id"],
+                })
             with self._transaction() as db:
                 self._assert_target(db, item["binding_id"], target_id)
+                self._assert_active(db, item["binding_id"])
                 current = db.execute("SELECT status FROM deliveries WHERE goal_id=?", (item["goal_id"],)).fetchone()
                 if current[0] == "acknowledged":
                     replayed += 1
@@ -884,6 +1376,19 @@ class DeliveryLedger:
             try:
                 if _sink_target(sink) != target_id:
                     _error("target_conflict", "Sink target_id changed during materialization")
+                ctrl_before = self.binding_control(item["binding_id"])
+                if ctrl_before is not None and ctrl_before.get("mode") in {"cancelled", "superseded"}:
+                    _error(
+                        "binding_invalidated",
+                        f"Binding {item['binding_id']!r} was {ctrl_before['mode']}: {ctrl_before.get('reason')}",
+                    )
+                if callable(fence_check):
+                    fence_check({
+                        "stage": "pre_create",
+                        "binding_id": item["binding_id"],
+                        "goal_id": item["goal_id"],
+                        "occurrence_id": item["occurrence_id"],
+                    })
                 receipt = sink.create_goal(deepcopy(item["goal_spec"]), now=now)
                 self._ack(item, receipt)
                 submitted += 1
@@ -898,6 +1403,9 @@ class DeliveryLedger:
         rows = [self._get(item["goal_id"]) for item in plan]
         decisions = {name: sum(row["decision"] == name for row in rows)
                      for name in ("submit", "expired", "skipped", "coalesced")}
+        cancelled_rows = sum(row["decision"] == "cancelled" for row in rows)
+        if cancelled_rows:
+            decisions["cancelled"] = cancelled_rows
         return {"binding_id": binding["id"], "binding_digest": digest(binding), "target_id": target_id,
                 "anchor_context_digest": digest(context), "planned": len(plan),
                 "submitted": submitted, "replayed": replayed, "recovered": recovered,

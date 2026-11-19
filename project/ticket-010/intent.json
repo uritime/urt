@@ -1,0 +1,119 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-010",
+  "summary": "Hand off plans to materializer with fencing and cancellation (CQRS-019)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P0",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-010/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/uritime_urt/__init__.py",
+    "src/uritime_urt/autodo.py",
+    "src/uritime_urt/materializer.py",
+    "src/uritime_urt/plan_handoff.py",
+    "tests/test_cqrs_019_plan_handoff.py",
+    "evidence/cqrs-019-materializer-handoff-qualification.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "3fc2411d29959247799906b5cd5642e798e03936",
+    "targetBranch": "main",
+    "outcome": "Deliver CQRS-019 (semcod/planfile#422): pin plan/revision/resolution/ownership/data_binding/outputs_expected and deterministic handoff idempotency keys across StoreSink/DeliveryLedger and Materializer, enforce generation/cancellation/target fencing across staging-dispatch-ack, distinguish verified remote URL fencing from unverified readback/reconcile requirements, support immutable retired revision handoff without mutating old Materializer config or cursors, and qualify against real Autodo Store.",
+    "nonGoals": [
+      "Do not modify DeliveryLedger v2 or Materializer v1 SQLite table schemas or URT v1 canonical hashes.",
+      "Do not add external runtime dependencies such as jsonschema or subactor_autonomy to uritime_urt package code.",
+      "Do not modify docs/** or legacy worktrees ticket-001..ticket-009."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 60,
+    "budgets": {
+      "maxImplementationFiles": 6,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep SQLite schemas immutable using existing meta tables for binding_control/v1 and retirement/v1 records; keep 100% backward compatibility when plan_handoff is omitted; add PlanHandoffController, build_plan_handoff_binding, and build_plan_materializer_config in src/uritime_urt/plan_handoff.py with pure stdlib validation.",
+      "components": [
+        {
+          "name": "handoff-and-fencing-runtime",
+          "paths": [
+            "src/uritime_urt/__init__.py",
+            "src/uritime_urt/autodo.py",
+            "src/uritime_urt/materializer.py",
+            "src/uritime_urt/plan_handoff.py"
+          ]
+        },
+        {
+          "name": "tests-and-evidence",
+          "paths": [
+            "tests/test_cqrs_019_plan_handoff.py",
+            "evidence/cqrs-019-materializer-handoff-qualification.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Optional plan_handoff contract on urt.autodo-binding/v1 and DeliveryLedger/Materializer fencing, invalidation, and retirement APIs",
+        "PlanHandoffController, build_plan_handoff_binding, and build_plan_materializer_config exported in uritime_urt"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Refuse new plan_handoff or retirement transitions while preserving historical DeliveryLedger and Materializer rows and cursors without schema migration or ledger reset."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "AUTODO_SOURCE=../autodo python -m unittest discover -s tests -p test_cqrs_019_plan_handoff.py -v"
+        ],
+        "evidence": "Repeated handoff, lost-reply recovery, and materializer restarts create one logical Goal in Autodo Store with pinned ownership, schedule, idempotency_key, data_binding, and outputs_expected."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "AUTODO_SOURCE=../autodo python -m unittest discover -s tests -p test_cqrs_019_plan_handoff.py -v"
+        ],
+        "evidence": "Store UUID/generation swap raises target_conflict with zero writes to the foreign DB, and stale owner_generation raises generation_fenced."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python -m unittest discover -s tests -p test_cqrs_019_plan_handoff.py -v"
+        ],
+        "evidence": "Cancellation in staging, dispatch, or ack blocks new dispatches and refuses URL-rejection claims unless remote_fencing_supported=True and remote_fence_verifier confirms fencing."
+      },
+      {
+        "criterion": "AC-04",
+        "commands": [
+          "AUTODO_SOURCE=../autodo python -m unittest discover -s tests -p test_cqrs_019_plan_handoff.py -v"
+        ],
+        "evidence": "Without remote fencing support, in-flight and unknown actions stay explicit (explicit_readback_reconcile_required) and resolve through readback/reconcile without ledger history deletion."
+      },
+      {
+        "criterion": "AC-05",
+        "commands": [
+          "python -m unittest discover -s tests -p test_*.py"
+        ],
+        "evidence": "Restart or revision replacement preserves retired Materializer immutable config, config_digest, and cursor while fencing stale lease workers and starting the new revision cleanly."
+      }
+    ]
+  }
+}
