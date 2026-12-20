@@ -1,0 +1,82 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-038",
+  "summary": "Shared LOG PLAN URI URN URT golden contract fixtures",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-038/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "models/golden-contract-v1.json",
+    "models/test_golden_contract.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "a14fc49f207c322142a186dcb7b93e0c46e2e54c",
+    "outcome": "Add a shared versioned golden fixture covering LOG/PLAN DSL records, URL/URI/URN/URT identifiers, status sets and typed errors with regression validation.",
+    "nonGoals": [
+      "No production source changes.",
+      "No new runtime dependency.",
+      "No package publication or push."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add models/golden-contract-v1.json and models/test_golden_contract.py validating identifiers, descriptors, DSL records, status matrix and errors.",
+      "components": [
+        {
+          "name": "golden-contract-fixtures",
+          "paths": [
+            "models/golden-contract-v1.json",
+            "models/test_golden_contract.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-038 commit (fixtures/tests only)."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src .venv/bin/python -m pytest -q models/test_golden_contract.py"
+        ],
+        "evidence": "Shared golden fixture validates URT descriptor/URI parsing, LOG/PLAN prefixes, status sets and typed errors."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src .venv/bin/python -m pytest -q"
+        ],
+        "evidence": "Full URT suite passes."
+      }
+    ]
+  }
+}

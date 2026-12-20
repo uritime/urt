@@ -28,4 +28,5 @@
 | **ticket-024** | [`README.md`](./ticket-024/README.md) | - | - | - | - | - |
 | **ticket-025** | [`README.md`](./ticket-025/README.md) | - | - | - | - | - |
 | **ticket-027** | [`README.md`](./ticket-027/README.md) | - | - | - | - | - |
+| **ticket-038** | [`README.md`](./ticket-038/README.md) | - | - | - | - | - |
 <!-- AUTO:TICKET_INDEX:END -->
