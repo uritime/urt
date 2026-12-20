@@ -1,0 +1,84 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-024",
+  "summary": "URT NL to URT deterministic benchmark harness",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-024/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "tools/benchmark_nl_to_urt.py",
+    "tools/test_benchmark_nl_to_urt.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "a14fc49f207c322142a186dcb7b93e0c46e2e54c",
+    "outcome": "Add deterministic 200-case NL-to-URT benchmark harness measuring AST correctness, per-generator latency p50/p95/p99 and error counts with injectable generators and no mandatory LLM.",
+    "nonGoals": [
+      "No bundled model or network calls; generators are injected by the caller.",
+      "No change to URT parser or resolver implementation.",
+      "No package publication or push."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 35,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add tools/benchmark_nl_to_urt.py with deterministic case corpus, AST digest comparison, percentile latency and error report over injected generator callables.",
+      "components": [
+        {
+          "name": "urt-nl-benchmark",
+          "paths": [
+            "tools/benchmark_nl_to_urt.py",
+            "tools/test_benchmark_nl_to_urt.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Additive tools.benchmark_nl_to_urt API: build_nl_to_urt_cases, run_nl_to_urt_benchmark."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-024 commit; no existing module behavior changes."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src .venv/bin/python -m pytest -q tools/test_benchmark_nl_to_urt.py"
+        ],
+        "evidence": "200-case harness reports AST accuracy, p50/p95/p99 latency and errors for deterministic fake generators."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src .venv/bin/python -m pytest -q"
+        ],
+        "evidence": "Full URT suite passes with no regression."
+      }
+    ]
+  }
+}
