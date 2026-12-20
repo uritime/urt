@@ -1,0 +1,54 @@
+{
+  "schema": "poa.process/v1",
+  "process_ref": "poa://uritime.urt/process/normalize-and-resolve-descriptor/v1",
+  "title": "Normalize a URT v1 temporal descriptor and resolve its deterministic reference",
+  "owner": "service:uritime-urt",
+  "input_schema_ref": "schema://uritime.urt/descriptor-input/v1",
+  "output_schema_ref": "schema://uritime.urt/resolution-receipt/v1",
+  "policy_refs": [
+    "policy://uritime.urt/no-implicit-clock/v1",
+    "policy://uritime.urt/network-free-parser/v1"
+  ],
+  "steps": [
+    {
+      "id": "normalize_descriptor",
+      "capability_ref": "capability://uritime.urt/model/normalize/v1",
+      "kind": "query",
+      "effects": [
+        "read_data"
+      ],
+      "depends_on": [],
+      "requires_approval": false,
+      "timeout_seconds": 30,
+      "max_attempts": 1,
+      "idempotency": "read_only",
+      "verification": [
+        {
+          "capability_ref": "capability://uritime.urt/canonical/digest/v1",
+          "expectation_schema_ref": "schema://uritime.urt/canonical-verified/v1"
+        }
+      ]
+    },
+    {
+      "id": "resolve_descriptor",
+      "capability_ref": "capability://uritime.urt/resolution/resolve/v1",
+      "kind": "query",
+      "effects": [
+        "read_data"
+      ],
+      "depends_on": [
+        "normalize_descriptor"
+      ],
+      "requires_approval": false,
+      "timeout_seconds": 60,
+      "max_attempts": 1,
+      "idempotency": "read_only",
+      "verification": [
+        {
+          "capability_ref": "capability://uritime.urt/canonical/digest/v1",
+          "expectation_schema_ref": "schema://uritime.urt/canonical-verified/v1"
+        }
+      ]
+    }
+  ]
+}
