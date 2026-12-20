@@ -18,9 +18,17 @@ Zdalne repozytorium, PyPI i rejestracja IANA nie zostały opublikowane.
 - **CLI:** `materializer config|init|status|tick|run`, `autodo identity` oraz
   `autodo upgrade-target`.
 
-Dokumentacja: [SPEC](docs/SPEC.md), [MATERIALIZER](docs/MATERIALIZER.md),
-[AUTODO-INTEGRATION](docs/AUTODO-INTEGRATION.md),
-[VALIDATION](evidence/VALIDATION.md), [ROADMAP](docs/ROADMAP.md).
+## Dokumentacja
+
+Pełny indeks dokumentacji: [docs/README.md](docs/README.md).
+
+- [SPEC](docs/SPEC.md) — specyfikacja profilu URT v1,
+- [COMPATIBILITY](docs/COMPATIBILITY.md) — zakres i granice zgodności,
+- [STANDARDS](docs/STANDARDS.md) — standardy i granice profilu,
+- [MATERIALIZER](docs/MATERIALIZER.md) — trwały materializator horyzontów,
+- [AUTODO-INTEGRATION](docs/AUTODO-INTEGRATION.md) — integracja z Autodo,
+- [ROADMAP](docs/ROADMAP.md) — kolejne wydania i standaryzacja,
+- [VALIDATION](evidence/VALIDATION.md) — raport walidacji.
 
 ## Instalacja
 
