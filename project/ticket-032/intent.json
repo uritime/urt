@@ -1,0 +1,76 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-032",
+  "summary": "URT time semantics and serialization mapping docs",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-032/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/SERIALIZATION.md",
+    "docs/TIME_SEMANTICS.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "a14fc49f207c322142a186dcb7b93e0c46e2e54c",
+    "outcome": "Document URT temporal field semantics (occurred_at/recorded_at/scheduled_at/resolved_at/reference_now/timezone/knowledge_cutoff) and versioned JSON/JCS/optional Protobuf serialization contract with golden fixture rules.",
+    "nonGoals": [
+      "No runtime source changes.",
+      "No new serialization format beyond documenting the versioned contract.",
+      "No package publication or push."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add non-normative docs/TIME_SEMANTICS.md and docs/SERIALIZATION.md referencing existing normative SPEC/COMPATIBILITY documents.",
+      "components": [
+        {
+          "name": "urt-docs-mapping",
+          "paths": [
+            "docs/TIME_SEMANTICS.md",
+            "docs/SERIALIZATION.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-032 commit; documentation is additive."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh --base main",
+          "PYTHONPATH=src .venv/bin/python -m pytest -q"
+        ],
+        "evidence": "Governance gate and full URT suite pass; docs cover all time fields and serialization rules."
+      }
+    ]
+  }
+}
