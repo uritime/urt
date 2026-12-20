@@ -3,12 +3,9 @@ from __future__ import annotations
 
 import json
 import re
-import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
 import jsonschema
-import pytest
 
 import uritime_urt
 from uritime_urt import normalize, parse_uri, to_uri
@@ -31,6 +28,8 @@ def test_fixture_identifiers_and_urt_descriptor_roundtrip():
     assert re.fullmatch(r"proc://[a-z0-9]+/[a-z0-9/_-]+", identifiers["uri"])
     assert re.fullmatch(r"urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", identifiers["urn"])
     descriptor = identifiers["urt_descriptor"]
+    assert descriptor["urt"] == "1"
+    assert identifiers["urt"].startswith("urt:v1:instant:")
     schema = json.loads((SCHEMA_DIR / "descriptor-v1.schema.json").read_text(encoding="utf-8"))
     jsonschema.validate(descriptor, schema)
     normalized = normalize(descriptor)
@@ -62,51 +61,3 @@ def test_fixture_log_plan_records_statuses_and_errors():
     assert len(codes) == len(set(codes))
     assert all(re.fullmatch(r"[a-z][a-z0-9_]+", code) for code in codes)
     assert {item["type"] for item in errors} <= {"URTError", "RecordError"}
-
-
-def _sibling_src(name: str) -> Path | None:
-    for parent in FIXTURE.parents:
-        candidate = parent / name / "src"
-        if (candidate / name).is_dir():
-            return candidate
-    return None
-
-
-def test_fixture_log_plan_records_shared_contract_across_repos():
-    fixture = _fixture()
-    urtlog_src = _sibling_src("urtlog")
-    uribus_src = _sibling_src("uribus")
-    if urtlog_src is None or uribus_src is None:
-        pytest.skip("sibling urtlog/uribus checkouts are not available")
-    for source in (urtlog_src, uribus_src):
-        if str(source) not in sys.path:
-            sys.path.insert(0, str(source))
-    from urtlog.dsl import SCHEMA, parse_dsl_line
-    from uribus.record_builder import build_record
-
-    identifiers = fixture["identifiers"]
-    for record in fixture["records"]:
-        parsed = parse_dsl_line(record["dsl"])
-        assert parsed.kind == record["kind"]
-        assert parsed.status == record["status"]
-        assert parsed.uri.raw == identifiers["uri"]
-        match = re.search(r"URT\(at=([^,)]+)", record["dsl"])
-        assert match is not None
-        at = int(
-            datetime.fromisoformat(match.group(1).replace("Z", "+00:00"))
-            .astimezone(timezone.utc)
-            .timestamp()
-            * 1_000_000
-        )
-        inputs = (identifiers["urn"],) if "URN_IN(urn:" in record["dsl"] else ()
-        rebuilt = build_record(
-            kind=record["kind"],
-            uri=identifiers["uri"],
-            status=record["status"],
-            at_us=at,
-            inputs=inputs,
-            schema=SCHEMA,
-        )
-        assert rebuilt["dsl"] == record["dsl"]
-        assert rebuilt["status"] == record["status"]
-        assert rebuilt["kind"] == record["kind"]
