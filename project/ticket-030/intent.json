@@ -1,0 +1,86 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-030",
+  "summary": "URT optional protobuf schema and stdlib codec",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-030/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "tools/test_urt_proto.py",
+    "tools/urt_proto.py",
+    "tools/urt_v1.proto"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "a14fc49f207c322142a186dcb7b93e0c46e2e54c",
+    "outcome": "Add an optional proto3 schema for all five URT descriptor kinds plus a deterministic stdlib-only wire codec with golden fixtures and roundtrip/fail-closed tests.",
+    "nonGoals": [
+      "No protobuf library or protoc runtime dependency; codec is optional and stdlib-only.",
+      "No change to canonical JSON/JCS or URI behavior.",
+      "No package publication or push."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 55,
+    "budgets": {
+      "maxImplementationFiles": 3,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add tools/urt_v1.proto and tools/urt_proto.py implementing canonical proto3 wire encode/decode for normalized URT v1 descriptors.",
+      "components": [
+        {
+          "name": "urt-proto",
+          "paths": [
+            "tools/urt_v1.proto",
+            "tools/urt_proto.py",
+            "tools/test_urt_proto.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Additive tools.urt_proto API: encode_descriptor, decode_descriptor."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-030 commit; JSON/JCS serialization is unaffected."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src .venv/bin/python -m pytest -q tools/test_urt_proto.py"
+        ],
+        "evidence": "Golden wire fixtures and roundtrip for all descriptor kinds pass; truncated/unknown/duplicate wire input fails closed."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src .venv/bin/python -m pytest -q"
+        ],
+        "evidence": "Full URT suite passes."
+      }
+    ]
+  }
+}
