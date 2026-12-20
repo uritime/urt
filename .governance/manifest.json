@@ -76,6 +76,7 @@
           ".github/workflows/new-project-governance.yml",
           ".gitignore",
           ".governance/**",
+          "errors/**",
           ".governance/standard-adoption.json",
           ".redup/**",
           ".reuse/**",
