@@ -1,0 +1,80 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-029",
+  "summary": "URT versioned schema and golden serialization fixtures",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-029/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "tools/test_serialization.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "a14fc49f207c322142a186dcb7b93e0c46e2e54c",
+    "outcome": "Add golden serialization fixtures and versioned JSON Schema regression tests for all five URT descriptor kinds plus TemporalIntent/Resolution schemas and canonical JCS/URI outputs.",
+    "nonGoals": [
+      "No production source changes; existing versioned schemas and canonical serialization are verified.",
+      "No optional Protobuf runtime dependency added in this slice.",
+      "No package publication or push."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add tools/test_serialization.py validating versioned schema files, golden fixtures, canonical JCS bytes and inline URI outputs.",
+      "components": [
+        {
+          "name": "urt-serialization-fixtures",
+          "paths": [
+            "tools/test_serialization.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-029 commit (tests only)."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src .venv/bin/python -m pytest -q tools/test_serialization.py"
+        ],
+        "evidence": "All five descriptor kinds validate against versioned schema and match golden canonical bytes/URIs; invalid fixtures fail closed."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src .venv/bin/python -m pytest -q"
+        ],
+        "evidence": "Full URT suite passes."
+      }
+    ]
+  }
+}
