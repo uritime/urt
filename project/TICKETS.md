@@ -25,8 +25,11 @@
 | **ticket-020** | [`README.md`](./ticket-020/README.md) | - | - |  [`ai-antigravity.md`](./ticket-020/ai-antigravity.md) | - | - |
 | **ticket-021** | [`README.md`](./ticket-021/README.md) | - | - | - | - | - |
 | **ticket-022** | [`README.md`](./ticket-022/README.md) | - | - | - | - | - |
+| **ticket-023** | [`README.md`](./ticket-023/README.md) | - | - | - | - | - |
 | **ticket-024** | [`README.md`](./ticket-024/README.md) | - | - | - | - | - |
 | **ticket-025** | [`README.md`](./ticket-025/README.md) | - | - | - | - | - |
+| **ticket-026** | [`README.md`](./ticket-026/README.md) | - | - | - | - | - |
 | **ticket-027** | [`README.md`](./ticket-027/README.md) | - | - | - | - | - |
-| **ticket-035** | [`README.md`](./ticket-035/README.md) | - | - | - | - | - |
+| **ticket-028** | [`README.md`](./ticket-028/README.md) | - | - | - | - | - |
+| **ticket-031** | [`README.md`](./ticket-031/README.md) | - | - | - | - | - |
 <!-- AUTO:TICKET_INDEX:END -->
