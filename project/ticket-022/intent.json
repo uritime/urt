@@ -1,0 +1,92 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-022",
+  "summary": "URT hardening: deterministic clock and interval algebra",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-022/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/**",
+    "tests/**"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "a14fc49f207c322142a186dcb7b93e0c46e2e54c",
+    "outcome": "URT gains an injectable deterministic Clock protocol with FakeClock and a half-open interval algebra (union, intersection, overlap, containment) without changing existing public APIs.",
+    "nonGoals": [
+      "No change to existing URT descriptor grammar, normalization, resolution or recurrence behavior.",
+      "No wall-clock dependency or sleep in deterministic paths.",
+      "No package publication or push."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 45,
+    "budgets": {
+      "maxImplementationFiles": 5,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add uritime_urt.clock (Clock protocol, SystemClock, FakeClock) and uritime_urt.intervals (interval intersection/union/overlap/containment over URT v1 half-open intervals) as additive modules exported from uritime_urt.__init__.",
+      "components": [
+        {
+          "name": "urt-clock",
+          "paths": [
+            "src/uritime_urt/__init__.py",
+            "src/uritime_urt/clock.py",
+            "tests/test_clock.py"
+          ]
+        },
+        {
+          "name": "urt-interval-algebra",
+          "paths": [
+            "src/uritime_urt/intervals.py",
+            "tests/test_interval_algebra.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Additive uritime_urt public exports: Clock, SystemClock, FakeClock, interval_intersection, union_intervals, intervals_overlap, interval_contains."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-022 commit; no existing module behavior changes."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_clock.py tests/test_interval_algebra.py"
+        ],
+        "evidence": "Deterministic fake clock advances without sleeping; interval algebra handles overlap, empty intersection, union merge and half-open containment."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src .venv/bin/python -m pytest -q"
+        ],
+        "evidence": "Full URT suite passes with no regression of existing public interfaces."
+      }
+    ]
+  }
+}
