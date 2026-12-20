@@ -1,8 +1,16 @@
 """URT: experimental temporal references and deterministic task materialization."""
 __version__ = "0.2.0"
 
+from .clock import Clock, FakeClock, SystemClock
 from .errors import URTError
 from .ics import export_ics, ics_support_matrix, import_ics, parse_ics
+from .intervals import (
+    Interval,
+    interval_contains,
+    interval_intersection,
+    intervals_overlap,
+    union_intervals,
+)
 from .intents import intent_digest, validate_temporal_intent, validate_temporal_monitor
 from .links import bind_resource
 from .model import make_schedule, normalize
@@ -56,6 +64,14 @@ from .supersede import (
 )
 
 __all__ = [
+    "Clock",
+    "FakeClock",
+    "SystemClock",
+    "Interval",
+    "interval_contains",
+    "interval_intersection",
+    "intervals_overlap",
+    "union_intervals",
     "URTError",
     "normalize",
     "make_schedule",
