@@ -1,0 +1,90 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-025",
+  "summary": "URT governance POA process descriptor and error catalog",
+  "workstream": "governance",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-025/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".governance/poa.json",
+    ".governance/manifest.json",
+    "errors/README.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "a14fc49f207c322142a186dcb7b93e0c46e2e54c",
+    "outcome": "Add canonical poa.process/v1 descriptor, assign errors/** to the governance workstream in the local manifest and add errors/README.md consumer error catalog so wellman GOV-POA-MISSING and GOV-LOGS-MISSING are resolved without a parallel standard.",
+    "nonGoals": [
+      "No runtime source changes.",
+      "No new governance standard or policy.",
+      "No package publication or push."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 3,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add .governance/poa.json with an acyclic canonical poa.process/v1 process, declare errors/** ownership under governance and add errors/README.md error catalog.",
+      "components": [
+        {
+          "name": "urt-governance-poa",
+          "paths": [
+            ".governance/poa.json",
+            ".governance/manifest.json"
+          ]
+        },
+        {
+          "name": "urt-error-catalog",
+          "paths": [
+            "errors/README.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-025 commit; the descriptor/catalog/manifest change is additive."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh --base main",
+          "wellman check --root . --json"
+        ],
+        "evidence": "GOV-PASS; GOV-POA-MISSING and GOV-LOGS-MISSING are no longer reported."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src .venv/bin/python -m pytest -q"
+        ],
+        "evidence": "Existing URT suite remains green."
+      }
+    ]
+  }
+}
