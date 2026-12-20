@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package uritime.urt.v1;
+
+// Optional deterministic wire representation of a normalized URT v1 descriptor.
+// Field numbers are stable; JSON/JCS remains the canonical textual format.
+message Descriptor {
+  string schema = 1; // must be "urt.v1"
+  oneof kind {
+    Instant instant = 2;
+    Interval interval = 3;
+    Relative relative = 4;
+    Rate rate = 5;
+    Schedule schedule = 6;
+  }
+}
+
+message Instant {
+  string at = 1;
+}
+
+message Interval {
+  string start = 1;
+  string end = 2;
+}
+
+message Relative {
+  string anchor = 1;
+  sint64 offset_seconds = 2;
+}
+
+message Rate {
+  string start = 1;
+  int64 every_seconds = 2;
+  optional int64 count = 3;
+  optional string until = 4;
+  repeated string exdates = 5;
+}
+
+message Schedule {
+  string dtstart = 1;
+  string tzid = 2;
+  string tzdb_iana = 3;
+  string tzdb_sha256 = 4;
+  string rrule = 5;
+  repeated string exdates = 6;
+}
