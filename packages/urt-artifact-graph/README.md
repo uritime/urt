@@ -6,11 +6,7 @@ The repository location supplied by the owner is **`uritime/urt`, `packages/urt-
 
 [Registry identity checks](REGISTRY.md) consume an explicitly pinned export through Wellmanifest Registry and the existing discovery runtime. They do not register an operation, contact an endpoint or authorize execution.
 
-## Owner PR policies
-
-The local `profile_bundle` module validates a consumer's declaration of checks, age, policy and repository. It does not configure the bundled commands or attest to the publisher. Use `build_bundle([declaration])` to prepare a JSON document. Pin the exact encoded bytes independently, then call `load_bundle(raw, expected_sha256)` or `resolve(state, raw, expected_sha256)`. The [contract tests](tests/test_profile_bundle.py) show the required fields. Only immutable states are accepted.
-
-`urt_instant(value)` checks Graph UTC inputs against the six-digit URT v1 precision boundary. It retains the full original timestamp. Inputs with seven to eighteen fractional digits produce no URT input. A Graph digest and a URT time reference remain separate identifiers.
+[Owner profiles](PROJECT-PROFILES.md) let a consumer bring a pinned PR policy to Graph. The guide includes an executable example and the precision boundary between Graph and URT v1.
 
 [Process URI compatibility](URI-COMPATIBILITY.md) and [PR evidence projection](EVIDENCE.md) document separate read-only integration checks. Their source tools live in this repository. A passing fixture does not establish live registration or production readiness.
 
@@ -55,10 +51,16 @@ python3 -BS tools/qualify_offline.py --include-standards --include-release
 
 The optional flags require already installed `jsonschema`, `pip`, `setuptools` and `wheel`. The laboratory includes an eight-stage integration CoTutorial, the pinned upstream Markdown parser, separate native-run status, source binding and historical reports. Owner-reported native CoTutorial/Autodo results for 0.5.0 are kept distinct from local 0.6.0 evidence.
 
-In this exported package directory:
+The offline Graph commands need only the Python standard library. The full suite also checks the [precision boundary](PRECISION-BOUNDARY.md) with `uritime-urt 0.3.0`. From the package directory, use Python 3.11+ with that wheel and its dependencies installed in the active environment.
 
 ```sh
-PYTHONPATH=src python3 -BS -m unittest discover -s tests
+PYTHONPATH=src python3 -B -m unittest discover -s tests
+```
+
+Inside the monorepo you can use the sibling core sources with the root development dependencies installed. Run this from `packages/urt-artifact-graph`.
+
+```sh
+PYTHONPATH=src:../../src python3 -B -m unittest discover -s tests
 ```
 
 From the monorepo root, keep the existing repository test-discovery configuration. Do not replace root `pyproject.toml`, `pytest.ini`, workflows, Validator rules or the root URT version with files from this package.

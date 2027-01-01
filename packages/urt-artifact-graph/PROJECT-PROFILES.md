@@ -63,11 +63,12 @@ Set `PROFILE_SHA256` to the independently supplied hex digest. For this demonstr
 
 ```sh
 urt-profile --compare comparison.json --profile-bundle owner.json --profile-sha256 "$PROFILE_SHA256"
+urt-diagnose --trace trace.json --profile-bundle owner.json --profile-sha256 "$PROFILE_SHA256"
 ```
 
-The comparison reports READY for the synthetic report alone. The trace shows only how to preserve missing fields. Production stays on HOLD. An invalid bundle returns exit code 2. Pass the file and pin pair with an explicit comparison input. Running `urt-profile --matrix` exercises the original 22 public review fixtures.
+The comparison reports READY for the synthetic report alone. The empty trace yields UNKNOWN at the ticket stage. Both commands keep production on HOLD. A successful diagnostic process can still report gaps. Inspect `status`, `findings` and `first_gap`. An invalid bundle returns exit code 2. Only explicit comparison or trace inputs accept the file and pin pair. Running `urt-profile --matrix` exercises the original 22 public review fixtures.
 
-For Python, use the same `profile_bundle=raw, profile_sha256=pin` keywords in `profiles.compare_profile(log, query, state, ...)`.
+For Python, use the same `profile_bundle=raw, profile_sha256=pin` keywords in `profiles.compare_profile(log, query, state, ...)` and `diagnostics.diagnose(trace, ...)`.
 
 ## Data contract
 
