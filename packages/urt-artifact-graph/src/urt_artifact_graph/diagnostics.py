@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import re
 
-from . import profiles
+from . import profiles, profile_bundle as owner
 from .demo import fixed, strict_load
 from .replay import digest, instant
 
@@ -173,7 +173,7 @@ def _stage(trace, stage, now, sources, required_checks):
     out = lambda state, reason: (_result(stage, state, reason, row, sources), row)
     if not isinstance(row.get("event_id"), str) or not row["event_id"] or row.get("state") not in RECORD_STATES:
         return out("CONFLICT", "invalid-stage-evidence")
-    if row.get("subject") != trace["subject"]:
+    if not valid_subject(row.get("subject")) or row["subject"] != trace["subject"]:
         return out("CONFLICT", "subject-mismatch")
     if row.get("attempt_id") != trace.get("attempt_id"):
         return out("CONFLICT", "attempt-mismatch")
@@ -349,7 +349,7 @@ def _deployment(trace, selected):
     return result
 
 
-def diagnose(trace):
+def diagnose(trace, *, profile_bundle=None, profile_sha256=None):
     """Describe supplied evidence and its first gap; never decide acceptance."""
     result = dict(GATE, schema="urt-artifact-graph.diagnosis/v1", status="DIAGNOSED",
                   trace_id=None, input_sha256=None, as_of=None, source_class=None,
@@ -368,7 +368,19 @@ def diagnose(trace):
                       sources=deepcopy(trace["sources"]))
         required_checks = None
         profile_error = None
-        if trace.get("profile_state") is not None:
+        state = trace.get("profile_state")
+        if (profile_bundle is not None or profile_sha256 is not None
+                or isinstance(state, str) and state.startswith(owner.PREFIX)):
+            row = owner.trace_profile(trace, profile_bundle, profile_sha256)
+            content = row["content"]
+            required_checks = list(content["required_checks"])
+            result.update(profile_state=state, profile_authority=owner.AUTHORITY,
+                          project_profile=dict(state=state, bundle_sha256=profile_sha256,
+                                               content_sha256=row["sha256"], scope=content["scope"],
+                                               authority=owner.AUTHORITY, source=deepcopy(content["source"]),
+                                               policy=deepcopy(content["policy"]),
+                                               required_checks=list(required_checks)))
+        elif state is not None:
             try:
                 catalog, lock = profiles.load_profiles()
                 profile = profiles.resolve_profile(trace["profile_state"], catalog, lock)
@@ -397,12 +409,23 @@ def diagnose(trace):
         _event_order(result["stage_results"], selected, sources)
         result["metrics"] = _metrics(trace, selected, result["stage_results"])
         result["deployment"] = _deployment(trace, selected)
+    except owner.BundleError as exc:
+        # Never evaluate evidence against an unbound policy, even for advice.
+        reason = str(exc)
+        state = "UNKNOWN" if reason == "profile-policy-unavailable" else "CONFLICT"
+        result.update(status="INVALID_PROFILE", reason=reason,
+                      stage_results=[_result(stage, state, reason) if stage == "decision"
+                                     else _result(stage, "UNKNOWN", "profile-unavailable")
+                                     for stage in STAGES])
     except (DiagnosticError, ValueError, TypeError, KeyError, IndexError, AttributeError,
             OSError, OverflowError, RecursionError):
         result.update(status="INVALID_TRACE", stage_results=[_result(STAGES[0], "CONFLICT", "invalid-trace")]
                       + [_result(stage, "UNKNOWN", "missing-stage-evidence") for stage in STAGES[1:]], metrics=[])
     result["findings"] = [deepcopy(row) for row in result["stage_results"] if row["state"] != "CONFIRMED"]
-    result["first_gap"] = deepcopy(result["findings"][0]) if result["findings"] else None
+    if result["status"] == "INVALID_PROFILE":
+        result["first_gap"] = deepcopy(result["stage_results"][STAGES.index("decision")])
+    else:
+        result["first_gap"] = deepcopy(result["findings"][0]) if result["findings"] else None
     result["completeness"] = "EIGHT_OBSERVATIONS_CONSISTENT" if not result["findings"] else "GAPS_OR_CONFLICTS"
     result["causal_status"] = "OBSERVATIONS_ONLY_NO_CAUSAL_PROOF"
     return result
@@ -476,12 +499,12 @@ def cases_report():
         cases.append(dict(id=case["id"], expected_first_gap=case["expected_first_gap"],
                           expectation_match=matched, diagnosis=diagnosis))
     names = ("diagnostics.py", "diagnostic-cases.json", "diagnostic-sources.json", "replay.py",
-             "profiles.py", "project-profiles.json", "project-profiles.lock.json", "public.json",
+             "profiles.py", "profile_bundle.py", "project-profiles.json", "project-profiles.lock.json", "public.json",
              "demo.py", "implementations/scenario.py", "implementations/summary.mjs", "contracts.json", "registry.json")
     files = {"src/urt_artifact_graph/" + name: sha256(fixed(HERE / name)).hexdigest() for name in names}
     gaps = Counter((c["diagnosis"]["first_gap"] or {}).get("stage", "none") for c in cases)
     classes = Counter(c["diagnosis"]["source_class"] or "invalid-trace" for c in cases)
-    return dict(GATE, schema="urt-artifact-graph.diagnostics-report/v1", version="0.6.0",
+    return dict(GATE, schema="urt-artifact-graph.diagnostics-report/v1", version="0.7.0.dev4",
                 status="PASS" if failures == 0 else "FAIL", stages=list(STAGES),
                 summary=dict(cases=len(cases), expectation_failures=failures,
                              first_gap_counts=dict(sorted(gaps.items())), source_classes=dict(sorted(classes.items()))),
@@ -498,17 +521,19 @@ def main(argv=None):
     mode.add_argument("--case", help="diagnose one exact bundled case ID")
     mode.add_argument("--trace", type=Path, help="read one explicit local JSON trace; never execute it")
     parser.add_argument("--json", action="store_true", help="print JSON (also the default)")
+    owner.arguments(parser)
     args = parser.parse_args(argv)
     try:
+        options = owner.options(args, explicit_input=args.trace is not None)
         if args.trace:
-            result = diagnose(_read_json(args.trace))
+            result = diagnose(_read_json(args.trace), **options)
         elif args.case:
             rows = [c for c in load_cases() if c["id"] == args.case]
             require(len(rows) == 1, "unknown-case")
             result = diagnose(rows[0]["trace"])
         else:
             result = cases_report()
-    except (ValueError, TypeError, KeyError, OSError, OverflowError):
+    except (ValueError, TypeError, KeyError, OSError, OverflowError, RecursionError):
         result = dict(GATE, status="FAIL", reason="diagnostic-input-unavailable")
     print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
     return 0 if result.get("status") in {"PASS", "DIAGNOSED"} else 2

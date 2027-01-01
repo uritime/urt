@@ -4,7 +4,7 @@ from hashlib import sha256
 import json
 import unittest
 
-from urt_artifact_graph import profiles, profile_bundle as owner
+from urt_artifact_graph import diagnostics, profiles, profile_bundle as owner
 from urt_artifact_graph.replay import digest, observation
 
 
@@ -44,6 +44,19 @@ class OwnerProfiles(unittest.TestCase):
         self.payload = dict(subject=deepcopy(self.subject), context=deepcopy(ctx), data=data)
         self.log = [observation("report", self.payload, "2027-01-01T13:00:01Z")]
 
+    def trace(self):
+        data = diagnostics.load_cases()[0]["trace"]
+        data["subject"] = deepcopy(self.subject)
+        data["id"] = "synthetic-project-example"
+        for k in ("profile_state", "max_age_seconds"):
+            del data[k]
+        for stage in data["stages"]:
+            stage["subject"] = deepcopy(self.subject)
+            if stage["stage"] == "checks":
+                stage["details"]["checks"] = [dict(name=n, state="PASS")
+                                              for n in self.content["required_checks"]]
+        return owner.bind_trace(data, self.state, **self.options)
+
     def compare(self, **kw):
         return profiles.compare_profile(self.log, self.query, self.state, **self.options, **kw)
 
@@ -66,6 +79,19 @@ class OwnerProfiles(unittest.TestCase):
         self.assertEqual(result["profile"]["source"]["revision"], self.declaration["revision"])
         self.assertEqual(result["profile_bundle_sha256"], fields["profile_sha256"])
         self.assertEqual(result["projection_status"], "DECLARED_ARGUMENTS_ONLY")
+        self.gated(result)
+
+    def test_complete_pr_and_receipt_do_not_grant_acceptance(self):
+        trace = self.trace()
+        original = deepcopy(trace)
+        result = diagnostics.diagnose(trace, **self.options)
+        self.assertEqual(result["completeness"], "EIGHT_OBSERVATIONS_CONSISTENT")
+        self.assertIsNone(result["first_gap"])
+        self.assertEqual(result["profile_state"], self.state)
+        self.assertEqual(result["project_profile"]["policy"], self.declaration["policy"])
+        self.assertEqual(result["stage_results"][-1]["state"], "CONFIRMED")
+        self.assertEqual(result["deployment"]["status"], "NOT_ESTABLISHED")
+        self.assertEqual(trace, original)
         self.gated(result)
 
     def test_declaration_cannot_impersonate_a_captured_review(self):
@@ -119,6 +145,7 @@ class OwnerProfiles(unittest.TestCase):
     def test_modified_owner_policy_needs_a_new_pin_and_state(self):
         updated = dict(self.declaration, policy=dict(self.content["policy"], max_age_seconds=7200))
         opts = pinned(encoded(owner.build_bundle([updated])))
+        self.assertEqual(diagnostics.diagnose(self.trace(), **opts)["reason"], "unknown-owner-profile-state")
         self.assertEqual(profiles.compare_profile(self.log, self.query, self.state, **opts)["metadata"],
                          "UNKNOWN/HOLD")
 
@@ -135,6 +162,74 @@ class OwnerProfiles(unittest.TestCase):
     def test_no_historical_fallback_or_combined_sources(self):
         catalog, lock = profiles.load_profiles()
         self.assertEqual(self.compare(catalog=catalog, lock=lock)["reason"], "profile-source-conflict")
+        historical = diagnostics.load_cases()[0]["trace"]
+        self.assertEqual(diagnostics.diagnose(historical, **self.options)["status"], "INVALID_PROFILE")
+        self.assertEqual(diagnostics.diagnose(self.trace())["reason"], "profile-bundle-pin-required")
+        self.assertEqual(diagnostics.diagnose(historical)["status"], "DIAGNOSED")
+
+    def test_foreign_repository_scope_age_and_policy_rejected(self):
+        for change in (dict(subject=dict(self.subject, repository="example/elsewhere")),
+                       dict(scope="scope://github.com/example/other"), dict(max_age_seconds=3601),
+                       dict(max_age_seconds=3599), dict(profile_state=None)):
+            trace = dict(self.trace(), **change)
+            with self.subTest(keys=list(change)):
+                result = diagnostics.diagnose(trace, **self.options)
+                self.assertEqual(result["status"], "INVALID_PROFILE")
+                self.assertEqual(result["first_gap"]["stage"], "decision")
+                self.gated(result)
+        trace = self.trace()
+        trace["binding"]["policy_sha256"] = "e"*64
+        self.assertEqual(diagnostics.diagnose(trace, **self.options)["reason"], "profile-policy-mismatch")
+
+    def test_adapter_preserves_missing_data_and_cannot_retarget(self):
+        trace = self.trace()
+        del trace["stages"][-1]
+        trace["binding"]["policy_sha256"] = None
+        before = deepcopy(trace)
+        attached = owner.bind_trace(trace, self.state, **self.options)
+        self.assertEqual(attached, before)
+        self.assertEqual(trace, before)
+        outcome = diagnostics.diagnose(attached, **self.options)
+        self.assertEqual(outcome["first_gap"]["state"], "UNKNOWN")
+        self.assertEqual(outcome["reason"], "profile-policy-unavailable")
+        for k, v in (("max_age_seconds", 99999), ("scope", "foreign"), ("profile_state", "latest")):
+            with self.assertRaises(owner.BundleError):
+                owner.bind_trace(dict(trace, **{k: v}), self.state, **self.options)
+
+    def test_stale_head_and_non_integer_pr_are_rejected(self):
+        for patch in (dict(head="a"*40), dict(base="c"*40), dict(pr=True)):
+            trace = self.trace()
+            trace["stages"][3]["subject"].update(patch)
+            gap = diagnostics.diagnose(trace, **self.options)["first_gap"]
+            self.assertEqual((gap["stage"], gap["reason"]), ("runner", "subject-mismatch"))
+
+    def test_required_checks_are_exact(self):
+        trace = self.trace()
+        for bad in ([], [dict(name="lint", state="PASS")] * 2,
+                    [dict(name="lint", state="PASS"), dict(name="compile", state="PASS")]):
+            trace["stages"][4]["details"]["checks"] = bad
+            self.assertEqual(diagnostics.diagnose(trace, **self.options)["first_gap"]["reason"],
+                             "required-checks-conflict")
+
+    def test_missing_receipt_and_late_read(self):
+        trace = self.trace()
+        saved = trace["stages"].pop()
+        self.assertEqual(diagnostics.diagnose(trace, **self.options)["first_gap"]["reason"],
+                         "missing-stage-evidence")
+        saved["observed_at"] = "2027-01-01T13:00:10.000000000000000001Z"
+        trace["stages"].append(saved)
+        self.assertEqual(diagnostics.diagnose(trace, **self.options)["first_gap"]["reason"],
+                         "not-observed-by-cutoff")
+
+    def test_duplicate_never_renews_a_receipt(self):
+        trace = self.trace()
+        trace["stages"].append(dict(trace["stages"][-1], observed_at=trace["as_of"]))
+        outcome = diagnostics.diagnose(trace, **self.options)
+        self.assertIsNone(outcome["first_gap"])
+        self.assertEqual(outcome["stage_results"][-1]["observed_at"], "2027-01-01T13:00:07.100000001Z")
+        trace["stages"][-1]["event_id"] = "another-receipt"
+        self.assertEqual(diagnostics.diagnose(trace, **self.options)["first_gap"]["reason"],
+                         "competing-stage-evidence")
 
     def test_owner_age_is_enforced_exactly_even_below_one_hour(self):
         self.select(dict(self.declaration, policy=dict(self.declaration["policy"], max_age_seconds=10)))
@@ -145,6 +240,9 @@ class OwnerProfiles(unittest.TestCase):
         self.query["as_of"] = "2027-01-01T13:00:10.000000000000000001Z"
         self.log.append(observation("report", self.payload, self.query["as_of"]))
         self.assertEqual(self.compare()["reason"], "stale-report")
+        trace = self.trace()
+        trace["as_of"] = "2027-01-01T13:00:10.000000001000000001Z"
+        self.assertEqual(diagnostics.diagnose(trace, **self.options)["first_gap"]["reason"], "stale-evidence")
 
     def test_exact_import_and_lossy_projection(self):
         self.query["as_of"] = "2027-01-01T13:00:01.100000001Z"

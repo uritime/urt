@@ -1,0 +1,92 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-053",
+  "summary": "Diagnose PR traces against the pinned owner profile (PLF-44629)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-053/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "packages/urt-artifact-graph/PROJECT-PROFILES.md",
+    "packages/urt-artifact-graph/README.md",
+    "packages/urt-artifact-graph/pyproject.toml",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/diagnostics.py",
+    "packages/urt-artifact-graph/tests/test_profile_bundle.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [
+    "ticket-050"
+  ],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "0b2de4df559d4ccebcca285baa685f9e6417a481",
+    "outcome": "Diagnose PR traces against the pinned owner profile.",
+    "nonGoals": [
+      "No changes to the root package, its version, workflows or repository visibility.",
+      "No private laboratory inputs, external model calls, tags, package registry publication or deployment."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 5,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Reject stale revisions and policy mismatches in diagnostic traces. Preserve missing evidence and distinct deployment receipts. This S ticket owns a single interface. The dependency is ticket-050 in https://github.com/uritime/urt/pull/55.",
+      "components": [
+        {
+          "name": "urt-artifact-graph",
+          "paths": [
+            "packages/urt-artifact-graph/PROJECT-PROFILES.md",
+            "packages/urt-artifact-graph/README.md",
+            "packages/urt-artifact-graph/pyproject.toml",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/diagnostics.py",
+            "packages/urt-artifact-graph/tests/test_profile_bundle.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "urt-diagnose"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Restore the prior manifest and package distribution through a separate reviewed pull request."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "The repository suite collects the nested package tests and passes with the existing URT conformance and governance checks."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "cd packages/urt-artifact-graph && PYTHONPATH=src:../../src python3 -B -m unittest discover -s tests"
+        ],
+        "evidence": "Reject stale revisions and policy mismatches in diagnostic traces. Preserve missing evidence and distinct deployment receipts."
+      }
+    ]
+  }
+}
