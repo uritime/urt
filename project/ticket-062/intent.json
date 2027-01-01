@@ -1,0 +1,91 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-062",
+  "summary": "Verify installed URT files and recorded archive identity offline (PLF-44702)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-062/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "scripts/verify.py",
+    "tests/test_installed_package.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "f8ee1103d3ba61276e91a68ce32f1b8f546fad72",
+    "outcome": "Verify the core package offline against a separately pinned wheel. Show whether installed files match even when the installer records a different archive.",
+    "nonGoals": [
+      "No installer, package, dependency, release, environment or CI changes.",
+      "No deployment or claim of installer authenticity."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 60,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Read the repository source tree, the approved wheel and an explicit site-packages directory. Compare bytes without importing the installed package. Report missing evidence separately from differences.",
+      "components": [
+        {
+          "name": "core-verification",
+          "paths": [
+            "scripts/verify.py",
+            "tests/test_installed_package.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add an opt-in --check-installed DIR --wheel-sha256 HEX mode to scripts/verify.py."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the optional verifier and its tests through independent review."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -B -m unittest discover -s tests -p test_installed_package.py"
+        ],
+        "evidence": "Verify a matching installation, then change only the recorded archive and retain the independent content result."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -B -m unittest discover -s tests -p test_installed_package.py"
+        ],
+        "evidence": "Reject a wrong pin, missing, ambiguous or invalid evidence, unsafe paths and added, missing or changed files. Output no paths, URLs or credentials."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "Check the full suite and the actual core wheel. Preserve the existing test-report mode, package and environment."
+      }
+    ]
+  }
+}
