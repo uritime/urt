@@ -1,0 +1,90 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-048",
+  "summary": "Project exact PR evidence through URTLog and URI Bus without dispatch (PLF-44629)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-048/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "packages/urt-artifact-graph/EVIDENCE.md",
+    "packages/urt-artifact-graph/pr-evidence.cotutorial.md",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/event_projection.py",
+    "packages/urt-artifact-graph/tests/test_event_projection.py",
+    "packages/urt-artifact-graph/tools/check_event_projection.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "41cd4ff23d3f98bc49a54147396804b43c7605fd",
+    "outcome": "Project exact PR evidence through URTLog and URI Bus without dispatch.",
+    "nonGoals": [
+      "No changes to the root package, its version, workflows or repository visibility.",
+      "No private laboratory inputs, external model calls, tags, package registry publication or deployment."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 5,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Map only supplied evidence into existing URTLog and URI Bus read APIs. Retain the exact instant, observation time, revision and evidence provenance without reconstructing missing data.",
+      "components": [
+        {
+          "name": "urt-artifact-graph",
+          "paths": [
+            "packages/urt-artifact-graph/EVIDENCE.md",
+            "packages/urt-artifact-graph/pr-evidence.cotutorial.md",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/event_projection.py",
+            "packages/urt-artifact-graph/tests/test_event_projection.py",
+            "packages/urt-artifact-graph/tools/check_event_projection.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "event_projection"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Restore the prior manifest and package distribution through a separate reviewed pull request."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "The repository suite collects the nested package tests and passes with the existing URT conformance and governance checks."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "cd packages/urt-artifact-graph && PYTHONPATH=src python3 -BS -m unittest discover -s tests"
+        ],
+        "evidence": "Compare round-trip identity and time for materialized read-only records. Preserve unknowns, rejected precision loss and missing approval on the historical cohort."
+      }
+    ]
+  }
+}
