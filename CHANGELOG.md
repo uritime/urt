@@ -1,5 +1,16 @@
 # Zmiany
 
+## 0.3.0 — 2027-01-01
+
+- Wheel 0.3.0 zawiera dokładnie pliki z `src/uritime_urt`. Wheel 0.2.0 miał
+  15 modułów, a źródła z tym samym numerem 30.
+- Nowe względem wheela 0.2.0: zegar i przedziały, selektory, `TemporalIntent`
+  i jego rozwiązywanie, przekazanie planu, ICS, migracja tzdb, odzyskiwanie
+  stanu, resolver z podpisami, zastępowanie bindingów i zestaw zgodności.
+- Wersja pakietu jest zapisana w jednym miejscu; `scripts/package.py` odrzuca
+  wheel niezgodny ze źródłami.
+- Format deskryptora URT v1, jego tożsamości i zapisany stan nie zmieniają się.
+
 ## 0.2.0 — 2026-11-18
 
 - Trwały Materializer i CLI config/init/status/tick/run z kursorem i lease/fence.

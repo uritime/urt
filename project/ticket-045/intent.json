@@ -1,0 +1,87 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-045",
+  "summary": "Ship the URT 0.3.0 offline wheel",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-045/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "CHANGELOG.md",
+    "MANIFEST.sha256",
+    "README.md",
+    "wheelhouse/uritime_urt-0.2.0-py3-none-any.whl",
+    "wheelhouse/uritime_urt-0.3.0-py3-none-any.whl"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "acdff4e15a9d8d920716ca1fad56787f3e18c6af",
+    "outcome": "URT 0.3.0 has an offline wheel whose content matches the sources and the documentation.",
+    "nonGoals": [
+      "Publish to PyPI, tag or deploy",
+      "Change the package sources or packages/urt-artifact-graph"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 5,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Build the wheel from the merged 0.3.0 sources and remove the older wheel instead of replacing its content.",
+      "components": [
+        {
+          "name": "uritime-urt-wheel",
+          "paths": [
+            "CHANGELOG.md",
+            "MANIFEST.sha256",
+            "README.md",
+            "wheelhouse/uritime_urt-0.2.0-py3-none-any.whl",
+            "wheelhouse/uritime_urt-0.3.0-py3-none-any.whl"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the commit; the 0.2.0 wheel returns with it."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python scripts/package.py --output build/uritime-urt-0.3.0.zip"
+        ],
+        "evidence": "The offline wheel 0.3.0 contains exactly the files of src/uritime_urt and installs without a network."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "sha256sum --check --quiet MANIFEST.sha256"
+        ],
+        "evidence": "MANIFEST.sha256 matches every file it lists."
+      }
+    ]
+  }
+}
