@@ -62,6 +62,9 @@ class _TestHandler(http.server.BaseHTTPRequestHandler):
             self.send_response(404)
             self.end_headers()
             return
+        # A timed-out client releases the handler without a write to a closed socket.
+        if "release" in route and route["release"].wait(timeout=2.0):
+            return
         if "delay" in route:
             time.sleep(route["delay"])
         status = route.get("status", 200)
@@ -235,16 +238,18 @@ class URT007ResolverSignaturesTests(unittest.TestCase):
         )
         tampered_env = {**env, "signature_hex": "00" * 64}
 
+        release_slow = threading.Event()
         routes = {
             "/valid-env.json": {"body": json.dumps(env).encode("utf-8")},
-            "/tampered-sig.json": {"body": json.dumps(tampered_env).encode("utf-8")},
+            # A normal response can outlast the deliberately short timeout below.
+            "/tampered-sig.json": {"delay": 0.25, "body": json.dumps(tampered_env).encode("utf-8")},
             "/wrong-hash.json": {"body": canonical_bytes(wrong_doc)},
             "/redirect-same": {"status": 302, "headers": {"Location": "/valid-env.json"}},
             "/redirect-loop": {"status": 302, "headers": {"Location": "/redirect-loop"}},
             "/redirect-foreign": {"status": 302, "headers": {"Location": "http://127.0.0.1:9/evil.json"}},
             "/oversized.json": {"body": b"{" + b"a" * 512 + b"}"},
             "/html.html": {"headers": {"Content-Type": "text/html"}, "body": b"<html></html>"},
-            "/slow.json": {"delay": 0.4, "body": json.dumps(env).encode("utf-8")},
+            "/slow.json": {"release": release_slow, "body": json.dumps(env).encode("utf-8")},
         }
 
         class Handler(_TestHandler):
@@ -261,13 +266,8 @@ class URT007ResolverSignaturesTests(unittest.TestCase):
                 tmp_path = Path(tmp)
                 reg = Registry(tmp_path / "reg.sqlite3")
                 cache = tmp_path / "cache.json"
-                resolver = ContentResolver(
-                    allowed_origins=[origin],
-                    max_bytes=4096,
-                    timeout_seconds=0.15,
-                    max_redirects=2,
-                    cache_path=cache,
-                )
+                options = dict(allowed_origins=[origin], max_bytes=4096, max_redirects=2, cache_path=cache)
+                resolver = ContentResolver(timeout_seconds=5.0, **options)
 
                 # AC-06: resolving and verifying must NEVER touch DeliveryLedger/Materializer
                 with patch.object(DeliveryLedger, "materialize", side_effect=AssertionError("no execution")), patch.object(
@@ -319,10 +319,14 @@ class URT007ResolverSignaturesTests(unittest.TestCase):
                     resolver.resolve(f"{origin}/html.html", expected_reference=ref)
                 self.assertEqual(exc.exception.code, "unsupported_media_type")
 
-                # Timeout enforced
-                with self.assertRaises(URTError) as exc:
-                    resolver.resolve(f"{origin}/slow.json", expected_reference=ref, trust_policy=policy)
-                self.assertEqual(exc.exception.code, "resolver_timeout")
+                # Only this request is meant to time out.
+                short = ContentResolver(timeout_seconds=0.15, **options)
+                try:
+                    with self.assertRaises(URTError) as exc:
+                        short.resolve(f"{origin}/slow.json", expected_reference=ref, trust_policy=policy)
+                    self.assertEqual(exc.exception.code, "resolver_timeout")
+                finally:
+                    release_slow.set()
 
                 # Oversized response enforced
                 small_resolver = ContentResolver(allowed_origins=[origin], max_bytes=256)
