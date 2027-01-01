@@ -4,8 +4,8 @@ from hashlib import sha256
 import json
 import unittest
 
-from urt_artifact_graph import profile_bundle as owner
-from urt_artifact_graph.replay import digest
+from urt_artifact_graph import profiles, profile_bundle as owner
+from urt_artifact_graph.replay import digest, observation
 
 
 def encoded(value):
@@ -30,6 +30,28 @@ class OwnerProfiles(unittest.TestCase):
         self.options = pinned(encoded(self.bundle))
         self.state = self.bundle["catalog"][0]["id"]
         self.content = self.bundle["catalog"][0]["content"]
+        self.subject = dict(repository=declaration["repository"], pr=1, base="2" * 40, head="3" * 40)
+        ctx = dict(correlation="pr:1:attempt:1", required_checks=list(declaration["required_checks"]),
+                   required_checks_source=self.content["required_checks_source"])
+        policy = declaration["policy"]
+        self.query = dict(subject=deepcopy(self.subject), context=ctx, allowed_scopes=[self.content["scope"]],
+                          as_of="2027-01-01T13:00:10Z", max_age_seconds=policy["max_age_seconds"],
+                          policy_sha256=policy["sha256"])
+        data = dict(state="APPROVED", commit_id=self.subject["head"],
+                    url="https://github.com/example/widgets/pull/1#pullrequestreview-112",
+                    submitted_at="2027-01-01T13:00:00Z", superseded_checks=[],
+                    observed_checks=[name + "=PASS" for name in ctx["required_checks"]])
+        self.payload = dict(subject=deepcopy(self.subject), context=deepcopy(ctx), data=data)
+        self.log = [observation("report", self.payload, "2027-01-01T13:00:01Z")]
+
+    def compare(self, **kw):
+        return profiles.compare_profile(self.log, self.query, self.state, **self.options, **kw)
+
+    def gated(self, result):
+        self.assertEqual(result["production_gate"], "HOLD")
+        for field in ("execution_allowed", "acceptance_granted", "retry", "authorization",
+                      "validator_acceptance", "dispatched", "dispatch", "merge"):
+            self.assertFalse(result.get(field), field)
 
     def test_self_contained_catalog_exact_state_and_source(self):
         fields = self.options
@@ -38,10 +60,16 @@ class OwnerProfiles(unittest.TestCase):
         self.assertEqual(rows[self.state]["content"]["source"]["sha256"], digest(self.declaration))
         self.assertTrue(self.state.endswith(":v:1:sha256:" + digest(self.content)))
         rows[self.state]["content"]["required_checks"].clear()
-        self.assertEqual(owner.resolve(self.state, **self.options)["content"], self.content)
+        result = self.compare()
+        self.assertEqual(result["metadata"], "READY")
+        self.assertEqual(result["evidence_comparison"]["authority"], "owner-declared-policy")
+        self.assertEqual(result["profile"]["source"]["revision"], self.declaration["revision"])
+        self.assertEqual(result["profile_bundle_sha256"], fields["profile_sha256"])
+        self.assertEqual(result["projection_status"], "DECLARED_ARGUMENTS_ONLY")
+        self.gated(result)
 
     def test_declaration_cannot_impersonate_a_captured_review(self):
-        for kind in ("captured-public-review", "declared-public-review-context", "live-protection"):
+        for kind in ("captured-public-review", profiles.AUTHORITY, "live-protection"):
             with self.subTest(kind=kind), self.assertRaises(owner.BundleError):
                 owner.build_bundle([dict(self.declaration, kind=kind)])
 
@@ -88,6 +116,12 @@ class OwnerProfiles(unittest.TestCase):
             with self.assertRaises(owner.BundleError):
                 owner.resolve(state, **options)
 
+    def test_modified_owner_policy_needs_a_new_pin_and_state(self):
+        updated = dict(self.declaration, policy=dict(self.content["policy"], max_age_seconds=7200))
+        opts = pinned(encoded(owner.build_bundle([updated])))
+        self.assertEqual(profiles.compare_profile(self.log, self.query, self.state, **opts)["metadata"],
+                         "UNKNOWN/HOLD")
+
     def test_invalid_claims(self):
         for changes in (dict(version=True), dict(profile_id=""), dict(repository="../widgets"),
                         dict(revision="main"), dict(required_checks=[]), dict(required_checks=["x", "x"]),
@@ -97,6 +131,51 @@ class OwnerProfiles(unittest.TestCase):
                         dict(policy=dict(self.content["policy"], sha256="none"))):
             with self.subTest(keys=list(changes)), self.assertRaises(owner.BundleError):
                 owner.build_bundle([dict(self.declaration, **changes)])
+
+    def test_no_historical_fallback_or_combined_sources(self):
+        catalog, lock = profiles.load_profiles()
+        self.assertEqual(self.compare(catalog=catalog, lock=lock)["reason"], "profile-source-conflict")
+
+    def test_owner_age_is_enforced_exactly_even_below_one_hour(self):
+        self.select(dict(self.declaration, policy=dict(self.declaration["policy"], max_age_seconds=10)))
+        result = self.compare()
+        self.assertEqual(result["metadata"], "READY")
+        self.assertIsNone(result["projection_request"])
+        self.assertIsNone(result["source_replay"]["projection_request"])
+        self.query["as_of"] = "2027-01-01T13:00:10.000000000000000001Z"
+        self.log.append(observation("report", self.payload, self.query["as_of"]))
+        self.assertEqual(self.compare()["reason"], "stale-report")
+
+    def test_exact_import_and_lossy_projection(self):
+        self.query["as_of"] = "2027-01-01T13:00:01.100000001Z"
+        self.log[0]["observed_at"] = self.query["as_of"]
+        result = self.compare()
+        self.assertEqual(result["reason"], "projection-precision-loss")
+        self.assertIsNone(result["projection_request"])
+        self.assertIsNone(result["source_replay"]["projection_request"])
+
+    def test_fractional_cutoff_cannot_leak_a_seconds_only_projection(self):
+        self.query["as_of"] = "2027-01-01T13:00:10.000000001Z"
+        candidate = self.compare()
+        self.assertEqual(candidate["metadata"], "READY")
+        self.assertEqual(candidate["projection_status"], "HOLD")
+        self.assertIsNone(candidate["projection_request"])
+        self.assertIsNone(candidate["source_replay"]["projection_request"])
+
+    def test_wrong_report_url_and_query_policy(self):
+        self.payload["data"]["url"] = "https://github.com/example/widgets/pull/9#pullrequestreview-112"
+        self.log = [observation("report", self.payload, "2027-01-01T13:00:01Z")]
+        self.assertEqual(self.compare()["reason"], "profile-review-subject-mismatch")
+        self.query["policy_sha256"] = "f"*64
+        self.assertEqual(self.compare()["reason"], "profile-policy-mismatch")
+        self.query["max_age_hours"] = 1
+        self.assertEqual(self.compare()["reason"], "profile-query-schema")
+
+    def test_context_and_foreign_query(self):
+        self.query["context"]["required_checks_source"] = "captured-public-review"
+        self.assertEqual(self.compare()["reason"], "profile-check-context-mismatch")
+        self.query["subject"]["repository"] = "other/repo"
+        self.assertEqual(self.compare()["reason"], "cross-project-profile")
 
     def test_binding_a_scope_preserves_recorded_fields_and_missing_evidence(self):
         readings = dict(subject=dict(repository="example/widgets"),
