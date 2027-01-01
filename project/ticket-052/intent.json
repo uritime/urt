@@ -30,7 +30,7 @@
       "Change code or the kit",
       "Grant production acceptance"
     ],
-    "complexity": "XS",
+    "complexity": "S",
     "estimatedMinutes": 15,
     "budgets": {
       "maxImplementationFiles": 2,

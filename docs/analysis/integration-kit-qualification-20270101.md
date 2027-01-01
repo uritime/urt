@@ -19,7 +19,9 @@
   "evidence": [
     "repo://docs/VERIFICATION.md",
     "github://uritime/urt/issues/40",
-    "github://uritime/urt/pull/51"
+    "github://uritime/urt/pull/51",
+    "github://uritime/urt/pull/52",
+    "github://uritime/urt/pull/53"
   ]
 }
 ---
