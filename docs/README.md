@@ -8,3 +8,4 @@ Indeks dokumentacji technicznej repozytorium `uritime/urt`.
 - [Roadmapa](ROADMAP.md) — propozycje kolejnych wydań i przygotowanie do standaryzacji.
 - [Materializator](MATERIALIZER.md) — trwały materializator zakresów, kursor, ledger i restart.
 - [Integracja Autodo](AUTODO-INTEGRATION.md) — granica URT/Autodo oraz trzy bazy i dwie role procesów.
+- [Kwalifikacja Integration Kit 0.1.0](analysis/integration-kit-qualification-20270101.md) — wyniki przebiegu w Dockerze, recept i testów Autodo oraz pozostałe luki.
