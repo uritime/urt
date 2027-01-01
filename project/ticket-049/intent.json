@@ -1,0 +1,96 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-049",
+  "summary": "Validate an explicitly pinned GitHub PR policy bundle (PLF-44629)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-049/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "packages/urt-artifact-graph/MANIFEST.in",
+    "packages/urt-artifact-graph/PROJECT-PROFILES.md",
+    "packages/urt-artifact-graph/README.md",
+    "packages/urt-artifact-graph/pyproject.toml",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/advisory.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/diagnostics.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/profile_bundle.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/profiles.py",
+    "packages/urt-artifact-graph/tests/test_profile_bundle.py",
+    "packages/urt-artifact-graph/tests/test_profile_commands.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [
+    "ticket-048"
+  ],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "34db66457d2e4fa8e967329de203bdb435ecc1b4",
+    "outcome": "Validate an explicitly pinned GitHub PR policy bundle.",
+    "nonGoals": [
+      "No changes to the root package, its version, workflows or repository visibility.",
+      "No private laboratory inputs, external model calls, tags, package registry publication or deployment."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Bind owner declarations, checks, policy, scope and age. Preserve the 18-digit Graph time boundary and reject a lossy input to six-digit URT. This S ticket owns a single interface. The dependency is ticket-048 in https://github.com/uritime/urt/pull/51.",
+      "components": [
+        {
+          "name": "urt-artifact-graph",
+          "paths": [
+            "packages/urt-artifact-graph/README.md",
+            "packages/urt-artifact-graph/pyproject.toml",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/profile_bundle.py",
+            "packages/urt-artifact-graph/tests/test_profile_bundle.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "profile_bundle"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Restore the prior manifest and package distribution through a separate reviewed pull request."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "The repository suite collects the nested package tests and passes with the existing URT conformance and governance checks."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "cd packages/urt-artifact-graph && PYTHONPATH=src python3 -BS -m unittest discover -s tests"
+        ],
+        "evidence": "Bind owner declarations, checks, policy, scope and age. Preserve the 18-digit Graph time boundary and reject a lossy input to six-digit URT."
+      }
+    ]
+  }
+}

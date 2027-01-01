@@ -1,10 +1,18 @@
-# URT Artifact Graph 0.7.0.dev1
+# URT Artifact Graph 0.7 development
 
 Read-only diagnostics for missing evidence before a merge, deterministic artifact replay, and optional native advisory decisions. Python 3.11 or newer. The core has no third-party runtime dependencies; real D1 inference uses an explicitly installed, pinned SubLLM contract.
 
 The repository location supplied by the owner is **`uritime/urt`, `packages/urt-artifact-graph`**. The development package has its own version. The [0.6.0 source](https://github.com/uritime/urt/tree/399bacf0e0ccf336a2e371182b22b7c32b16124c/packages/urt-artifact-graph) and [upgrade instructions](UPGRADE-0.6.0.md) remain available for reproducing that release.
 
 [Registry identity checks](REGISTRY.md) consume an explicitly pinned export through Wellmanifest Registry and the existing discovery runtime. They do not register an operation, contact an endpoint or authorize execution.
+
+## Owner PR policies
+
+The local `profile_bundle` module validates a consumer's declaration of checks, age, policy and repository. It does not configure the bundled commands or attest to the publisher. Use `build_bundle([declaration])` to prepare a JSON document. Pin the exact encoded bytes independently, then call `load_bundle(raw, expected_sha256)` or `resolve(state, raw, expected_sha256)`. The [contract tests](tests/test_profile_bundle.py) show the required fields. Only immutable states are accepted.
+
+`urt_instant(value)` checks Graph UTC inputs against the six-digit URT v1 precision boundary. It retains the full original timestamp. Inputs with seven to eighteen fractional digits produce no URT input. A Graph digest and a URT time reference remain separate identifiers.
+
+[Process URI compatibility](URI-COMPATIBILITY.md) and [PR evidence projection](EVIDENCE.md) document separate read-only integration checks. Their source tools live in this repository. A passing fixture does not establish live registration or production readiness.
 
 ## Installed commands
 
@@ -39,7 +47,7 @@ The full laboratory checks pinned POA, Test-POA, Scope and URIProcess schemas. E
 
 ## Qualification and repository integration
 
-In the full release archive:
+The following command applies to the separate 0.6.0 laboratory archive. It cannot qualify changed development sources.
 
 ```sh
 python3 -BS tools/qualify_offline.py --include-standards --include-release
@@ -55,4 +63,4 @@ PYTHONPATH=src python3 -BS -m unittest discover -s tests
 
 From the monorepo root, keep the existing repository test-discovery configuration. Do not replace root `pyproject.toml`, `pytest.ini`, workflows, Validator rules or the root URT version with files from this package.
 
-The update bundle in the full archive contains only public-export changes under `packages/urt-artifact-graph`, with exact before/after hashes and batches of at most 15 files. It first compares the complete 0.5.0 export. A partial first publication or unexpected local change stops application. The tool does not commit, push or merge.
+The 0.6.0 update bundle in that archive contains only public-export changes under `packages/urt-artifact-graph`, with exact before/after hashes and batches of at most 15 files. It first compares the complete 0.5.0 export. A partial first publication or unexpected local change stops application. The tool does not commit, push or merge.
