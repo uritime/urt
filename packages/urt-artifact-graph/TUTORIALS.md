@@ -7,7 +7,7 @@ The CoTutorial recipes of the Integration Kit only read a retained report. They 
 | Producer | Integration Kit 0.1.0, `tools/run.py`. It runs the suites and writes the report. |
 | Report | `qualification.json`, `checks/`, `suites/`, `logs/` and the other evidence files |
 | Semantic check | `urt_artifact_graph.qualification_readback` in this package |
-| Recipe | `urt_artifact_graph/tutorials/integration-kit-v1/`. Recipes 01 to 05 are included with their original bytes; 06 to 10 follow. |
+| Recipe | `urt_artifact_graph/tutorials/integration-kit-v1/`. All ten recipes keep their original bytes. |
 
 ## Check a report
 
@@ -26,7 +26,16 @@ PYTHONPATH=src python3 tools/check_qualification_readback.py \
 
 `urt_artifact_graph.recipes.load_recipes()` returns the bundled recipes by file name. It checks each file against `recipes.lock.json` and the Kit contract, and accepts only local read probes. The recipes keep their original identifiers, such as `urt-integration-kit-01-inventory`.
 
-A recipe reads `checks/NAME.json` in the current directory. Run the semantic check above first, then run `cotutorial verify NAME.cotutorial.md --json` in the report directory. A passing probe only shows that the record is present, also when the record says `FAIL`, `NOT_RUN` or `PARTIAL`.
+A recipe reads `checks/NAME.json` in the current directory. Use an installed CoTutorial CLI for the native check of all ten:
+
+```sh
+PYTHONPATH=src python3 tools/check_native_recipes.py \
+  --directory REPORT --qualification-sha256 SHA256
+```
+
+The tool first runs the semantic check above. It then copies the check records and the bundled recipes to a temporary directory and calls `cotutorial verify` there, so the report stays unchanged. Without the CLI the native result is `NOT_RUN`. A zero exit code is not enough: the output must contain the same recipe, plan, eight steps and eight passed probes.
+
+A passing probe only shows that the record is present, also when the record says `FAIL`, `NOT_RUN` or `PARTIAL`. The recorded results are printed next to the native results.
 
 ## Contract
 

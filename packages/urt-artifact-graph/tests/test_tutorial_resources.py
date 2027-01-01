@@ -17,6 +17,11 @@ class BundledRecipes(unittest.TestCase):
         "03-dependencies": "bbb47db1e86d0d10c45185f3ac98378cda318c03aa7a061e3819e6227a2f252c",
         "04-environment": "7f19d07f491891641e9dc41cdd9a1283ba2d75843ccb2a32dc3464ce57b6b250",
         "05-cache": "7de72a97b8718671046646ccc76cb3acedc522ebb3e9e4d28b8e82cf77aa2866",
+        "06-evidence": "dbd9b4ffcaff4e294581887d43997a8757f5ebd91a1344ac63845140534e3ad7",
+        "07-replay": "cdf7b5882c7f559299af9fbc24c9b1dee25cdf2e8af966dc76093f6232fc117b",
+        "08-qualification": "d8d96ef1611f8c46e76e38f3f44d1b2fb3c439ce364e6578c75816876876b5a6",
+        "09-publication": "d3b40660c0c7dffcd1f90966f43c9a40aed02a5be9f99cb25b08ad0765e6da83",
+        "10-temporal-loop": "6e5ab570ae8b24e92f483734c15f6cebcc23c996fc219ff83edf93181f5e1490",
     }
 
     def copied(self):

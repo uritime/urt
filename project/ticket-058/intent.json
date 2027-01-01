@@ -1,0 +1,106 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-058",
+  "summary": "Bundle the remaining Integration Kit recipes",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-058/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "packages/urt-artifact-graph/TUTORIALS.md",
+    "packages/urt-artifact-graph/pyproject.toml",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/diagnostics.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/recipes.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/06-evidence.cotutorial.md",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/07-replay.cotutorial.md",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/08-qualification.cotutorial.md",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/09-publication.cotutorial.md",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/10-temporal-loop.cotutorial.md",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/recipes.lock.json",
+    "packages/urt-artifact-graph/tests/test_tutorial_native.py",
+    "packages/urt-artifact-graph/tests/test_tutorial_resources.py",
+    "packages/urt-artifact-graph/tools/check_native_recipes.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "be7868b3759e9e67ffa64f09ea7368a77a7f25b9",
+    "outcome": "Bundle the remaining five Integration Kit recipes and check all ten with an installed CoTutorial CLI.",
+    "nonGoals": [
+      "No Registry to URI2Flow or temporal integration run; those need their own profiles.",
+      "No Kit vendor files, wheels, registry entry, scheduler, transport or production change."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 13,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep the original recipe bytes. A separate tool first checks the pinned report, then runs cotutorial verify on copies in a temporary directory. A pure function classifies the output, so that an exit code alone is never PASS and a missing CLI is NOT_RUN.",
+      "components": [
+        {
+          "name": "urt-artifact-graph",
+          "paths": [
+            "packages/urt-artifact-graph/TUTORIALS.md",
+            "packages/urt-artifact-graph/pyproject.toml",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/diagnostics.py",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/recipes.py",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/06-evidence.cotutorial.md",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/07-replay.cotutorial.md",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/08-qualification.cotutorial.md",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/09-publication.cotutorial.md",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/10-temporal-loop.cotutorial.md",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/recipes.lock.json",
+            "packages/urt-artifact-graph/tests/test_tutorial_native.py",
+            "packages/urt-artifact-graph/tests/test_tutorial_resources.py",
+            "packages/urt-artifact-graph/tools/check_native_recipes.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "urt_artifact_graph.recipes.check_native"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert this pull request. No stored report or existing interface changes."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q packages/urt-artifact-graph/tests/test_tutorial_resources.py packages/urt-artifact-graph/tests/test_tutorial_native.py"
+        ],
+        "evidence": "All ten digests match. Empty, foreign, incomplete or executing native output is rejected."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "The repository suite and governance checks pass."
+      }
+    ]
+  }
+}
