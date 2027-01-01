@@ -1,0 +1,96 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-044",
+  "summary": "Release URT 0.3.0",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-044/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "CHANGELOG.md",
+    "MANIFEST.sha256",
+    "README.md",
+    "UPGRADE.md",
+    "VERSION",
+    "docs/MIGRATION.md",
+    "pyproject.toml",
+    "wheelhouse/uritime_urt-0.2.0-py3-none-any.whl",
+    "wheelhouse/uritime_urt-0.3.0-py3-none-any.whl"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "4d112ff01a810f3d053066a6ae2620956ec1f9f0",
+    "outcome": "URT 0.3.0 is a release whose wheel, sources and documentation agree.",
+    "nonGoals": [
+      "Publish to PyPI, tag or deploy",
+      "Change packages/urt-artifact-graph",
+      "Change the URT v1 descriptor format"
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 9,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Build the wheel from the merged sources, give it a new version and remove the older wheel instead of replacing its content.",
+      "components": [
+        {
+          "name": "uritime-urt-release",
+          "paths": [
+            "CHANGELOG.md",
+            "MANIFEST.sha256",
+            "README.md",
+            "UPGRADE.md",
+            "VERSION",
+            "docs/MIGRATION.md",
+            "pyproject.toml",
+            "wheelhouse/uritime_urt-0.2.0-py3-none-any.whl",
+            "wheelhouse/uritime_urt-0.3.0-py3-none-any.whl"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the commit; the 0.2.0 wheel returns with it."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python scripts/package.py --output /tmp/uritime-urt-0.3.0.zip"
+        ],
+        "evidence": "The offline wheel 0.3.0 contains exactly the files of src/uritime_urt and installs without a network."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q"
+        ],
+        "evidence": "State written by the 0.2.0 wheel opens in 0.3.0 with unchanged references."
+      }
+    ]
+  }
+}
