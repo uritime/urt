@@ -8,6 +8,8 @@ The repository location supplied by the owner is **`uritime/urt`, `packages/urt-
 
 [Owner profiles](PROJECT-PROFILES.md) let a consumer bring a pinned PR policy to Graph. The guide includes an executable example and the precision boundary between Graph and URT v1.
 
+[Integration Kit reports](TUTORIALS.md) can be checked for changed bytes and contradictory claims without the Kit directory.
+
 [Process URI compatibility](URI-COMPATIBILITY.md) and [PR evidence projection](EVIDENCE.md) document separate read-only integration checks. Their source tools live in this repository. A passing fixture does not establish live registration or production readiness.
 
 ## Installed commands

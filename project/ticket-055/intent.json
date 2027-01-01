@@ -1,0 +1,98 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-055",
+  "summary": "Check recorded Integration Kit reports",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-055/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "packages/urt-artifact-graph/MANIFEST.in",
+    "packages/urt-artifact-graph/README.md",
+    "packages/urt-artifact-graph/TUTORIALS.md",
+    "packages/urt-artifact-graph/pyproject.toml",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/diagnostics.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/integration-kit-v1.json",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/qualification_readback.py",
+    "packages/urt-artifact-graph/tests/test_qualification_readback.py",
+    "packages/urt-artifact-graph/tools/check_qualification_readback.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "764cbfed64679639a810632b1f92f576db9f92cb",
+    "outcome": "Check a retained Integration Kit report with a read-only Graph reader that does not need the Kit directory.",
+    "nonGoals": [
+      "No recipes, Kit vendor files or wheels are added; the recipes follow in separate tickets.",
+      "No change to the root package, existing PR evidence recipe, owner profiles, registry, workflows or production gate."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 9,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Extract the semantic checks of Integration Kit 0.1.0 into one pure module. The caller supplies the report directory and the digest of qualification.json. Values that the Kit read from its own directory become a pinned contract file.",
+      "components": [
+        {
+          "name": "urt-artifact-graph",
+          "paths": [
+            "packages/urt-artifact-graph/MANIFEST.in",
+            "packages/urt-artifact-graph/README.md",
+            "packages/urt-artifact-graph/TUTORIALS.md",
+            "packages/urt-artifact-graph/pyproject.toml",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/diagnostics.py",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/integration-kit-v1.json",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/qualification_readback.py",
+            "packages/urt-artifact-graph/tests/test_qualification_readback.py",
+            "packages/urt-artifact-graph/tools/check_qualification_readback.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "urt_artifact_graph.qualification_readback.read_qualification"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert this pull request. No stored report or existing interface changes."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q packages/urt-artifact-graph/tests/test_qualification_readback.py"
+        ],
+        "evidence": "Moved reports stay consistent, and each changed evidence file, contradictory claim or ambiguous document is rejected."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "The repository suite, conformance and governance checks pass."
+      }
+    ]
+  }
+}
