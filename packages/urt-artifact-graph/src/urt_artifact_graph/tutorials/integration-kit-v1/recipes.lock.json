@@ -42,6 +42,41 @@
    "sha256": "7de72a97b8718671046646ccc76cb3acedc522ebb3e9e4d28b8e82cf77aa2866",
    "check": "checks/05-cache.json",
    "scope": "The source check is NOT_RUN. Reuse is not qualified."
+  },
+  {
+   "path": "06-evidence.cotutorial.md",
+   "id": "urt-integration-kit-06-evidence",
+   "sha256": "dbd9b4ffcaff4e294581887d43997a8757f5ebd91a1344ac63845140534e3ad7",
+   "check": "checks/06-evidence.json",
+   "scope": "Reads the recorded check of the same name."
+  },
+  {
+   "path": "07-replay.cotutorial.md",
+   "id": "urt-integration-kit-07-replay",
+   "sha256": "cdf7b5882c7f559299af9fbc24c9b1dee25cdf2e8af966dc76093f6232fc117b",
+   "check": "checks/07-replay.json",
+   "scope": "Reads the recorded check of the same name."
+  },
+  {
+   "path": "08-qualification.cotutorial.md",
+   "id": "urt-integration-kit-08-qualification",
+   "sha256": "d8d96ef1611f8c46e76e38f3f44d1b2fb3c439ce364e6578c75816876876b5a6",
+   "check": "checks/08-qualification.json",
+   "scope": "Local supplied components only. Operational qualification is NOT_RUN."
+  },
+  {
+   "path": "09-publication.cotutorial.md",
+   "id": "urt-integration-kit-09-publication",
+   "sha256": "d3b40660c0c7dffcd1f90966f43c9a40aed02a5be9f99cb25b08ad0765e6da83",
+   "check": "checks/09-publication.json",
+   "scope": "The source check is NOT_RUN. No publication is qualified."
+  },
+  {
+   "path": "10-temporal-loop.cotutorial.md",
+   "id": "urt-integration-kit-10-temporal-loop",
+   "sha256": "6e5ab570ae8b24e92f483734c15f6cebcc23c996fc219ff83edf93181f5e1490",
+   "check": "checks/10-temporal-loop.json",
+   "scope": "The source check is at most PARTIAL. The Validator and distributed runtime are NOT_RUN."
   }
  ]
 }
