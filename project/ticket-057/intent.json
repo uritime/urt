@@ -1,0 +1,104 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-057",
+  "summary": "Bundle the first five Integration Kit recipes",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-057/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "packages/urt-artifact-graph/MANIFEST.in",
+    "packages/urt-artifact-graph/TUTORIALS.md",
+    "packages/urt-artifact-graph/pyproject.toml",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/diagnostics.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/recipes.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/01-inventory.cotutorial.md",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/02-identity.cotutorial.md",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/03-dependencies.cotutorial.md",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/04-environment.cotutorial.md",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/05-cache.cotutorial.md",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/recipes.lock.json",
+    "packages/urt-artifact-graph/tests/test_tutorial_resources.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "285b41b8e26a1b7796934b19d659123fb7f46f03",
+    "outcome": "Bundle the first five Integration Kit recipes as read-only package resources with their original bytes.",
+    "nonGoals": [
+      "The other five recipes and the native CoTutorial check follow in a separate ticket.",
+      "No Kit vendor files, wheels, registry entry, scheduler, transport or production change."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 12,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep the recipe bytes and identifiers of Integration Kit 0.1.0. A lock file names source, digest, check record and scope. The reader compares it with the pinned Kit contract and accepts only local read probes.",
+      "components": [
+        {
+          "name": "urt-artifact-graph",
+          "paths": [
+            "packages/urt-artifact-graph/MANIFEST.in",
+            "packages/urt-artifact-graph/TUTORIALS.md",
+            "packages/urt-artifact-graph/pyproject.toml",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/diagnostics.py",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/recipes.py",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/01-inventory.cotutorial.md",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/02-identity.cotutorial.md",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/03-dependencies.cotutorial.md",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/04-environment.cotutorial.md",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/05-cache.cotutorial.md",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/tutorials/integration-kit-v1/recipes.lock.json",
+            "packages/urt-artifact-graph/tests/test_tutorial_resources.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "urt_artifact_graph.recipes.load_recipes"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert this pull request. No stored report or existing interface changes."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q packages/urt-artifact-graph/tests/test_tutorial_resources.py"
+        ],
+        "evidence": "Original digests match. Changed, missing, extra and executing recipes are rejected."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "The repository suite and governance checks pass."
+      }
+    ]
+  }
+}

@@ -2,6 +2,7 @@ include README.md UPGRADE-0.6.0.md pyproject.toml
 include REGISTRY.md URI-COMPATIBILITY.md EVIDENCE.md PROJECT-PROFILES.md PRECISION-BOUNDARY.md TUTORIALS.md pr-evidence.cotutorial.md
 include src/urt_artifact_graph/*.json
 include src/urt_artifact_graph/implementations/summary.mjs
+recursive-include src/urt_artifact_graph/tutorials *.cotutorial.md recipes.lock.json
 recursive-include tests test_*.py
 recursive-include tests assistant_cases.json
 prune .private

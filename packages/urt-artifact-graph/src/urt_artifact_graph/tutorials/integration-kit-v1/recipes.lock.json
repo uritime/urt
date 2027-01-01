@@ -1,0 +1,47 @@
+{
+ "schema": "urt-artifact-graph.recipe-lock/v1",
+ "source": {
+  "name": "urt-integration-kit",
+  "version": "0.1.0",
+  "manifest_sha256": "40fd50f957d9a16b496e7a7cf6675961a70d267be5e59e0883a2e705eddad01e",
+  "directory": "tutorials"
+ },
+ "scope": "Read-only text probes of a retained report. A passing probe is not readiness or acceptance.",
+ "recipes": [
+  {
+   "path": "01-inventory.cotutorial.md",
+   "id": "urt-integration-kit-01-inventory",
+   "sha256": "6f15d90d698fbc03549c5ee89c8c86ab198057b58bd6c9f16951d8ccb7017fe9",
+   "check": "checks/01-inventory.json",
+   "scope": "Reads the recorded check of the same name."
+  },
+  {
+   "path": "02-identity.cotutorial.md",
+   "id": "urt-integration-kit-02-identity",
+   "sha256": "b53c5f16af4ee034f1f48b45d3bb7c5c25eb051066d4d093ced1fcdcfc713df6",
+   "check": "checks/02-identity.json",
+   "scope": "Reads the recorded check of the same name."
+  },
+  {
+   "path": "03-dependencies.cotutorial.md",
+   "id": "urt-integration-kit-03-dependencies",
+   "sha256": "bbb47db1e86d0d10c45185f3ac98378cda318c03aa7a061e3819e6227a2f252c",
+   "check": "checks/03-dependencies.json",
+   "scope": "Reads the recorded pip check only. Registry to URI2Flow compilation has a separate report."
+  },
+  {
+   "path": "04-environment.cotutorial.md",
+   "id": "urt-integration-kit-04-environment",
+   "sha256": "7f19d07f491891641e9dc41cdd9a1283ba2d75843ccb2a32dc3464ce57b6b250",
+   "check": "checks/04-environment.json",
+   "scope": "Reads the recorded check of the same name."
+  },
+  {
+   "path": "05-cache.cotutorial.md",
+   "id": "urt-integration-kit-05-cache",
+   "sha256": "7de72a97b8718671046646ccc76cb3acedc522ebb3e9e4d28b8e82cf77aa2866",
+   "check": "checks/05-cache.json",
+   "scope": "The source check is NOT_RUN. Reuse is not qualified."
+  }
+ ]
+}
