@@ -1,0 +1,86 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-043",
+  "summary": "Prepare the URT 0.3.0 sources for a release",
+  "workstream": "application",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-043/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "scripts/package.py",
+    "src/uritime_urt/__init__.py",
+    "src/uritime_urt/resolution.py",
+    "tests/test_package_release.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "6fe0dc4d9dd8f899710dfb086371e11f30d18613",
+    "outcome": "The version is kept in one place, and a package can no longer contain a wheel built from other sources.",
+    "nonGoals": [
+      "Raise the version or replace the offline wheel; the release ticket does that",
+      "Publish to PyPI, tag or deploy",
+      "Change packages/urt-artifact-graph"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Read the package version from VERSION in a checkout or from the installed metadata, use it as the default resolver version, and compare the wheel with the sources file by file.",
+      "components": [
+        {
+          "name": "uritime-urt",
+          "paths": [
+            "scripts/package.py",
+            "src/uritime_urt/__init__.py",
+            "src/uritime_urt/resolution.py",
+            "tests/test_package_release.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q"
+        ],
+        "evidence": "The sources read their version from VERSION, and resolutions name the version that produced them."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q tests/test_package_release.py"
+        ],
+        "evidence": "Packaging stops when the offline wheel of the version is missing or differs from the sources."
+      }
+    ]
+  }
+}

@@ -1,5 +1,17 @@
 """URT: experimental temporal references and deterministic task materialization."""
-__version__ = "0.2.0"
+from importlib import metadata as _metadata
+from pathlib import Path as _Path
+
+
+def _read_version() -> str:
+    """Prefer the VERSION file of a source checkout over an unrelated installed copy."""
+    root = _Path(__file__).resolve().parents[2]
+    if (root / "src" / __name__).is_dir():
+        return (root / "VERSION").read_text(encoding="utf-8").strip()
+    return _metadata.version("uritime-urt")
+
+
+__version__ = _read_version()
 
 from .clock import Clock, FakeClock, SystemClock
 from .errors import URTError
