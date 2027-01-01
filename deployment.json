@@ -2,19 +2,19 @@
   "$schema": "https://wellmanifest.dev/schemas/deployment/v1",
   "schema": "wellmanifest.deployment/v1",
   "id": "uritime-urt",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "URTime temporal URI profile and calendar runtime with Validator-attested auto-update.",
   "environment": "production",
   "source": {
     "ref": "urt-main",
     "repository": "https://github.com/uritime/urt",
-    "revision": "54b52d90bf6082838d7357b5e859e404e5296263",
-    "artifactDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "revision": "acdff4e15a9d8d920716ca1fad56787f3e18c6af",
+    "artifactDigest": "sha256:2a560806dfade4d4202489cf95cc2a1bc3f75d4741ba0de244a4c9163614eacd",
     "entrypoint": "src/uritime_urt/cli.py"
   },
   "target": {
-    "bindingRef": "fleet:urt-nvidia-212",
-    "bindingDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    "bindingRef": "urt-local-venv-nvidia",
+    "bindingDigest": "sha256:e737ebeeed670b95dd72d15756ece90fb8b3d52c5044542dc2bb669d24f453a4"
   },
   "strategy": {
     "type": "atomic",
@@ -142,7 +142,7 @@
       {
         "nodeRef": "nvidia-212",
         "runtime": "systemd",
-        "bindingRef": "binding:urt"
+        "bindingRef": "urt-local-venv-nvidia"
       }
     ],
     "guards": {

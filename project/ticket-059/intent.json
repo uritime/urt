@@ -1,0 +1,83 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-059",
+  "summary": "Describe the real 0.3.0 artifact and local venv binding in deployment.json",
+  "workstream": "governance",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-059/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".governance/deployment-bindings/**",
+    "deployment.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "8ff348c93b3b0b3e80e52b70d1f6fd87a7e6335a",
+    "targetBranch": "main",
+    "outcome": "deployment.json matches VERSION 0.3.0, source revision acdff4e15a9d8d920716ca1fad56787f3e18c6af, the real uritime-urt 0.3.0 wheel SHA-256, and a local venv binding descriptor describing uritime-urt 0.3.0 and urt-artifact-graph 0.7.0.dev8 separately with its exact SHA-256, removing GOV-RUNTIME-DRIFT-002 and GOV-RUNTIME-DRIFT-003.",
+    "nonGoals": [
+      "Do not change automation.mode, automation.fleetTargets[].runtime, or apply.executor policy.",
+      "Do not deploy, install, or modify .venv-urt or urt-artifact-graph.",
+      "Do not modify .subactor/receipts/bootstrap-adoption.json."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Store the declared local venv target binding under governance-owned .governance/deployment-bindings/urt-local-venv-nvidia.json and point deployment.json at its exact SHA-256 and the verified 0.3.0 core wheel SHA-256.",
+      "components": [
+        {
+          "name": "governance",
+          "paths": [
+            "deployment.json",
+            ".governance/deployment-bindings/urt-local-venv-nvidia.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit to restore the previous deployment.json descriptor."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -c \"import json,hashlib;d=json.load(open('deployment.json'));b=open('.governance/deployment-bindings/'+d['target']['bindingRef']+'.json','rb').read();assert d['version']==open('VERSION').read().strip();assert d['target']['bindingDigest']=='sha256:'+hashlib.sha256(b).hexdigest();assert json.loads(b)['id']==d['target']['bindingRef']\""
+        ],
+        "evidence": "deployment.json version matches VERSION, bindingDigest matches exact bytes of the binding file, and binding id matches bindingRef."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh",
+          "wellman check"
+        ],
+        "evidence": "Governance passes with 0 errors and wellman check reports 0 errors and no GOV-RUNTIME-DRIFT-001/002/003 warnings."
+      }
+    ]
+  }
+}

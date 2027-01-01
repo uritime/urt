@@ -1,0 +1,44 @@
+{
+  "schema": "uritime.urt.local-binding/v1",
+  "id": "urt-local-venv-nvidia",
+  "node": "nvidia",
+  "kind": "python-venv",
+  "path": "$WORKSPACE/uritime/urt/.venv-urt",
+  "interpreter": "CPython 3.13",
+  "distributions": [
+    {
+      "name": "uritime-urt",
+      "version": "0.3.0",
+      "wheel": "wheelhouse/uritime_urt-0.3.0-py3-none-any.whl",
+      "wheelSha256": "sha256:2a560806dfade4d4202489cf95cc2a1bc3f75d4741ba0de244a4c9163614eacd",
+      "sourceRevision": "acdff4e15a9d8d920716ca1fad56787f3e18c6af"
+    },
+    {
+      "name": "urt-artifact-graph",
+      "version": "0.7.0.dev8",
+      "wheelSha256": "sha256:89b1310f6d1e203f1cf5f27a762bd98655fac52011c88230510e3c6c08cc80fd",
+      "sourceRevision": "7dc36e65c53461aeaf9dc0cc54d8c21100db82c8",
+      "note": "Bundled separately from the uritime-urt 0.3.0 core wheel (PR #61)."
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.6",
+      "wheel": "wheelhouse/tzdata-2026.6-py2.py3-none-any.whl",
+      "wheelSha256": "sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec"
+    },
+    {
+      "name": "rfc8785",
+      "version": "0.1.4",
+      "wheel": "wheelhouse/rfc8785-0.1.4-py3-none-any.whl",
+      "wheelSha256": "sha256:520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48"
+    }
+  ],
+  "rollback": {
+    "kind": "archive-restore",
+    "archive": ".subactor/recovery/venv-urt-dev8-20270101/venv-urt-dev4.tar.gz",
+    "archiveSha256": "sha256:e4a836f5c37f7353d8d63a5ecfd2f21698baf7bd3ec09cf8f9126b7291ffff82",
+    "note": "original dev4 wheel not retained; restore via archive"
+  },
+  "contentVerified": false,
+  "note": "bindingDigest covers this declared local venv configuration only, not a remote node attestation."
+}
