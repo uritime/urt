@@ -15,6 +15,16 @@ TOP = {"README.md", "LICENSE", "THIRD-PARTY-NOTICES.md", "CHANGELOG.md", "Makefi
 DIRECTORIES = {"src", "tests", "examples", "docs", "evidence", "evidence-history", "scripts", "wheelhouse"}
 
 
+def wheel_mismatches(wheel: Path, package: Path) -> list[str]:
+    """List package files whose bytes differ between a wheel and its source directory."""
+    with zipfile.ZipFile(wheel) as archive:
+        built = {name.removeprefix(f"{package.name}/"): archive.read(name) for name in archive.namelist()
+                 if name.startswith(f"{package.name}/") and not name.endswith("/")}
+    source = {path.relative_to(package).as_posix(): path.read_bytes() for path in package.rglob("*")
+              if path.is_file() and "__pycache__" not in path.parts}
+    return sorted(name for name in built.keys() | source.keys() if built.get(name) != source.get(name))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT.parent / f"uritime-urt-{VERSION}.zip")
@@ -34,6 +44,11 @@ def main():
     required = [ROOT / "README.md", ROOT / "docs/SPEC.md", ROOT / "evidence/VALIDATION.md"]
     if any(not path.is_file() for path in required) or len(list((ROOT / "wheelhouse").glob("*.whl"))) != 3:
         raise SystemExit("Missing reviewed docs/evidence or the three offline runtime wheels")
+    wheel = ROOT / "wheelhouse" / f"uritime_urt-{VERSION}-py3-none-any.whl"
+    if not wheel.is_file():
+        raise SystemExit(f"Missing the wheel of this version: {wheel.name}")
+    if mismatches := wheel_mismatches(wheel, ROOT / "src" / "uritime_urt"):
+        raise SystemExit(f"{wheel.name} does not match src/uritime_urt: {', '.join(mismatches)}")
     manifest = ROOT / "MANIFEST.sha256"
     manifest.write_text("".join(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(ROOT).as_posix()}\n" for path in files), encoding="utf-8")
     files.append(manifest)

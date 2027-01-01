@@ -6,6 +6,7 @@ import uuid
 from datetime import datetime, time, timedelta
 from typing import Any, Iterable, Mapping
 
+from . import __version__
 from .canonical import digest as jcs_digest
 from .errors import URTError
 from .intents import intent_digest, validate_temporal_intent
@@ -15,6 +16,7 @@ from .references import to_uri
 from .selectors import select_across_sources, select_next_event, select_previous_event
 from .timeutil import UTC, format_instant, parse_duration, parse_instant
 
+DEFAULT_RESOLVER_VERSION = f"uritime-urt-{__version__}"
 _NAMESPACE = uuid.UUID("a3f03d7b-93db-5f1a-8e3c-1c7a52778d99")
 
 
@@ -396,7 +398,7 @@ def resolve_temporal_intent(
     accepted_plans: Mapping[tuple[str, int], dict[str, Any]] | None = None,
     policy_aliases: Mapping[str, Any] | None = None,
     resolved_at: str | None = None,
-    resolver_version: str = "uritime-urt-0.2.0",
+    resolver_version: str = DEFAULT_RESOLVER_VERSION,
     pinned_anchors: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Deterministically resolve a validated TemporalIntent into a TemporalResolution + URT v1 descriptor."""
@@ -508,7 +510,7 @@ def revise_plan_anchor_resolution(
     pinned_anchors: Mapping[str, Mapping[str, Any]] | None = None,
     observed_events: Iterable[dict[str, Any]] = (),
     policy_aliases: Mapping[str, Any] | None = None,
-    resolver_version: str = "uritime-urt-0.2.0",
+    resolver_version: str = DEFAULT_RESOLVER_VERSION,
 ) -> dict[str, Any]:
     """Resolve a new TemporalIntent revision after a planned anchor shift without mutating prior objects."""
     if type(new_revision) is not int or new_revision < 1:
