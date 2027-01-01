@@ -7,7 +7,7 @@ The CoTutorial recipes of the Integration Kit only read a retained report. They 
 | Producer | Integration Kit 0.1.0, `tools/run.py`. It runs the suites and writes the report. |
 | Report | `qualification.json`, `checks/`, `suites/`, `logs/` and the other evidence files |
 | Semantic check | `urt_artifact_graph.qualification_readback` in this package |
-| Recipe | Ten `*.cotutorial.md` files of the Kit. They are not part of this package yet. |
+| Recipe | `urt_artifact_graph/tutorials/integration-kit-v1/`. Recipes 01 to 05 are included with their original bytes; 06 to 10 follow. |
 
 ## Check a report
 
@@ -21,6 +21,12 @@ PYTHONPATH=src python3 tools/check_qualification_readback.py \
 `CONSISTENT` means that the pinned report, its evidence files, suite receipts, check records and recipe copies agree. The output keeps the original results, revisions and times. A `FAIL`, `NOT_RUN` or `PARTIAL` result in a consistent report stays as recorded.
 
 `REJECTED` lists stable codes and returns no recorded results. Examples are `qualification-pin-mismatch`, `evidence-file-changed:NAME` and `gate-conflict:NAME`.
+
+## Recipes
+
+`urt_artifact_graph.recipes.load_recipes()` returns the bundled recipes by file name. It checks each file against `recipes.lock.json` and the Kit contract, and accepts only local read probes. The recipes keep their original identifiers, such as `urt-integration-kit-01-inventory`.
+
+A recipe reads `checks/NAME.json` in the current directory. Run the semantic check above first, then run `cotutorial verify NAME.cotutorial.md --json` in the report directory. A passing probe only shows that the record is present, also when the record says `FAIL`, `NOT_RUN` or `PARTIAL`.
 
 ## Contract
 
