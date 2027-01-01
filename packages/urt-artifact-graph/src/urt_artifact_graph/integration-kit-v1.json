@@ -1,0 +1,170 @@
+{
+ "schema": "urt-artifact-graph.qualification-contract/v1",
+ "kit_version": "0.1.0",
+ "manifest_sha256": "40fd50f957d9a16b496e7a7cf6675961a70d267be5e59e0883a2e705eddad01e",
+ "requirements_lock_sha256": "22a297d1b557a2340862ddac2eea520df71316df3d35d947a47d6b00298f803f",
+ "distributions": {
+  "annotated-doc": "0.0.7",
+  "annotated-types": "0.9.0",
+  "anyio": "4.17.0",
+  "attrs": "26.2.0",
+  "certifi": "2026.11.20",
+  "fastapi": "0.170.9",
+  "h11": "0.16.0",
+  "httpcore": "1.0.9",
+  "httpx": "0.29.0",
+  "idna": "3.22",
+  "iniconfig": "2.3.1",
+  "jsonschema": "4.26.0",
+  "jsonschema-specifications": "2025.9.1",
+  "markdown-it-py": "4.4.0",
+  "mdurl": "0.1.2",
+  "opentelemetry-api": "1.46.2",
+  "packaging": "26.4",
+  "pluggy": "1.7.0",
+  "pydantic": "2.14.4",
+  "pydantic_core": "2.50.5",
+  "Pygments": "2.21.1",
+  "pytest": "9.0.2",
+  "PyYAML": "6.0.3",
+  "referencing": "0.37.0",
+  "rfc8785": "0.1.4",
+  "rich": "15.0.0",
+  "rpds-py": "2026.12.2",
+  "setuptools": "84.2.1",
+  "shellingham": "1.5.4",
+  "starlette": "1.11.2",
+  "typer": "0.35.0",
+  "typing_extensions": "4.16.0",
+  "typing-inspection": "0.4.5",
+  "tzdata": "2026.6",
+  "uri2flow": "0.1.9",
+  "uri2ops": "0.5.12",
+  "uri2pact": "0.1.2",
+  "uri3": "0.5.9",
+  "uribus": "0.3.1",
+  "urireactor": "0.1.0.dev0",
+  "uritime-urt": "0.3.0",
+  "uritime-urtlog": "0.4.3",
+  "urt-artifact-graph": "0.7.0.dev1",
+  "wellmanifest-registry": "0.3.0",
+  "wheel": "0.48.0"
+ },
+ "inputs": {
+  "status": "PASS",
+  "source_files_verified": 1752,
+  "wheel_files_verified": 45,
+  "sources": [
+   {
+    "repository": "uritime/urt",
+    "revision": "34db66457d2e4fa8e967329de203bdb435ecc1b4",
+    "exported_files": 463,
+    "upstream_modified": false
+   },
+   {
+    "repository": "uritime/urtlog",
+    "revision": "3e4f11ba38341eb6ac3466de12d3537b55e708d6",
+    "exported_files": 279,
+    "upstream_modified": false
+   },
+   {
+    "repository": "uritime/urireactor",
+    "revision": "06065781d195604284a7d4f422cb6d4d4b6f1510",
+    "exported_files": 101,
+    "upstream_modified": false
+   },
+   {
+    "repository": "wellmanifest/conversation-protocol",
+    "revision": "389a0591bc2566dca435798cb8d8f4ab7de56a5b",
+    "exported_files": 44,
+    "upstream_modified": false
+   },
+   {
+    "repository": "uritime/uribus",
+    "revision": "3cf02e9e964bce6a049826583c7bf1e00064b2bb",
+    "exported_files": 82,
+    "upstream_modified": false
+   },
+   {
+    "repository": "wellmanifest/registry",
+    "revision": "a5cfec736f2a488af89913850cb56588621a62d5",
+    "exported_files": 80,
+    "upstream_modified": false
+   },
+   {
+    "repository": "tellmesh/uri2flow",
+    "revision": "48efc37ae41ea27f961212f03cab30f1dc16d1df",
+    "exported_files": 55,
+    "upstream_modified": false
+   },
+   {
+    "repository": "tellmesh/uri3",
+    "revision": "ba749ea230524f4a6f2419a82384a338b8a1804b",
+    "exported_files": 399,
+    "upstream_modified": false
+   },
+   {
+    "repository": "tellmesh/uri2ops",
+    "revision": "75b3bd0eb23d2d5787f99536fd0286f8fe39efc7",
+    "exported_files": 247,
+    "upstream_modified": false
+   },
+   {
+    "repository": "cotutorial/cotutorial",
+    "revision": "b6fe2de4286ce3a6d0b30a8e5c0b61e13451838f",
+    "exported_files": 2,
+    "upstream_modified": false
+   }
+  ],
+  "lock_files": [
+   {
+    "path": "locks/urt-source.json",
+    "sha256": "dee99d74145f816fcd866a9165aa3bf9c9736bf09b53d8768186fe4d8cc9bc64"
+   },
+   {
+    "path": "locks/dependency-sources.json",
+    "sha256": "61663a30771580291a54536ed0616d1433f39b2dbe7b68c1a110778606cb728a"
+   },
+   {
+    "path": "locks/extra-sources.json",
+    "sha256": "6c7f076cf1f32849a203ebbb1c401c8d5d0fba7a23f53e8a8fb0dcf1d89b77ca"
+   },
+   {
+    "path": "locks/cotutorial-parser.json",
+    "sha256": "7342dffa220a733e6004d86224b69c343f78d652b2881b496f72ebe55cd2af0c"
+   },
+   {
+    "path": "locks/python-wheels.json",
+    "sha256": "311fea17b005c02b11861f027a164a6388f991766e6911b87c55b04d0e0fe245"
+   }
+  ],
+  "mismatches": [],
+  "integrity_is_not_publisher_authentication": true
+ },
+ "harness_files": {
+  "profiles/registry-flow-example/fixtures/README.md": "f4ad8481020c6f835c4e01f4098d255600760e4f25ebb1746c5fe160c7874d99",
+  "profiles/registry-flow-example/fixtures/profile.json": "97ae0626d9b0f5d6463b1477b4f1cc6af79117ba71f811b4c5316e4b93ced68b",
+  "profiles/registry-flow-example/fixtures/project.registry.policy": "40ad305458b8df6d59e1a9cddd6b76d24c0a9233df6b15bd821366d1ce3eb40f",
+  "profiles/registry-flow-example/fixtures/sources/components.json": "099e2b6c80152b635546c84503aea6b30dbd3ab57e742539801212bbadac393b",
+  "profiles/registry-flow-example/fixtures/sources/evidence.json": "f8ec714519aa9a48219020824be8ad6534772d3759bf0dc4d7aeb46277061ff5",
+  "tests/test_registry_flow_integration.py": "ec5c15c4ea9bc527c71917f8ded265c0e6c54d7d660c607d20d9cee3109e64cb",
+  "tests/test_temporal_integration.py": "b6a1739193e3051b8a2e178eb1a97a6bfb7a82a96d486c39e6f46c70a29fc4bd",
+  "tests/test_tutorial_recipes.py": "c58f688031456e428ba16459192cabfa32ad756e59aaa0245dd7e5d3d8ee1ad7",
+  "tools/build_wheels.py": "a8d19e618c3712279a4c06ade6b494648fa4cda735b4db00b60ff600f91bff81",
+  "tools/docker_qualify.py": "0c04dd0b0076652cf2acc1dc9ce5a370e54eebf38f919102d0d55f4b3f1f2bab",
+  "tools/project_reuse.py": "a0091541a8959cd919304e0cf8be892e2c91e0bd31523b82f0c441a5298670ab",
+  "tools/qualification.py": "3d7c3196e3f70a7fc8248ba4f824df6f892f039d3925a657cb92cca8136215df",
+  "tools/run.py": "ca946085d0e13af3a76dccdb513e8b040d74041c1e67b6596cd76a6b39e0ba4b",
+  "tools/unittest_runner.py": "1c80c93ad8e017c21b3ebfaf60463ef4033ae276139786b8f25f68760d85f249",
+  "tutorials/01-inventory.cotutorial.md": "6f15d90d698fbc03549c5ee89c8c86ab198057b58bd6c9f16951d8ccb7017fe9",
+  "tutorials/02-identity.cotutorial.md": "b53c5f16af4ee034f1f48b45d3bb7c5c25eb051066d4d093ced1fcdcfc713df6",
+  "tutorials/03-dependencies.cotutorial.md": "bbb47db1e86d0d10c45185f3ac98378cda318c03aa7a061e3819e6227a2f252c",
+  "tutorials/04-environment.cotutorial.md": "7f19d07f491891641e9dc41cdd9a1283ba2d75843ccb2a32dc3464ce57b6b250",
+  "tutorials/05-cache.cotutorial.md": "7de72a97b8718671046646ccc76cb3acedc522ebb3e9e4d28b8e82cf77aa2866",
+  "tutorials/06-evidence.cotutorial.md": "dbd9b4ffcaff4e294581887d43997a8757f5ebd91a1344ac63845140534e3ad7",
+  "tutorials/07-replay.cotutorial.md": "cdf7b5882c7f559299af9fbc24c9b1dee25cdf2e8af966dc76093f6232fc117b",
+  "tutorials/08-qualification.cotutorial.md": "d8d96ef1611f8c46e76e38f3f44d1b2fb3c439ce364e6578c75816876876b5a6",
+  "tutorials/09-publication.cotutorial.md": "d3b40660c0c7dffcd1f90966f43c9a40aed02a5be9f99cb25b08ad0765e6da83",
+  "tutorials/10-temporal-loop.cotutorial.md": "6e5ab570ae8b24e92f483734c15f6cebcc23c996fc219ff83edf93181f5e1490"
+ }
+}

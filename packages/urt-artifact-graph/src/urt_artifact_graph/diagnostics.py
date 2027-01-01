@@ -504,7 +504,7 @@ def cases_report():
     files = {"src/urt_artifact_graph/" + name: sha256(fixed(HERE / name)).hexdigest() for name in names}
     gaps = Counter((c["diagnosis"]["first_gap"] or {}).get("stage", "none") for c in cases)
     classes = Counter(c["diagnosis"]["source_class"] or "invalid-trace" for c in cases)
-    return dict(GATE, schema="urt-artifact-graph.diagnostics-report/v1", version="0.7.0.dev5",
+    return dict(GATE, schema="urt-artifact-graph.diagnostics-report/v1", version="0.7.0.dev6",
                 status="PASS" if failures == 0 else "FAIL", stages=list(STAGES),
                 summary=dict(cases=len(cases), expectation_failures=failures,
                              first_gap_counts=dict(sorted(gaps.items())), source_classes=dict(sorted(classes.items()))),
