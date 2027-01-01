@@ -1,0 +1,4044 @@
+{
+  "schema": "urt-artifact-graph.diagnostic-cases/v1",
+  "version": "0.6.0",
+  "scope": "New fixtures, not a reconstruction of unavailable 76/59-test suites. Historical PR metadata records no deployment or runner attestation.",
+  "cases": [
+    {
+      "id": "synthetic-complete",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {},
+      "expected_first_gap": null,
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "missing-ticket",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "ticket": []
+      },
+      "expected_first_gap": {
+        "stage": "ticket",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "not-run-ticket",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "ticket": [
+          {
+            "stage": "ticket",
+            "event_id": "synthetic-ticket-1",
+            "state": "NOT_RUN",
+            "event_at": null,
+            "observed_at": "2027-01-01T13:00:00.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {},
+            "details": {}
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "ticket",
+        "state": "NOT_RUN",
+        "reason": "explicit-not-run"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "missing-queue",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "queue": []
+      },
+      "expected_first_gap": {
+        "stage": "queue",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "not-run-queue",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "queue": [
+          {
+            "stage": "queue",
+            "event_id": "synthetic-queue-1",
+            "state": "NOT_RUN",
+            "event_at": null,
+            "observed_at": "2027-01-01T13:00:01.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {},
+            "details": {
+              "ticket_state": "open",
+              "route_present": true,
+              "retry_pending": false,
+              "attempts": 1
+            }
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "queue",
+        "state": "NOT_RUN",
+        "reason": "explicit-not-run"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "missing-decision",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "decision": []
+      },
+      "expected_first_gap": {
+        "stage": "decision",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "not-run-decision",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "decision": [
+          {
+            "stage": "decision",
+            "event_id": "synthetic-decision-1",
+            "state": "NOT_RUN",
+            "event_at": null,
+            "observed_at": "2027-01-01T13:00:02.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+            },
+            "details": {}
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "decision",
+        "state": "NOT_RUN",
+        "reason": "explicit-not-run"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "missing-runner",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": []
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "not-run-runner",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "NOT_RUN",
+            "event_at": null,
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "NOT_RUN",
+        "reason": "explicit-not-run"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "missing-checks",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "checks": []
+      },
+      "expected_first_gap": {
+        "stage": "checks",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "not-run-checks",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "checks": [
+          {
+            "stage": "checks",
+            "event_id": "synthetic-checks-1",
+            "state": "NOT_RUN",
+            "event_at": null,
+            "observed_at": "2027-01-01T13:00:04.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "checks": [
+                {
+                  "name": "ci-loop",
+                  "state": "PASS"
+                },
+                {
+                  "name": "notify",
+                  "state": "PASS"
+                },
+                {
+                  "name": "freshness",
+                  "state": "PASS"
+                },
+                {
+                  "name": "governance / remote lifecycle",
+                  "state": "PASS"
+                },
+                {
+                  "name": "governance / enforce",
+                  "state": "PASS"
+                },
+                {
+                  "name": "test (3.10)",
+                  "state": "PASS"
+                },
+                {
+                  "name": "test (3.13)",
+                  "state": "PASS"
+                },
+                {
+                  "name": "onedev/local-verify",
+                  "state": "PASS"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "checks",
+        "state": "NOT_RUN",
+        "reason": "explicit-not-run"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "missing-validator",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "validator": []
+      },
+      "expected_first_gap": {
+        "stage": "validator",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "not-run-validator",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "validator": [
+          {
+            "stage": "validator",
+            "event_id": "synthetic-validator-1",
+            "state": "NOT_RUN",
+            "event_at": null,
+            "observed_at": "2027-01-01T13:00:05.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "actor": "synthetic-reviewer",
+              "producer": "synthetic-runner"
+            }
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "validator",
+        "state": "NOT_RUN",
+        "reason": "explicit-not-run"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "missing-merge",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "merge": []
+      },
+      "expected_first_gap": {
+        "stage": "merge",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "not-run-merge",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "merge": [
+          {
+            "stage": "merge",
+            "event_id": "synthetic-merge-1",
+            "state": "NOT_RUN",
+            "event_at": null,
+            "observed_at": "2027-01-01T13:00:06.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {},
+            "details": {
+              "merge_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "merge",
+        "state": "NOT_RUN",
+        "reason": "explicit-not-run"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "missing-receipt",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "receipt": []
+      },
+      "expected_first_gap": {
+        "stage": "receipt",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "not-run-receipt",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "receipt": [
+          {
+            "stage": "receipt",
+            "event_id": "synthetic-receipt-1",
+            "state": "NOT_RUN",
+            "event_at": null,
+            "observed_at": "2027-01-01T13:00:07.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "artifact_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+            }
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "receipt",
+        "state": "NOT_RUN",
+        "reason": "explicit-not-run"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "changed-base",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "0000000000000000000000000000000000000000",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "CONFLICT",
+        "reason": "subject-mismatch"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "changed-head",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "checks": [
+          {
+            "stage": "checks",
+            "event_id": "synthetic-checks-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:04.000000001Z",
+            "observed_at": "2027-01-01T13:00:04.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "0000000000000000000000000000000000000000"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "checks": [
+                {
+                  "name": "ci-loop",
+                  "state": "PASS"
+                },
+                {
+                  "name": "notify",
+                  "state": "PASS"
+                },
+                {
+                  "name": "freshness",
+                  "state": "PASS"
+                },
+                {
+                  "name": "governance / remote lifecycle",
+                  "state": "PASS"
+                },
+                {
+                  "name": "governance / enforce",
+                  "state": "PASS"
+                },
+                {
+                  "name": "test (3.10)",
+                  "state": "PASS"
+                },
+                {
+                  "name": "test (3.13)",
+                  "state": "PASS"
+                },
+                {
+                  "name": "onedev/local-verify",
+                  "state": "PASS"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "checks",
+        "state": "CONFLICT",
+        "reason": "subject-mismatch"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "foreign-repository",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "validator": [
+          {
+            "stage": "validator",
+            "event_id": "synthetic-validator-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:05.000000001Z",
+            "observed_at": "2027-01-01T13:00:05.100000001Z",
+            "subject": {
+              "repository": "example/foreign",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "actor": "synthetic-reviewer",
+              "producer": "synthetic-runner"
+            }
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "validator",
+        "state": "CONFLICT",
+        "reason": "subject-mismatch"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "tested-tree-conflict",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "0000000000000000000000000000000000000000",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "CONFLICT",
+        "reason": "tested-tree-conflict"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "policy-drift",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "decision": [
+          {
+            "stage": "decision",
+            "event_id": "synthetic-decision-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:02.000000001Z",
+            "observed_at": "2027-01-01T13:00:02.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "policy_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "details": {}
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "decision",
+        "state": "CONFLICT",
+        "reason": "policy-drift"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "environment-drift",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "CONFLICT",
+        "reason": "environment-drift"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "missing-environment-binding",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "UNKNOWN",
+        "reason": "binding-unavailable"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "late-observation",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:10.000000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "UNKNOWN",
+        "reason": "not-observed-by-cutoff"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "observation-at-cutoff",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:10Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": null,
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "stale-evidence",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:00:00Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "UNKNOWN",
+        "reason": "stale-evidence"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "reimport-does-not-renew",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:00:00Z",
+            "observed_at": "2027-01-01T11:00:01Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          },
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:00:00Z",
+            "observed_at": "2027-01-01T13:00:09Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "UNKNOWN",
+        "reason": "stale-evidence"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "event-after-observation",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:04Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "CONFLICT",
+        "reason": "invalid-chronology"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "identical-reimport",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          },
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:08Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": null,
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "competing-stage-evidence",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          },
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "FAILED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "CONFLICT",
+        "reason": "competing-stage-evidence"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "unknown-effect",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              },
+              "effect": "unknown"
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "UNKNOWN",
+        "reason": "unknown-effect"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "terminal-ticket-retry",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "queue": [
+          {
+            "stage": "queue",
+            "event_id": "synthetic-queue-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:01.000000001Z",
+            "observed_at": "2027-01-01T13:00:01.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {},
+            "details": {
+              "ticket_state": "done",
+              "route_present": false,
+              "retry_pending": true,
+              "attempts": 40
+            }
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "queue",
+        "state": "BLOCKED",
+        "reason": "terminal-ticket-retry"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "active-ticket-route-missing",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "queue": [
+          {
+            "stage": "queue",
+            "event_id": "synthetic-queue-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:01.000000001Z",
+            "observed_at": "2027-01-01T13:00:01.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {},
+            "details": {
+              "ticket_state": "open",
+              "route_present": false,
+              "retry_pending": false,
+              "attempts": 1
+            }
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "queue",
+        "state": "BLOCKED",
+        "reason": "active-ticket-route-missing"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "retired-terminal-queue",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "queue": [
+          {
+            "stage": "queue",
+            "event_id": "synthetic-queue-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:01.000000001Z",
+            "observed_at": "2027-01-01T13:00:01.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {},
+            "details": {
+              "ticket_state": "done",
+              "route_present": false,
+              "retry_pending": false,
+              "attempts": 40
+            }
+          }
+        ]
+      },
+      "expected_first_gap": null,
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "component-identity-drift",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:other-editor",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "CONFLICT",
+        "reason": "component-identity-drift"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "component-revision-drift",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "0000000000000000000000000000000000000000",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "CONFLICT",
+        "reason": "component-revision-drift"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "component-version-drift",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-2"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "CONFLICT",
+        "reason": "component-version-drift"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "installed-revision-mismatch",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "0000000000000000000000000000000000000000",
+                  "version": "fixture-1"
+                }
+              },
+              "component_scope": "installed"
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "CONFLICT",
+        "reason": "installed-revision-mismatch"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "component-evidence-incomplete",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "UNKNOWN",
+        "reason": "component-evidence-incomplete"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "unavailable-profile",
+      "template": "synthetic-complete",
+      "overrides": {
+        "profile_state": "urn:demo:profile:missing:v:1:sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "stage_overrides": {},
+      "expected_first_gap": {
+        "stage": "decision",
+        "state": "CONFLICT",
+        "reason": "profile-unavailable"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "cross-project-profile",
+      "template": "synthetic-complete",
+      "overrides": {
+        "profile_state": "urn:demo:urt-artifact-graph:project-profile:cotutorial:cotutorial:v:1:sha256:c930f1f5a34321e4e272ecbc7ea931cc9a341e789e2e142fcff86b297be841ed"
+      },
+      "stage_overrides": {},
+      "expected_first_gap": {
+        "stage": "decision",
+        "state": "CONFLICT",
+        "reason": "cross-project-profile"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "missing-required-check",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "checks": [
+          {
+            "stage": "checks",
+            "event_id": "synthetic-checks-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:04.000000001Z",
+            "observed_at": "2027-01-01T13:00:04.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "checks": [
+                {
+                  "name": "ci-loop",
+                  "state": "PASS"
+                },
+                {
+                  "name": "notify",
+                  "state": "PASS"
+                },
+                {
+                  "name": "freshness",
+                  "state": "PASS"
+                },
+                {
+                  "name": "governance / remote lifecycle",
+                  "state": "PASS"
+                },
+                {
+                  "name": "governance / enforce",
+                  "state": "PASS"
+                },
+                {
+                  "name": "test (3.10)",
+                  "state": "PASS"
+                },
+                {
+                  "name": "test (3.13)",
+                  "state": "PASS"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "checks",
+        "state": "CONFLICT",
+        "reason": "required-checks-conflict"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "duplicate-required-check",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "checks": [
+          {
+            "stage": "checks",
+            "event_id": "synthetic-checks-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:04.000000001Z",
+            "observed_at": "2027-01-01T13:00:04.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "checks": [
+                {
+                  "name": "ci-loop",
+                  "state": "PASS"
+                },
+                {
+                  "name": "notify",
+                  "state": "PASS"
+                },
+                {
+                  "name": "freshness",
+                  "state": "PASS"
+                },
+                {
+                  "name": "governance / remote lifecycle",
+                  "state": "PASS"
+                },
+                {
+                  "name": "governance / enforce",
+                  "state": "PASS"
+                },
+                {
+                  "name": "test (3.10)",
+                  "state": "PASS"
+                },
+                {
+                  "name": "test (3.13)",
+                  "state": "PASS"
+                },
+                {
+                  "name": "onedev/local-verify",
+                  "state": "PASS"
+                },
+                {
+                  "name": "ci-loop",
+                  "state": "PASS"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "checks",
+        "state": "CONFLICT",
+        "reason": "required-checks-conflict"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "failed-required-check",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "checks": [
+          {
+            "stage": "checks",
+            "event_id": "synthetic-checks-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:04.000000001Z",
+            "observed_at": "2027-01-01T13:00:04.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "checks": [
+                {
+                  "name": "ci-loop",
+                  "state": "FAIL"
+                },
+                {
+                  "name": "notify",
+                  "state": "PASS"
+                },
+                {
+                  "name": "freshness",
+                  "state": "PASS"
+                },
+                {
+                  "name": "governance / remote lifecycle",
+                  "state": "PASS"
+                },
+                {
+                  "name": "governance / enforce",
+                  "state": "PASS"
+                },
+                {
+                  "name": "test (3.10)",
+                  "state": "PASS"
+                },
+                {
+                  "name": "test (3.13)",
+                  "state": "PASS"
+                },
+                {
+                  "name": "onedev/local-verify",
+                  "state": "PASS"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "checks",
+        "state": "FAILED",
+        "reason": "failed-required-check"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "unknown-required-check",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "checks": [
+          {
+            "stage": "checks",
+            "event_id": "synthetic-checks-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:04.000000001Z",
+            "observed_at": "2027-01-01T13:00:04.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "checks": [
+                {
+                  "name": "ci-loop",
+                  "state": "UNKNOWN"
+                },
+                {
+                  "name": "notify",
+                  "state": "PASS"
+                },
+                {
+                  "name": "freshness",
+                  "state": "PASS"
+                },
+                {
+                  "name": "governance / remote lifecycle",
+                  "state": "PASS"
+                },
+                {
+                  "name": "governance / enforce",
+                  "state": "PASS"
+                },
+                {
+                  "name": "test (3.10)",
+                  "state": "PASS"
+                },
+                {
+                  "name": "test (3.13)",
+                  "state": "PASS"
+                },
+                {
+                  "name": "onedev/local-verify",
+                  "state": "PASS"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "checks",
+        "state": "UNKNOWN",
+        "reason": "required-checks-missing"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "explicit-check-not-run",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "checks": [
+          {
+            "stage": "checks",
+            "event_id": "synthetic-checks-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:04.000000001Z",
+            "observed_at": "2027-01-01T13:00:04.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "checks": [
+                {
+                  "name": "ci-loop",
+                  "state": "NOT_RUN"
+                },
+                {
+                  "name": "notify",
+                  "state": "PASS"
+                },
+                {
+                  "name": "freshness",
+                  "state": "PASS"
+                },
+                {
+                  "name": "governance / remote lifecycle",
+                  "state": "PASS"
+                },
+                {
+                  "name": "governance / enforce",
+                  "state": "PASS"
+                },
+                {
+                  "name": "test (3.10)",
+                  "state": "PASS"
+                },
+                {
+                  "name": "test (3.13)",
+                  "state": "PASS"
+                },
+                {
+                  "name": "onedev/local-verify",
+                  "state": "PASS"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "checks",
+        "state": "NOT_RUN",
+        "reason": "explicit-check-not-run"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "same-producer-and-validator",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "validator": [
+          {
+            "stage": "validator",
+            "event_id": "synthetic-validator-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:05.000000001Z",
+            "observed_at": "2027-01-01T13:00:05.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "actor": "synthetic-runner",
+              "producer": "synthetic-runner"
+            }
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "validator",
+        "state": "CONFLICT",
+        "reason": "validator-identity-conflict"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "merge-commit-missing",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "merge": [
+          {
+            "stage": "merge",
+            "event_id": "synthetic-merge-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:06.000000001Z",
+            "observed_at": "2027-01-01T13:00:06.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {},
+            "details": {}
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "merge",
+        "state": "UNKNOWN",
+        "reason": "merge-commit-missing"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "receipt-artifact-missing",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "receipt": [
+          {
+            "stage": "receipt",
+            "event_id": "synthetic-receipt-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:07.000000001Z",
+            "observed_at": "2027-01-01T13:00:07.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {}
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "receipt",
+        "state": "UNKNOWN",
+        "reason": "receipt-artifact-missing"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "reported-runner-failure",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "FAILED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "FAILED",
+        "reason": "reported-failure"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "reported-decision-block",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "decision": [
+          {
+            "stage": "decision",
+            "event_id": "synthetic-decision-1",
+            "state": "BLOCKED",
+            "event_at": "2027-01-01T13:00:02.000000001Z",
+            "observed_at": "2027-01-01T13:00:02.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+            },
+            "details": {}
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "decision",
+        "state": "BLOCKED",
+        "reason": "reported-block"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "unresolved-source-reference",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "missing-source"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "UNKNOWN",
+        "reason": "unresolved-source-reference"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "incorrect-authority-flags",
+      "template": "synthetic-complete",
+      "overrides": {
+        "execution_allowed": true
+      },
+      "stage_overrides": {},
+      "expected_first_gap": {
+        "stage": "ticket",
+        "state": "CONFLICT",
+        "reason": "authority-request-ignored"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "attempt-mismatch",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "different-attempt",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:02.500000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "runner",
+        "state": "CONFLICT",
+        "reason": "attempt-mismatch"
+      },
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "missing-runner-duration",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": null,
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "inverted-runner-duration",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:03.050000001Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": null,
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "nanosecond-runner-window",
+      "template": "synthetic-complete",
+      "overrides": {},
+      "stage_overrides": {
+        "runner": [
+          {
+            "stage": "runner",
+            "event_id": "synthetic-runner-1",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T13:00:03.000000001Z",
+            "observed_at": "2027-01-01T13:00:03.100000001Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "attempt_id": "synthetic-attempt-1",
+            "evidence_refs": [
+              "synthetic:diagnostic-fixtures"
+            ],
+            "binding": {
+              "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+              "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            },
+            "details": {
+              "component": {
+                "expected": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                },
+                "observed": {
+                  "identity": "urn:demo:component:runner",
+                  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "version": "fixture-1"
+                }
+              }
+            },
+            "started_at": "2027-01-01T13:00:03Z",
+            "finished_at": "2027-01-01T13:00:03.000000001Z"
+          }
+        ]
+      },
+      "expected_first_gap": null,
+      "source_ids": [
+        "synthetic:diagnostic-fixtures"
+      ]
+    },
+    {
+      "id": "historical-semcod-planfile-810",
+      "trace": {
+        "schema": "urt-artifact-graph.diagnostic-trace/v1",
+        "id": "historical-semcod-planfile-810",
+        "source_class": "public-metadata",
+        "subject": {
+          "repository": "semcod/planfile",
+          "pr": 810,
+          "base": "bcde84a93618ab76a77b587befb6cc583fd295bb",
+          "head": "fe9ce96a98c1826bd210ee78d62a84c21c4c2bf9"
+        },
+        "binding": {
+          "tested_tree": null,
+          "policy_sha256": null,
+          "environment_sha256": null
+        },
+        "as_of": "2027-01-01T13:38:57Z",
+        "max_age_seconds": 86400,
+        "attempt_id": null,
+        "profile_state": null,
+        "stages": [
+          {
+            "stage": "ticket",
+            "event_id": "github-pr:semcod/planfile:810:ticket",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T10:57:52Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 810,
+              "base": "bcde84a93618ab76a77b587befb6cc583fd295bb",
+              "head": "fe9ce96a98c1826bd210ee78d62a84c21c4c2bf9"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:semcod/planfile:810"
+            ],
+            "binding": {},
+            "details": {}
+          },
+          {
+            "stage": "merge",
+            "event_id": "github-pr:semcod/planfile:810:merge",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:05:06Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 810,
+              "base": "bcde84a93618ab76a77b587befb6cc583fd295bb",
+              "head": "fe9ce96a98c1826bd210ee78d62a84c21c4c2bf9"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:semcod/planfile:810"
+            ],
+            "binding": {},
+            "details": {
+              "merge_commit": "15828bab207ac38e9c260f7203ec2851e9f24142"
+            }
+          }
+        ],
+        "duration_requests": [
+          {
+            "id": "pr-created-to-merged",
+            "start": {
+              "stage": "ticket",
+              "field": "event_at"
+            },
+            "end": {
+              "stage": "merge",
+              "field": "event_at"
+            },
+            "meaning": "GitHub PR creation to merged timestamp; not queue, runner, receipt or deployment duration"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "queue",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "github-pr:semcod/planfile:810"
+      ]
+    },
+    {
+      "id": "historical-semcod-planfile-812",
+      "trace": {
+        "schema": "urt-artifact-graph.diagnostic-trace/v1",
+        "id": "historical-semcod-planfile-812",
+        "source_class": "public-metadata",
+        "subject": {
+          "repository": "semcod/planfile",
+          "pr": 812,
+          "base": "15828bab207ac38e9c260f7203ec2851e9f24142",
+          "head": "40681e3ea4172f3572238f429622530dff302471"
+        },
+        "binding": {
+          "tested_tree": null,
+          "policy_sha256": null,
+          "environment_sha256": null
+        },
+        "as_of": "2027-01-01T13:38:57Z",
+        "max_age_seconds": 86400,
+        "attempt_id": null,
+        "profile_state": null,
+        "stages": [
+          {
+            "stage": "ticket",
+            "event_id": "github-pr:semcod/planfile:812:ticket",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:13:14Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 812,
+              "base": "15828bab207ac38e9c260f7203ec2851e9f24142",
+              "head": "40681e3ea4172f3572238f429622530dff302471"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:semcod/planfile:812"
+            ],
+            "binding": {},
+            "details": {}
+          },
+          {
+            "stage": "merge",
+            "event_id": "github-pr:semcod/planfile:812:merge",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:26:58Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 812,
+              "base": "15828bab207ac38e9c260f7203ec2851e9f24142",
+              "head": "40681e3ea4172f3572238f429622530dff302471"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:semcod/planfile:812"
+            ],
+            "binding": {},
+            "details": {
+              "merge_commit": "efadb60933e4ea3fa4ef106df962a65e0b421b61"
+            }
+          }
+        ],
+        "duration_requests": [
+          {
+            "id": "pr-created-to-merged",
+            "start": {
+              "stage": "ticket",
+              "field": "event_at"
+            },
+            "end": {
+              "stage": "merge",
+              "field": "event_at"
+            },
+            "meaning": "GitHub PR creation to merged timestamp; not queue, runner, receipt or deployment duration"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "queue",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "github-pr:semcod/planfile:812"
+      ]
+    },
+    {
+      "id": "historical-semcod-planfile-813",
+      "trace": {
+        "schema": "urt-artifact-graph.diagnostic-trace/v1",
+        "id": "historical-semcod-planfile-813",
+        "source_class": "public-metadata",
+        "subject": {
+          "repository": "semcod/planfile",
+          "pr": 813,
+          "base": "efadb60933e4ea3fa4ef106df962a65e0b421b61",
+          "head": "031d264379066beb0003180e8f2cfde0cacb40c2"
+        },
+        "binding": {
+          "tested_tree": null,
+          "policy_sha256": null,
+          "environment_sha256": null
+        },
+        "as_of": "2027-01-01T13:38:57Z",
+        "max_age_seconds": 86400,
+        "attempt_id": null,
+        "profile_state": null,
+        "stages": [
+          {
+            "stage": "ticket",
+            "event_id": "github-pr:semcod/planfile:813:ticket",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:22:59Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 813,
+              "base": "efadb60933e4ea3fa4ef106df962a65e0b421b61",
+              "head": "031d264379066beb0003180e8f2cfde0cacb40c2"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:semcod/planfile:813"
+            ],
+            "binding": {},
+            "details": {}
+          },
+          {
+            "stage": "merge",
+            "event_id": "github-pr:semcod/planfile:813:merge",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:41:37Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 813,
+              "base": "efadb60933e4ea3fa4ef106df962a65e0b421b61",
+              "head": "031d264379066beb0003180e8f2cfde0cacb40c2"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:semcod/planfile:813"
+            ],
+            "binding": {},
+            "details": {
+              "merge_commit": "9ce72a6c67946f17845eed09d451a35041cdc2ac"
+            }
+          }
+        ],
+        "duration_requests": [
+          {
+            "id": "pr-created-to-merged",
+            "start": {
+              "stage": "ticket",
+              "field": "event_at"
+            },
+            "end": {
+              "stage": "merge",
+              "field": "event_at"
+            },
+            "meaning": "GitHub PR creation to merged timestamp; not queue, runner, receipt or deployment duration"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "queue",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "github-pr:semcod/planfile:813"
+      ]
+    },
+    {
+      "id": "historical-semcod-planfile-814",
+      "trace": {
+        "schema": "urt-artifact-graph.diagnostic-trace/v1",
+        "id": "historical-semcod-planfile-814",
+        "source_class": "public-metadata",
+        "subject": {
+          "repository": "semcod/planfile",
+          "pr": 814,
+          "base": "9ce72a6c67946f17845eed09d451a35041cdc2ac",
+          "head": "c02cf5002f40b977f45eace025d816c0dedfdad9"
+        },
+        "binding": {
+          "tested_tree": null,
+          "policy_sha256": null,
+          "environment_sha256": null
+        },
+        "as_of": "2027-01-01T13:38:57Z",
+        "max_age_seconds": 86400,
+        "attempt_id": null,
+        "profile_state": null,
+        "stages": [
+          {
+            "stage": "ticket",
+            "event_id": "github-pr:semcod/planfile:814:ticket",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:26:00Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 814,
+              "base": "9ce72a6c67946f17845eed09d451a35041cdc2ac",
+              "head": "c02cf5002f40b977f45eace025d816c0dedfdad9"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:semcod/planfile:814"
+            ],
+            "binding": {},
+            "details": {}
+          },
+          {
+            "stage": "merge",
+            "event_id": "github-pr:semcod/planfile:814:merge",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:53:47Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 814,
+              "base": "9ce72a6c67946f17845eed09d451a35041cdc2ac",
+              "head": "c02cf5002f40b977f45eace025d816c0dedfdad9"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:semcod/planfile:814"
+            ],
+            "binding": {},
+            "details": {
+              "merge_commit": "77c37c81c0ac03a09faa941e254c0361753ae103"
+            }
+          }
+        ],
+        "duration_requests": [
+          {
+            "id": "pr-created-to-merged",
+            "start": {
+              "stage": "ticket",
+              "field": "event_at"
+            },
+            "end": {
+              "stage": "merge",
+              "field": "event_at"
+            },
+            "meaning": "GitHub PR creation to merged timestamp; not queue, runner, receipt or deployment duration"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "queue",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "github-pr:semcod/planfile:814"
+      ]
+    },
+    {
+      "id": "historical-semcod-planfile-819",
+      "trace": {
+        "schema": "urt-artifact-graph.diagnostic-trace/v1",
+        "id": "historical-semcod-planfile-819",
+        "source_class": "public-metadata",
+        "subject": {
+          "repository": "semcod/planfile",
+          "pr": 819,
+          "base": "77c37c81c0ac03a09faa941e254c0361753ae103",
+          "head": "1cbb27a8390659f978a9aae25acfc91126238e59"
+        },
+        "binding": {
+          "tested_tree": null,
+          "policy_sha256": null,
+          "environment_sha256": null
+        },
+        "as_of": "2027-01-01T13:38:57Z",
+        "max_age_seconds": 86400,
+        "attempt_id": null,
+        "profile_state": null,
+        "stages": [
+          {
+            "stage": "ticket",
+            "event_id": "github-pr:semcod/planfile:819:ticket",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:58:59Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 819,
+              "base": "77c37c81c0ac03a09faa941e254c0361753ae103",
+              "head": "1cbb27a8390659f978a9aae25acfc91126238e59"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:semcod/planfile:819"
+            ],
+            "binding": {},
+            "details": {}
+          },
+          {
+            "stage": "merge",
+            "event_id": "github-pr:semcod/planfile:819:merge",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T12:06:32Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 819,
+              "base": "77c37c81c0ac03a09faa941e254c0361753ae103",
+              "head": "1cbb27a8390659f978a9aae25acfc91126238e59"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:semcod/planfile:819"
+            ],
+            "binding": {},
+            "details": {
+              "merge_commit": "ad99cd8f8eb0e61ec1b0373e64e4e6fc82d37747"
+            }
+          }
+        ],
+        "duration_requests": [
+          {
+            "id": "pr-created-to-merged",
+            "start": {
+              "stage": "ticket",
+              "field": "event_at"
+            },
+            "end": {
+              "stage": "merge",
+              "field": "event_at"
+            },
+            "meaning": "GitHub PR creation to merged timestamp; not queue, runner, receipt or deployment duration"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "queue",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "github-pr:semcod/planfile:819"
+      ]
+    },
+    {
+      "id": "historical-cotutorial-cotutorial-460",
+      "trace": {
+        "schema": "urt-artifact-graph.diagnostic-trace/v1",
+        "id": "historical-cotutorial-cotutorial-460",
+        "source_class": "public-metadata",
+        "subject": {
+          "repository": "cotutorial/cotutorial",
+          "pr": 460,
+          "base": "2d00c8883a456ed3889371121027fb95116d9572",
+          "head": "0b004d54d7ca27945f241fc16455cbfdebe2fef3"
+        },
+        "binding": {
+          "tested_tree": null,
+          "policy_sha256": null,
+          "environment_sha256": null
+        },
+        "as_of": "2027-01-01T13:38:57Z",
+        "max_age_seconds": 86400,
+        "attempt_id": null,
+        "profile_state": null,
+        "stages": [
+          {
+            "stage": "ticket",
+            "event_id": "github-pr:cotutorial/cotutorial:460:ticket",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:21:38Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "cotutorial/cotutorial",
+              "pr": 460,
+              "base": "2d00c8883a456ed3889371121027fb95116d9572",
+              "head": "0b004d54d7ca27945f241fc16455cbfdebe2fef3"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:cotutorial/cotutorial:460"
+            ],
+            "binding": {},
+            "details": {}
+          },
+          {
+            "stage": "merge",
+            "event_id": "github-pr:cotutorial/cotutorial:460:merge",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:35:23Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "cotutorial/cotutorial",
+              "pr": 460,
+              "base": "2d00c8883a456ed3889371121027fb95116d9572",
+              "head": "0b004d54d7ca27945f241fc16455cbfdebe2fef3"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:cotutorial/cotutorial:460"
+            ],
+            "binding": {},
+            "details": {
+              "merge_commit": "ed26d317dfba3077f591984f7eaf4692696dc17b"
+            }
+          }
+        ],
+        "duration_requests": [
+          {
+            "id": "pr-created-to-merged",
+            "start": {
+              "stage": "ticket",
+              "field": "event_at"
+            },
+            "end": {
+              "stage": "merge",
+              "field": "event_at"
+            },
+            "meaning": "GitHub PR creation to merged timestamp; not queue, runner, receipt or deployment duration"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "queue",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "github-pr:cotutorial/cotutorial:460"
+      ]
+    },
+    {
+      "id": "historical-wellmanifest-new-project-899",
+      "trace": {
+        "schema": "urt-artifact-graph.diagnostic-trace/v1",
+        "id": "historical-wellmanifest-new-project-899",
+        "source_class": "public-metadata",
+        "subject": {
+          "repository": "wellmanifest/new-project",
+          "pr": 899,
+          "base": "b29554389ba633e16f59b988178a98a5dcc9c2ff",
+          "head": "09fe00b1435f0b545cce5215663a1ae42bd8933b"
+        },
+        "binding": {
+          "tested_tree": null,
+          "policy_sha256": null,
+          "environment_sha256": null
+        },
+        "as_of": "2027-01-01T13:38:57Z",
+        "max_age_seconds": 86400,
+        "attempt_id": null,
+        "profile_state": null,
+        "stages": [
+          {
+            "stage": "ticket",
+            "event_id": "github-pr:wellmanifest/new-project:899:ticket",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T09:39:21Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "wellmanifest/new-project",
+              "pr": 899,
+              "base": "b29554389ba633e16f59b988178a98a5dcc9c2ff",
+              "head": "09fe00b1435f0b545cce5215663a1ae42bd8933b"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:wellmanifest/new-project:899"
+            ],
+            "binding": {},
+            "details": {}
+          },
+          {
+            "stage": "merge",
+            "event_id": "github-pr:wellmanifest/new-project:899:merge",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T09:48:07Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "wellmanifest/new-project",
+              "pr": 899,
+              "base": "b29554389ba633e16f59b988178a98a5dcc9c2ff",
+              "head": "09fe00b1435f0b545cce5215663a1ae42bd8933b"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:wellmanifest/new-project:899"
+            ],
+            "binding": {},
+            "details": {
+              "merge_commit": "9a318c5f4c2447f34452bf018129de1a903add06"
+            }
+          }
+        ],
+        "duration_requests": [
+          {
+            "id": "pr-created-to-merged",
+            "start": {
+              "stage": "ticket",
+              "field": "event_at"
+            },
+            "end": {
+              "stage": "merge",
+              "field": "event_at"
+            },
+            "meaning": "GitHub PR creation to merged timestamp; not queue, runner, receipt or deployment duration"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "queue",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "github-pr:wellmanifest/new-project:899"
+      ]
+    },
+    {
+      "id": "historical-uritime-uribus-77",
+      "trace": {
+        "schema": "urt-artifact-graph.diagnostic-trace/v1",
+        "id": "historical-uritime-uribus-77",
+        "source_class": "public-metadata",
+        "subject": {
+          "repository": "uritime/uribus",
+          "pr": 77,
+          "base": "9dbb44c0cf601b2e4f2ebad1d5adf921aabcd7a0",
+          "head": "eefa7dea2df0b11568454b37575880f2db026ed7"
+        },
+        "binding": {
+          "tested_tree": null,
+          "policy_sha256": null,
+          "environment_sha256": null
+        },
+        "as_of": "2027-01-01T13:38:57Z",
+        "max_age_seconds": 86400,
+        "attempt_id": null,
+        "profile_state": null,
+        "stages": [
+          {
+            "stage": "ticket",
+            "event_id": "github-pr:uritime/uribus:77:ticket",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:20:49Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "uritime/uribus",
+              "pr": 77,
+              "base": "9dbb44c0cf601b2e4f2ebad1d5adf921aabcd7a0",
+              "head": "eefa7dea2df0b11568454b37575880f2db026ed7"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:uritime/uribus:77"
+            ],
+            "binding": {},
+            "details": {}
+          },
+          {
+            "stage": "merge",
+            "event_id": "github-pr:uritime/uribus:77:merge",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:22:21Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "uritime/uribus",
+              "pr": 77,
+              "base": "9dbb44c0cf601b2e4f2ebad1d5adf921aabcd7a0",
+              "head": "eefa7dea2df0b11568454b37575880f2db026ed7"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:uritime/uribus:77"
+            ],
+            "binding": {},
+            "details": {
+              "merge_commit": "3cf02e9e964bce6a049826583c7bf1e00064b2bb"
+            }
+          }
+        ],
+        "duration_requests": [
+          {
+            "id": "pr-created-to-merged",
+            "start": {
+              "stage": "ticket",
+              "field": "event_at"
+            },
+            "end": {
+              "stage": "merge",
+              "field": "event_at"
+            },
+            "meaning": "GitHub PR creation to merged timestamp; not queue, runner, receipt or deployment duration"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "queue",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "github-pr:uritime/uribus:77"
+      ]
+    },
+    {
+      "id": "historical-uritime-urtlog-367",
+      "trace": {
+        "schema": "urt-artifact-graph.diagnostic-trace/v1",
+        "id": "historical-uritime-urtlog-367",
+        "source_class": "public-metadata",
+        "subject": {
+          "repository": "uritime/urtlog",
+          "pr": 367,
+          "base": "20da9a3afcdeacc48a3edb16d59df447e7a9ce38",
+          "head": "77370e7ee41297d7c19fb33a4c6935b47bbfa5a7"
+        },
+        "binding": {
+          "tested_tree": null,
+          "policy_sha256": null,
+          "environment_sha256": null
+        },
+        "as_of": "2027-01-01T13:38:57Z",
+        "max_age_seconds": 86400,
+        "attempt_id": null,
+        "profile_state": null,
+        "stages": [
+          {
+            "stage": "ticket",
+            "event_id": "github-pr:uritime/urtlog:367:ticket",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:31:03Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "uritime/urtlog",
+              "pr": 367,
+              "base": "20da9a3afcdeacc48a3edb16d59df447e7a9ce38",
+              "head": "77370e7ee41297d7c19fb33a4c6935b47bbfa5a7"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:uritime/urtlog:367"
+            ],
+            "binding": {},
+            "details": {}
+          },
+          {
+            "stage": "merge",
+            "event_id": "github-pr:uritime/urtlog:367:merge",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:39:26Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "uritime/urtlog",
+              "pr": 367,
+              "base": "20da9a3afcdeacc48a3edb16d59df447e7a9ce38",
+              "head": "77370e7ee41297d7c19fb33a4c6935b47bbfa5a7"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:uritime/urtlog:367"
+            ],
+            "binding": {},
+            "details": {
+              "merge_commit": "3e4f11ba38341eb6ac3466de12d3537b55e708d6"
+            }
+          }
+        ],
+        "duration_requests": [
+          {
+            "id": "pr-created-to-merged",
+            "start": {
+              "stage": "ticket",
+              "field": "event_at"
+            },
+            "end": {
+              "stage": "merge",
+              "field": "event_at"
+            },
+            "meaning": "GitHub PR creation to merged timestamp; not queue, runner, receipt or deployment duration"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "queue",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "github-pr:uritime/urtlog:367"
+      ]
+    },
+    {
+      "id": "historical-wellmanifest-wellman-297",
+      "trace": {
+        "schema": "urt-artifact-graph.diagnostic-trace/v1",
+        "id": "historical-wellmanifest-wellman-297",
+        "source_class": "public-metadata",
+        "subject": {
+          "repository": "wellmanifest/wellman",
+          "pr": 297,
+          "base": "a7a75c60c4ebb3b66bbc480043d671cc3ce983d7",
+          "head": "17ccbdba9050138020d99dd2c87ed4a6a1af683c"
+        },
+        "binding": {
+          "tested_tree": null,
+          "policy_sha256": null,
+          "environment_sha256": null
+        },
+        "as_of": "2027-01-01T13:38:57Z",
+        "max_age_seconds": 86400,
+        "attempt_id": null,
+        "profile_state": null,
+        "stages": [
+          {
+            "stage": "ticket",
+            "event_id": "github-pr:wellmanifest/wellman:297:ticket",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T12:01:59Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "wellmanifest/wellman",
+              "pr": 297,
+              "base": "a7a75c60c4ebb3b66bbc480043d671cc3ce983d7",
+              "head": "17ccbdba9050138020d99dd2c87ed4a6a1af683c"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:wellmanifest/wellman:297"
+            ],
+            "binding": {},
+            "details": {}
+          },
+          {
+            "stage": "merge",
+            "event_id": "github-pr:wellmanifest/wellman:297:merge",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T12:11:03Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "wellmanifest/wellman",
+              "pr": 297,
+              "base": "a7a75c60c4ebb3b66bbc480043d671cc3ce983d7",
+              "head": "17ccbdba9050138020d99dd2c87ed4a6a1af683c"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:wellmanifest/wellman:297"
+            ],
+            "binding": {},
+            "details": {
+              "merge_commit": "1f4913267b0e74fbafba1361f16d48a9e7a52333"
+            }
+          }
+        ],
+        "duration_requests": [
+          {
+            "id": "pr-created-to-merged",
+            "start": {
+              "stage": "ticket",
+              "field": "event_at"
+            },
+            "end": {
+              "stage": "merge",
+              "field": "event_at"
+            },
+            "meaning": "GitHub PR creation to merged timestamp; not queue, runner, receipt or deployment duration"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "queue",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "github-pr:wellmanifest/wellman:297"
+      ]
+    },
+    {
+      "id": "historical-semcod-koru-859",
+      "trace": {
+        "schema": "urt-artifact-graph.diagnostic-trace/v1",
+        "id": "historical-semcod-koru-859",
+        "source_class": "public-metadata",
+        "subject": {
+          "repository": "semcod/koru",
+          "pr": 859,
+          "base": "fce319d075d87196e0e12a3f2504dfe2310654a0",
+          "head": "5feb9e072bf93aaf1d092467ea6eeb68907096ea"
+        },
+        "binding": {
+          "tested_tree": null,
+          "policy_sha256": null,
+          "environment_sha256": null
+        },
+        "as_of": "2027-01-01T13:38:57Z",
+        "max_age_seconds": 86400,
+        "attempt_id": null,
+        "profile_state": null,
+        "stages": [
+          {
+            "stage": "ticket",
+            "event_id": "github-pr:semcod/koru:859:ticket",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:17:09Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "semcod/koru",
+              "pr": 859,
+              "base": "fce319d075d87196e0e12a3f2504dfe2310654a0",
+              "head": "5feb9e072bf93aaf1d092467ea6eeb68907096ea"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:semcod/koru:859"
+            ],
+            "binding": {},
+            "details": {}
+          },
+          {
+            "stage": "merge",
+            "event_id": "github-pr:semcod/koru:859:merge",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:18:50Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "semcod/koru",
+              "pr": 859,
+              "base": "fce319d075d87196e0e12a3f2504dfe2310654a0",
+              "head": "5feb9e072bf93aaf1d092467ea6eeb68907096ea"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:semcod/koru:859"
+            ],
+            "binding": {},
+            "details": {
+              "merge_commit": "ebf87d4c83d8638ca4fd6f8bebb48b2ffa71f4ec"
+            }
+          }
+        ],
+        "duration_requests": [
+          {
+            "id": "pr-created-to-merged",
+            "start": {
+              "stage": "ticket",
+              "field": "event_at"
+            },
+            "end": {
+              "stage": "merge",
+              "field": "event_at"
+            },
+            "meaning": "GitHub PR creation to merged timestamp; not queue, runner, receipt or deployment duration"
+          }
+        ]
+      },
+      "expected_first_gap": {
+        "stage": "queue",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "github-pr:semcod/koru:859"
+      ]
+    },
+    {
+      "id": "owner-reported-installed-planfile",
+      "trace": {
+        "schema": "urt-artifact-graph.diagnostic-trace/v1",
+        "id": "owner-reported-installed-planfile",
+        "source_class": "owner-reported",
+        "subject": {
+          "repository": "semcod/planfile",
+          "pr": 813,
+          "base": "efadb60933e4ea3fa4ef106df962a65e0b421b61",
+          "head": "031d264379066beb0003180e8f2cfde0cacb40c2"
+        },
+        "binding": {
+          "tested_tree": null,
+          "policy_sha256": null,
+          "environment_sha256": null
+        },
+        "as_of": "2027-01-01T13:38:57Z",
+        "max_age_seconds": 86400,
+        "attempt_id": null,
+        "profile_state": null,
+        "stages": [
+          {
+            "stage": "ticket",
+            "event_id": "github-pr:semcod/planfile:813:ticket",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:22:59Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 813,
+              "base": "efadb60933e4ea3fa4ef106df962a65e0b421b61",
+              "head": "031d264379066beb0003180e8f2cfde0cacb40c2"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:semcod/planfile:813"
+            ],
+            "binding": {},
+            "details": {}
+          },
+          {
+            "stage": "merge",
+            "event_id": "github-pr:semcod/planfile:813:merge",
+            "state": "COMPLETED",
+            "event_at": "2027-01-01T11:41:37Z",
+            "observed_at": "2027-01-01T13:38:57Z",
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 813,
+              "base": "efadb60933e4ea3fa4ef106df962a65e0b421b61",
+              "head": "031d264379066beb0003180e8f2cfde0cacb40c2"
+            },
+            "attempt_id": null,
+            "evidence_refs": [
+              "github-pr:semcod/planfile:813"
+            ],
+            "binding": {},
+            "details": {
+              "merge_commit": "9ce72a6c67946f17845eed09d451a35041cdc2ac"
+            }
+          }
+        ],
+        "duration_requests": [],
+        "reported_claims": {
+          "installed_short_revision": "9ce72a6",
+          "reported_version": "0.1.138",
+          "other_version": "0.1.132"
+        }
+      },
+      "expected_first_gap": {
+        "stage": "queue",
+        "state": "UNKNOWN",
+        "reason": "missing-stage-evidence"
+      },
+      "source_ids": [
+        "github-pr:semcod/planfile:813",
+        "owner:installed-planfile"
+      ]
+    }
+  ],
+  "templates": {
+    "synthetic-complete": {
+      "schema": "urt-artifact-graph.diagnostic-trace/v1",
+      "source_class": "synthetic",
+      "subject": {
+        "repository": "semcod/planfile",
+        "pr": 801,
+        "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+        "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+      },
+      "binding": {
+        "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+        "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      },
+      "as_of": "2027-01-01T13:00:10Z",
+      "max_age_seconds": 3600,
+      "attempt_id": "synthetic-attempt-1",
+      "profile_state": "urn:demo:urt-artifact-graph:project-profile:semcod:planfile:v:1:sha256:6412a299af17a4bd05a23181b87b625e72da83137e66f09b9a90d788288464fb",
+      "stages": [
+        {
+          "stage": "ticket",
+          "event_id": "synthetic-ticket-1",
+          "state": "COMPLETED",
+          "event_at": "2027-01-01T13:00:00.000000001Z",
+          "observed_at": "2027-01-01T13:00:00.100000001Z",
+          "subject": {
+            "repository": "semcod/planfile",
+            "pr": 801,
+            "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+            "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+          },
+          "attempt_id": "synthetic-attempt-1",
+          "evidence_refs": [
+            "synthetic:diagnostic-fixtures"
+          ],
+          "binding": {},
+          "details": {}
+        },
+        {
+          "stage": "queue",
+          "event_id": "synthetic-queue-1",
+          "state": "COMPLETED",
+          "event_at": "2027-01-01T13:00:01.000000001Z",
+          "observed_at": "2027-01-01T13:00:01.100000001Z",
+          "subject": {
+            "repository": "semcod/planfile",
+            "pr": 801,
+            "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+            "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+          },
+          "attempt_id": "synthetic-attempt-1",
+          "evidence_refs": [
+            "synthetic:diagnostic-fixtures"
+          ],
+          "binding": {},
+          "details": {
+            "ticket_state": "open",
+            "route_present": true,
+            "retry_pending": false,
+            "attempts": 1
+          }
+        },
+        {
+          "stage": "decision",
+          "event_id": "synthetic-decision-1",
+          "state": "COMPLETED",
+          "event_at": "2027-01-01T13:00:02.000000001Z",
+          "observed_at": "2027-01-01T13:00:02.100000001Z",
+          "subject": {
+            "repository": "semcod/planfile",
+            "pr": 801,
+            "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+            "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+          },
+          "attempt_id": "synthetic-attempt-1",
+          "evidence_refs": [
+            "synthetic:diagnostic-fixtures"
+          ],
+          "binding": {
+            "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "details": {}
+        },
+        {
+          "stage": "runner",
+          "event_id": "synthetic-runner-1",
+          "state": "COMPLETED",
+          "event_at": "2027-01-01T13:00:03.000000001Z",
+          "observed_at": "2027-01-01T13:00:03.100000001Z",
+          "subject": {
+            "repository": "semcod/planfile",
+            "pr": 801,
+            "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+            "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+          },
+          "attempt_id": "synthetic-attempt-1",
+          "evidence_refs": [
+            "synthetic:diagnostic-fixtures"
+          ],
+          "binding": {
+            "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+            "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          },
+          "details": {
+            "component": {
+              "expected": {
+                "identity": "urn:demo:component:runner",
+                "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "version": "fixture-1"
+              },
+              "observed": {
+                "identity": "urn:demo:component:runner",
+                "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "version": "fixture-1"
+              }
+            }
+          },
+          "started_at": "2027-01-01T13:00:02.500000001Z",
+          "finished_at": "2027-01-01T13:00:03.000000001Z"
+        },
+        {
+          "stage": "checks",
+          "event_id": "synthetic-checks-1",
+          "state": "COMPLETED",
+          "event_at": "2027-01-01T13:00:04.000000001Z",
+          "observed_at": "2027-01-01T13:00:04.100000001Z",
+          "subject": {
+            "repository": "semcod/planfile",
+            "pr": 801,
+            "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+            "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+          },
+          "attempt_id": "synthetic-attempt-1",
+          "evidence_refs": [
+            "synthetic:diagnostic-fixtures"
+          ],
+          "binding": {
+            "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+            "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          },
+          "details": {
+            "checks": [
+              {
+                "name": "ci-loop",
+                "state": "PASS"
+              },
+              {
+                "name": "notify",
+                "state": "PASS"
+              },
+              {
+                "name": "freshness",
+                "state": "PASS"
+              },
+              {
+                "name": "governance / remote lifecycle",
+                "state": "PASS"
+              },
+              {
+                "name": "governance / enforce",
+                "state": "PASS"
+              },
+              {
+                "name": "test (3.10)",
+                "state": "PASS"
+              },
+              {
+                "name": "test (3.13)",
+                "state": "PASS"
+              },
+              {
+                "name": "onedev/local-verify",
+                "state": "PASS"
+              }
+            ]
+          }
+        },
+        {
+          "stage": "validator",
+          "event_id": "synthetic-validator-1",
+          "state": "COMPLETED",
+          "event_at": "2027-01-01T13:00:05.000000001Z",
+          "observed_at": "2027-01-01T13:00:05.100000001Z",
+          "subject": {
+            "repository": "semcod/planfile",
+            "pr": 801,
+            "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+            "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+          },
+          "attempt_id": "synthetic-attempt-1",
+          "evidence_refs": [
+            "synthetic:diagnostic-fixtures"
+          ],
+          "binding": {
+            "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+            "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          },
+          "details": {
+            "actor": "synthetic-reviewer",
+            "producer": "synthetic-runner"
+          }
+        },
+        {
+          "stage": "merge",
+          "event_id": "synthetic-merge-1",
+          "state": "COMPLETED",
+          "event_at": "2027-01-01T13:00:06.000000001Z",
+          "observed_at": "2027-01-01T13:00:06.100000001Z",
+          "subject": {
+            "repository": "semcod/planfile",
+            "pr": 801,
+            "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+            "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+          },
+          "attempt_id": "synthetic-attempt-1",
+          "evidence_refs": [
+            "synthetic:diagnostic-fixtures"
+          ],
+          "binding": {},
+          "details": {
+            "merge_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        {
+          "stage": "receipt",
+          "event_id": "synthetic-receipt-1",
+          "state": "COMPLETED",
+          "event_at": "2027-01-01T13:00:07.000000001Z",
+          "observed_at": "2027-01-01T13:00:07.100000001Z",
+          "subject": {
+            "repository": "semcod/planfile",
+            "pr": 801,
+            "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+            "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+          },
+          "attempt_id": "synthetic-attempt-1",
+          "evidence_refs": [
+            "synthetic:diagnostic-fixtures"
+          ],
+          "binding": {
+            "tested_tree": "cccccccccccccccccccccccccccccccccccccccc",
+            "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "environment_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          },
+          "details": {
+            "artifact_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          }
+        }
+      ],
+      "duration_requests": [
+        {
+          "id": "runner-window",
+          "start": {
+            "stage": "runner",
+            "field": "started_at"
+          },
+          "end": {
+            "stage": "runner",
+            "field": "finished_at"
+          },
+          "meaning": "Explicit synthetic runner endpoints only"
+        },
+        {
+          "id": "ticket-to-receipt",
+          "start": {
+            "stage": "ticket",
+            "field": "event_at"
+          },
+          "end": {
+            "stage": "receipt",
+            "field": "event_at"
+          },
+          "meaning": "Synthetic observation interval, not production latency"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,358 @@
+{
+  "schema": "urt-artifact-graph.diagnostic-sources/v1",
+  "captured_at": "2027-01-01T13:38:57Z",
+  "scope": "Selected primary GitHub PR metadata and separately classified author/owner claims; merge is not deployment.",
+  "sources": [
+    {
+      "id": "github-pr:semcod/planfile:810",
+      "kind": "github-pr-metadata",
+      "url": "https://github.com/semcod/planfile/pull/810",
+      "observed_at": "2027-01-01T13:38:57Z",
+      "retrieval": "GitHub connector get_pr_info; no code or runner execution",
+      "subject": {
+        "repository": "semcod/planfile",
+        "pr": 810,
+        "base": "bcde84a93618ab76a77b587befb6cc583fd295bb",
+        "head": "fe9ce96a98c1826bd210ee78d62a84c21c4c2bf9"
+      },
+      "title": "fix(sync): match trailing managed description section on terminal projection (ticket-531)",
+      "github_state": "closed",
+      "merged": true,
+      "merge_commit": "15828bab207ac38e9c260f7203ec2851e9f24142",
+      "timestamps": {
+        "created_at": "2027-01-01T10:57:52Z",
+        "updated_at": "2027-01-01T11:05:08Z",
+        "closed_at": "2027-01-01T11:05:06Z",
+        "merged_at": "2027-01-01T11:05:06Z"
+      },
+      "author_reported": {
+        "summary": "The PR author describes terminal projection conflicts caused by a trailing managed description section.",
+        "verification": "AUTHOR_REPORTED_NOT_REEXECUTED",
+        "body_sha256": "9f10713b081db1ccc1b4c3d95c5fca3a387903e6a74c4d1255e62aa7fa6741de"
+      },
+      "deployment_status": "NOT_ESTABLISHED",
+      "independent_execution_attestation": "NOT_AVAILABLE"
+    },
+    {
+      "id": "github-pr:semcod/planfile:812",
+      "kind": "github-pr-metadata",
+      "url": "https://github.com/semcod/planfile/pull/812",
+      "observed_at": "2027-01-01T13:38:57Z",
+      "retrieval": "GitHub connector get_pr_info; no code or runner execution",
+      "subject": {
+        "repository": "semcod/planfile",
+        "pr": 812,
+        "base": "15828bab207ac38e9c260f7203ec2851e9f24142",
+        "head": "40681e3ea4172f3572238f429622530dff302471"
+      },
+      "title": "Accept the read-back of an issue after a repeated own identity was removed (ticket-532)",
+      "github_state": "closed",
+      "merged": true,
+      "merge_commit": "efadb60933e4ea3fa4ef106df962a65e0b421b61",
+      "timestamps": {
+        "created_at": "2027-01-01T11:13:14Z",
+        "updated_at": "2027-01-01T11:27:01Z",
+        "closed_at": "2027-01-01T11:26:58Z",
+        "merged_at": "2027-01-01T11:26:58Z"
+      },
+      "author_reported": {
+        "summary": "The PR author describes read-back mismatch after removal of a repeated ticket identity and mentions package 0.1.138.",
+        "verification": "AUTHOR_REPORTED_NOT_REEXECUTED",
+        "body_sha256": "e21a0adacedeaf75f06bfc7c0ed32bb94d7161065df73d45bedc9e69fb9966da"
+      },
+      "deployment_status": "NOT_ESTABLISHED",
+      "independent_execution_attestation": "NOT_AVAILABLE"
+    },
+    {
+      "id": "github-pr:semcod/planfile:813",
+      "kind": "github-pr-metadata",
+      "url": "https://github.com/semcod/planfile/pull/813",
+      "observed_at": "2027-01-01T13:38:57Z",
+      "retrieval": "GitHub connector get_pr_info; no code or runner execution",
+      "subject": {
+        "repository": "semcod/planfile",
+        "pr": 813,
+        "base": "efadb60933e4ea3fa4ef106df962a65e0b421b61",
+        "head": "031d264379066beb0003180e8f2cfde0cacb40c2"
+      },
+      "title": "fix(sync): fail the scheduled workspace run only for hard alerts (ticket-533)",
+      "github_state": "closed",
+      "merged": true,
+      "merge_commit": "9ce72a6c67946f17845eed09d451a35041cdc2ac",
+      "timestamps": {
+        "created_at": "2027-01-01T11:22:59Z",
+        "updated_at": "2027-01-01T11:41:39Z",
+        "closed_at": "2027-01-01T11:41:37Z",
+        "merged_at": "2027-01-01T11:41:37Z"
+      },
+      "author_reported": {
+        "summary": "The PR author reports 145 scheduled-service alarms in 12 hours from held or transient alerts; deployment remains separate.",
+        "verification": "AUTHOR_REPORTED_NOT_REEXECUTED",
+        "body_sha256": "0c30a54ab7b5efd0acd55f8aa11b7e804f8982e9e7ec050fd3c603af1858b689"
+      },
+      "deployment_status": "NOT_ESTABLISHED",
+      "independent_execution_attestation": "NOT_AVAILABLE"
+    },
+    {
+      "id": "github-pr:semcod/planfile:814",
+      "kind": "github-pr-metadata",
+      "url": "https://github.com/semcod/planfile/pull/814",
+      "observed_at": "2027-01-01T13:38:57Z",
+      "retrieval": "GitHub connector get_pr_info; no code or runner execution",
+      "subject": {
+        "repository": "semcod/planfile",
+        "pr": 814,
+        "base": "9ce72a6c67946f17845eed09d451a35041cdc2ac",
+        "head": "c02cf5002f40b977f45eace025d816c0dedfdad9"
+      },
+      "title": "fix(sync): retire retries of finished tickets without a GitHub route (ticket-534)",
+      "github_state": "closed",
+      "merged": true,
+      "merge_commit": "77c37c81c0ac03a09faa941e254c0361753ae103",
+      "timestamps": {
+        "created_at": "2027-01-01T11:26:00Z",
+        "updated_at": "2027-01-01T11:53:50Z",
+        "closed_at": "2027-01-01T11:53:47Z",
+        "merged_at": "2027-01-01T11:53:47Z"
+      },
+      "author_reported": {
+        "summary": "The PR author reports retrying completed tickets without a GitHub route, including two tickets with 40 attempts.",
+        "verification": "AUTHOR_REPORTED_NOT_REEXECUTED",
+        "body_sha256": "68c512d8d46a0f6e2cde5a26849a68382344eda1af5929a46033b5f911d8988a"
+      },
+      "deployment_status": "NOT_ESTABLISHED",
+      "independent_execution_attestation": "NOT_AVAILABLE"
+    },
+    {
+      "id": "github-pr:semcod/planfile:819",
+      "kind": "github-pr-metadata",
+      "url": "https://github.com/semcod/planfile/pull/819",
+      "observed_at": "2027-01-01T13:38:57Z",
+      "retrieval": "GitHub connector get_pr_info; no code or runner execution",
+      "subject": {
+        "repository": "semcod/planfile",
+        "pr": 819,
+        "base": "77c37c81c0ac03a09faa941e254c0361753ae103",
+        "head": "1cbb27a8390659f978a9aae25acfc91126238e59"
+      },
+      "title": "fix(cli): add --replace-autonomous-intake flag to ticket update (ticket-535)",
+      "github_state": "closed",
+      "merged": true,
+      "merge_commit": "ad99cd8f8eb0e61ec1b0373e64e4e6fc82d37747",
+      "timestamps": {
+        "created_at": "2027-01-01T11:58:59Z",
+        "updated_at": "2027-01-01T12:06:34Z",
+        "closed_at": "2027-01-01T12:06:32Z",
+        "merged_at": "2027-01-01T12:06:32Z"
+      },
+      "author_reported": {
+        "summary": "The PR author describes opt-in replacement of autonomous intake to remove stale unknown fields.",
+        "verification": "AUTHOR_REPORTED_NOT_REEXECUTED",
+        "body_sha256": "63f4fcc694ba517524662fe3236754dc50847fa0d33de17afbebf17937ecd78b"
+      },
+      "deployment_status": "NOT_ESTABLISHED",
+      "independent_execution_attestation": "NOT_AVAILABLE"
+    },
+    {
+      "id": "github-pr:cotutorial/cotutorial:460",
+      "kind": "github-pr-metadata",
+      "url": "https://github.com/cotutorial/cotutorial/pull/460",
+      "observed_at": "2027-01-01T13:38:57Z",
+      "retrieval": "GitHub connector get_pr_info; no code or runner execution",
+      "subject": {
+        "repository": "cotutorial/cotutorial",
+        "pr": 460,
+        "base": "2d00c8883a456ed3889371121027fb95116d9572",
+        "head": "0b004d54d7ca27945f241fc16455cbfdebe2fef3"
+      },
+      "title": "fix(tutorials): leave merging to the Validator and diagnose waiting pull requests (ticket-347)",
+      "github_state": "closed",
+      "merged": true,
+      "merge_commit": "ed26d317dfba3077f591984f7eaf4692696dc17b",
+      "timestamps": {
+        "created_at": "2027-01-01T11:21:38Z",
+        "updated_at": "2027-01-01T11:35:26Z",
+        "closed_at": "2027-01-01T11:35:24Z",
+        "merged_at": "2027-01-01T11:35:23Z"
+      },
+      "author_reported": {
+        "summary": "The PR author describes replacing built-in machine merge steps with observation of Validator merge, plus a read-only blocker tutorial.",
+        "verification": "AUTHOR_REPORTED_NOT_REEXECUTED",
+        "body_sha256": "d2d6f16e579711e89d2ef4892af6bbf8e9057872381843754d18345004cfe750"
+      },
+      "deployment_status": "NOT_ESTABLISHED",
+      "independent_execution_attestation": "NOT_AVAILABLE"
+    },
+    {
+      "id": "github-pr:wellmanifest/new-project:899",
+      "kind": "github-pr-metadata",
+      "url": "https://github.com/wellmanifest/new-project/pull/899",
+      "observed_at": "2027-01-01T13:38:57Z",
+      "retrieval": "GitHub connector get_pr_info; no code or runner execution",
+      "subject": {
+        "repository": "wellmanifest/new-project",
+        "pr": 899,
+        "base": "b29554389ba633e16f59b988178a98a5dcc9c2ff",
+        "head": "09fe00b1435f0b545cce5215663a1ae42bd8933b"
+      },
+      "title": "fix(governance): recognize a delayed check of the exact merged PR head (ticket-611)",
+      "github_state": "closed",
+      "merged": true,
+      "merge_commit": "9a318c5f4c2447f34452bf018129de1a903add06",
+      "timestamps": {
+        "created_at": "2027-01-01T09:39:21Z",
+        "updated_at": "2027-01-01T09:48:10Z",
+        "closed_at": "2027-01-01T09:48:07Z",
+        "merged_at": "2027-01-01T09:48:07Z"
+      },
+      "author_reported": {
+        "summary": "The PR author describes a delayed check observing its own merged target and a separate identity-preserving comparison.",
+        "verification": "AUTHOR_REPORTED_NOT_REEXECUTED",
+        "body_sha256": "eb5484d4334991ab4193638f468eebf5ab1ea7492578cbc33fd48f98ff7f02c4"
+      },
+      "deployment_status": "NOT_ESTABLISHED",
+      "independent_execution_attestation": "NOT_AVAILABLE"
+    },
+    {
+      "id": "github-pr:uritime/uribus:77",
+      "kind": "github-pr-metadata",
+      "url": "https://github.com/uritime/uribus/pull/77",
+      "observed_at": "2027-01-01T13:38:57Z",
+      "retrieval": "GitHub connector get_pr_info; no code or runner execution",
+      "subject": {
+        "repository": "uritime/uribus",
+        "pr": 77,
+        "base": "9dbb44c0cf601b2e4f2ebad1d5adf921aabcd7a0",
+        "head": "eefa7dea2df0b11568454b37575880f2db026ed7"
+      },
+      "title": "fix(time): preserve exact UTC microseconds during artifact replay (ticket-064)",
+      "github_state": "closed",
+      "merged": true,
+      "merge_commit": "3cf02e9e964bce6a049826583c7bf1e00064b2bb",
+      "timestamps": {
+        "created_at": "2027-01-01T11:20:49Z",
+        "updated_at": "2027-01-01T11:22:23Z",
+        "closed_at": "2027-01-01T11:22:21Z",
+        "merged_at": "2027-01-01T11:22:21Z"
+      },
+      "author_reported": {
+        "summary": "The PR author reports loss of one microsecond during replay and a change to exact epoch arithmetic.",
+        "verification": "AUTHOR_REPORTED_NOT_REEXECUTED",
+        "body_sha256": "d15d6c55d937c071c5422ac642c60aa44fa7bd8e22390516d48ca9a235c78c9a"
+      },
+      "deployment_status": "NOT_ESTABLISHED",
+      "independent_execution_attestation": "NOT_AVAILABLE"
+    },
+    {
+      "id": "github-pr:uritime/urtlog:367",
+      "kind": "github-pr-metadata",
+      "url": "https://github.com/uritime/urtlog/pull/367",
+      "observed_at": "2027-01-01T13:38:57Z",
+      "retrieval": "GitHub connector get_pr_info; no code or runner execution",
+      "subject": {
+        "repository": "uritime/urtlog",
+        "pr": 367,
+        "base": "20da9a3afcdeacc48a3edb16d59df447e7a9ce38",
+        "head": "77370e7ee41297d7c19fb33a4c6935b47bbfa5a7"
+      },
+      "title": "fix(time): preserve exact UTC microseconds during artifact replay (ticket-342)",
+      "github_state": "closed",
+      "merged": true,
+      "merge_commit": "3e4f11ba38341eb6ac3466de12d3537b55e708d6",
+      "timestamps": {
+        "created_at": "2027-01-01T11:31:03Z",
+        "updated_at": "2027-01-01T11:39:28Z",
+        "closed_at": "2027-01-01T11:39:26Z",
+        "merged_at": "2027-01-01T11:39:26Z"
+      },
+      "author_reported": {
+        "summary": "The PR author reports precision loss during time parsing and replay; existing services and events are stated unchanged.",
+        "verification": "AUTHOR_REPORTED_NOT_REEXECUTED",
+        "body_sha256": "8b2df4739a899524521da4ee2603ac4648da101e169e6b27f4bf90d276b1fc0b"
+      },
+      "deployment_status": "NOT_ESTABLISHED",
+      "independent_execution_attestation": "NOT_AVAILABLE"
+    },
+    {
+      "id": "github-pr:wellmanifest/wellman:297",
+      "kind": "github-pr-metadata",
+      "url": "https://github.com/wellmanifest/wellman/pull/297",
+      "observed_at": "2027-01-01T13:38:57Z",
+      "retrieval": "GitHub connector get_pr_info; no code or runner execution",
+      "subject": {
+        "repository": "wellmanifest/wellman",
+        "pr": 297,
+        "base": "a7a75c60c4ebb3b66bbc480043d671cc3ce983d7",
+        "head": "17ccbdba9050138020d99dd2c87ed4a6a1af683c"
+      },
+      "title": "chore(release): propose Wellman 0.30.4 (ticket-264)",
+      "github_state": "closed",
+      "merged": true,
+      "merge_commit": "1f4913267b0e74fbafba1361f16d48a9e7a52333",
+      "timestamps": {
+        "created_at": "2027-01-01T12:01:59Z",
+        "updated_at": "2027-01-01T12:11:06Z",
+        "closed_at": "2027-01-01T12:11:03Z",
+        "merged_at": "2027-01-01T12:11:03Z"
+      },
+      "author_reported": {
+        "summary": "The PR proposes release metadata 0.30.4; its author explicitly excludes package publication and global CLI upgrade.",
+        "verification": "AUTHOR_REPORTED_NOT_REEXECUTED",
+        "body_sha256": "ce2f981dc09fe2957d7f4448dd0c1c03f13a4778cc46d5cf6a5c3550b3a09030"
+      },
+      "deployment_status": "NOT_ESTABLISHED",
+      "independent_execution_attestation": "NOT_AVAILABLE"
+    },
+    {
+      "id": "github-pr:semcod/koru:859",
+      "kind": "github-pr-metadata",
+      "url": "https://github.com/semcod/koru/pull/859",
+      "observed_at": "2027-01-01T13:38:57Z",
+      "retrieval": "GitHub connector get_pr_info; no code or runner execution",
+      "subject": {
+        "repository": "semcod/koru",
+        "pr": 859,
+        "base": "fce319d075d87196e0e12a3f2504dfe2310654a0",
+        "head": "5feb9e072bf93aaf1d092467ea6eeb68907096ea"
+      },
+      "title": "fix(self-control): compare plugin versions of one editor for ide=auto (ticket-558)",
+      "github_state": "closed",
+      "merged": true,
+      "merge_commit": "ebf87d4c83d8638ca4fd6f8bebb48b2ffa71f4ec",
+      "timestamps": {
+        "created_at": "2027-01-01T11:17:09Z",
+        "updated_at": "2027-01-01T11:18:52Z",
+        "closed_at": "2027-01-01T11:18:50Z",
+        "merged_at": "2027-01-01T11:18:50Z"
+      },
+      "author_reported": {
+        "summary": "The PR author describes comparison of Antigravity plugin 0.2.18 with VS Code source 0.2.13 when no editor was detected.",
+        "verification": "AUTHOR_REPORTED_NOT_REEXECUTED",
+        "body_sha256": "2aa07214353e0579196f04c9fade9b61492f7516836cdf6b6e9ded616cd6515c"
+      },
+      "deployment_status": "NOT_ESTABLISHED",
+      "independent_execution_attestation": "NOT_AVAILABLE"
+    },
+    {
+      "id": "synthetic:diagnostic-fixtures",
+      "kind": "synthetic-fixture",
+      "url": null,
+      "observed_at": "2027-01-01T13:00:00Z",
+      "description": "New 0.6.0 deterministic contract fixtures. They do not reconstruct the unavailable original 76-test or 59-test suites.",
+      "status": "SYNTHETIC"
+    },
+    {
+      "id": "owner:installed-planfile",
+      "kind": "owner-reported",
+      "url": null,
+      "observed_at": "2027-01-01T13:38:57Z",
+      "claim": {
+        "installed_short_revision": "9ce72a6",
+        "reported_version": "0.1.138",
+        "other_version": "0.1.132"
+      },
+      "verification": "OWNER_REPORTED_NOT_VERIFIED",
+      "limitation": "GitHub confirms the full merge SHA for PR 813, but does not establish the revision or package version installed on any host."
+    }
+  ]
+}

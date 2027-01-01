@@ -1,0 +1,89 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-041",
+  "summary": "Diagnose URT evidence across eight delivery stages (PLF-44629)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-041/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/diagnostic-cases.json",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/diagnostic-sources.json",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/diagnostics.py",
+    "packages/urt-artifact-graph/tests/test_diagnostics.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "4f05368500a7fddf1f152b880234a266e0d7affa",
+    "outcome": "Identify the first missing or contradictory observation in the eight-stage delivery record for the URT Artifact Graph package.",
+    "nonGoals": [
+      "No changes to the root package, its version, workflows or repository visibility.",
+      "No private laboratory inputs, external model calls, tags, package registry publication or deployment."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add a read-only Python module, a provenance index, a corpus and its tests. The 0.5.0 distribution metadata stays fixed until the dependent advisory and packaging PR.",
+      "components": [
+        {
+          "name": "urt-artifact-graph",
+          "paths": [
+            "packages/urt-artifact-graph/src/urt_artifact_graph/diagnostic-cases.json",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/diagnostic-sources.json",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/diagnostics.py",
+            "packages/urt-artifact-graph/tests/test_diagnostics.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Read-only eight-stage diagnostic report"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Restore the prior manifest and package distribution through a separate reviewed pull request."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "The repository suite collects the nested package tests and passes with the existing URT conformance and governance checks."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "cd packages/urt-artifact-graph && PYTHONPATH=src python3 -BS -m unittest discover -s tests",
+          "cd packages/urt-artifact-graph && PYTHONPATH=src python3 -BS -m urt_artifact_graph.diagnostics --cases --json"
+        ],
+        "evidence": "All 136 package tests pass and all 70 deterministic diagnoses match the corpus. Preserve independent event and observation times and the distinction between merge and deployment."
+      }
+    ]
+  }
+}
