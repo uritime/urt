@@ -1,3 +1,19 @@
+# Aktualizacja URT
+
+## Z 0.2.0 do 0.3.0
+
+Zainstaluj nowy wheel; migracja danych nie jest potrzebna. Rejestr, ledger
+i stan materializatora zapisane przez 0.2.0 otwierają się w 0.3.0, a referencje
+deskryptorów się nie zmieniają. Przed aktualizacją i tak zachowaj kopię baz.
+
+Powrót do 0.2.0 sprawdzono dla danych, które nie używają nowych funkcji. Wersja
+0.2.0 nie zna wycofanego materializatora (`retire`) ani pól `plan_handoff`,
+`ownership`, `schedule`, `data_binding` i `outputs_expected`. Nie wracaj do niej
+po ich użyciu.
+
+Jeżeli instalowano wcześniej ze źródeł oznaczonych 0.2.0, pakiet mógł już mieć
+część tych funkcji. Od 0.3.0 wheel i źródła tej samej wersji mają tę samą treść.
+
 # Aktualizacja URT 0.1 / Autodo 0.1.1 do 0.2.0
 
 Aktualizacja kodu i aktualizacja trwałego stanu to oddzielne kroki. Zachowaj

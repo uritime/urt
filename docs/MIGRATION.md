@@ -8,7 +8,7 @@ oraz `uribus`. Nie zastępuje [SPEC.md](SPEC.md) ani dokumentacji pakietów.
 | Element | Wersja / wymaganie | Uwagi |
 | --- | --- | --- |
 | Python | `>=3.11` | Wszystkie trzy pakiety deklarują `requires-python = ">=3.11"`. |
-| `uritime-urt` | `0.2.0` (profil URT v1) | `urt:v1` pozostaje niezmieniony; dodatkowe API są addytywne. |
+| `uritime-urt` | `0.3.0` (profil URT v1) | `urt:v1` pozostaje niezmieniony; dodatkowe API są addytywne. |
 | `uritime-urtlog` | `0.4.3` | Schemat rekordu `uritime.urtlog.record/v2`; `uribus` wymaga `>=0.4.3`. |
 | `uribus` | `0.2.0` | Fasada re-eksportuje runtime URTLog; `uribus.__all__` pozostaje zgodne z URTLog. |
 | `tzdata` | `2026.6` (pin w URT) | Deskryptor `schedule` zapisuje `iana` i `sha256` użytego TZif. |
@@ -35,7 +35,7 @@ python -m venv .venv
 python -m pip install --upgrade pip
 python -m pip install ./urtlog ./urt
 # lub po wydaniu:
-python -m pip install "uritime-urtlog>=0.4.3" "uritime-urt==0.2.0" "uribus>=0.2.0"
+python -m pip install "uritime-urtlog>=0.4.3" "uritime-urt==0.3.0" "uribus>=0.2.0"
 python -m pytest -q
 ```
 

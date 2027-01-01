@@ -1,0 +1,87 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-044",
+  "summary": "Release URT 0.3.0",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-044/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "UPGRADE.md",
+    "VERSION",
+    "docs/MIGRATION.md",
+    "pyproject.toml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "4d112ff01a810f3d053066a6ae2620956ec1f9f0",
+    "outcome": "The URT sources carry version 0.3.0, and the upgrade guide covers it.",
+    "nonGoals": [
+      "Publish to PyPI, tag or deploy",
+      "Change packages/urt-artifact-graph",
+      "Change the URT v1 descriptor format",
+      "Replace the offline wheel, README and CHANGELOG; a governance ticket owns those paths"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Raise the version first, so that the wheel can be built from the merged commit.",
+      "components": [
+        {
+          "name": "uritime-urt-version",
+          "paths": [
+            "UPGRADE.md",
+            "VERSION",
+            "docs/MIGRATION.md",
+            "pyproject.toml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q tests/test_package_release.py"
+        ],
+        "evidence": "The package metadata, VERSION and the reported version all say 0.3.0."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q"
+        ],
+        "evidence": "State written by the 0.2.0 wheel opens in 0.3.0 with unchanged references."
+      }
+    ]
+  }
+}
