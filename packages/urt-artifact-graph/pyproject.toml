@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "urt-artifact-graph"
-version = "0.5.0"
-description = "Read-only URT replay, artifact impact planning and local intent selection"
+version = "0.6.0"
+description = "Read-only URT diagnostics, artifact replay and native advisory decisions"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
@@ -14,6 +14,8 @@ dependencies = []
 urt-replay = "urt_artifact_graph.demo:main"
 urt-assist = "urt_artifact_graph.assistant:main"
 urt-profile = "urt_artifact_graph.profiles:main"
+urt-diagnose = "urt_artifact_graph.diagnostics:main"
+urt-advise = "urt_artifact_graph.advisory:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -21,5 +23,5 @@ packages = ["urt_artifact_graph", "urt_artifact_graph.implementations"]
 include-package-data = false
 
 [tool.setuptools.package-data]
-urt_artifact_graph = ["public.json", "scenarios.json", "contracts.json", "registry.json", "requests.json", "project-profiles.json", "project-profiles.lock.json"]
+urt_artifact_graph = ["public.json", "scenarios.json", "contracts.json", "registry.json", "requests.json", "project-profiles.json", "project-profiles.lock.json", "diagnostic-cases.json", "diagnostic-sources.json", "question-profiles.json"]
 "urt_artifact_graph.implementations" = ["summary.mjs"]

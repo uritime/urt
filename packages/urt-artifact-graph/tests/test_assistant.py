@@ -1,4 +1,4 @@
-"""Adapter contract tests. Fake model responses do not measure D1 quality."""
+"""Adapter contract tests. Generic Chat fake responses do not measure D1 quality or native SubLLM compatibility."""
 from contextlib import contextmanager, redirect_stdout
 from copy import deepcopy
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -19,12 +19,12 @@ DIGEST = "a" * 64
 
 
 def tags(digest=DIGEST):
-    return {"models": [{"name": "d1:2b", "model": "d1:2b", "digest": digest,
+    return {"models": [{"name": "generic-chat:latest", "model": "generic-chat:latest", "digest": digest,
                         "details": {"format": "gguf", "parameter_size": "2.0B", "quantization_level": "Q4_K_M"}}]}
 
 
 def reply(content='{"operation":"urt"}', **extra):
-    return dict(model="d1:2b", done=True, done_reason="stop",
+    return dict(model="generic-chat:latest", done=True, done_reason="stop",
                 message={"role": "assistant", "content": content}, **extra)
 
 
@@ -115,7 +115,7 @@ class SelectionTests(unittest.TestCase):
             with self.assertRaises(a.AssistantError):
                 a.OllamaClient(model=model)
         with self.assertRaisesRegex(a.AssistantError, "cloud-model-not-allowed"):
-            a.OllamaClient(model="d1:2b-cloud")
+            a.OllamaClient(model="generic-chat:latest-cloud")
 
 
 class AdapterTests(unittest.TestCase):
@@ -350,6 +350,64 @@ class BenchmarkContractTests(unittest.TestCase):
         self.assertEqual(result["completed_cases"], 1)
         self.assertIsNone(result["accuracy"])
 
+
+
+class NativeBoundaryTests(unittest.TestCase):
+    def test_default_factory_is_native_without_import_or_inference(self):
+        with patch.object(a, "_load_native_runtime", side_effect=AssertionError("runtime loaded")):
+            client = a.make_client()
+        self.assertIsInstance(client, a.NativeDecisionClient)
+        self.assertEqual(client.requested_model, "d1:2b")
+        self.assertFalse(client.model_request_attempted)
+
+    def test_missing_optional_runtime_is_not_run_without_chat_fallback(self):
+        with patch.object(a, "_load_native_runtime", side_effect=a.AssistantError("subllm-runtime-unavailable")), \
+             patch.object(a.OllamaClient, "_http", side_effect=AssertionError("network")):
+            result = a.assist("Read state", LOGICAL, CUTOFF)
+        self.assertEqual(result["reason"], "subllm-runtime-unavailable")
+        self.assertEqual(result["model_status"], "NOT_RUN")
+        self.assertFalse(result["model_request_attempted"])
+        self.assertFalse(result["retry"])
+
+    def test_native_role_names_are_rejected_by_explicit_chat_path(self):
+        for model in ("d1:2b", "D1", "d1:latest", "mesh/d1", "decision", "omni", "d1-omni:2b"):
+            client = ScriptedClient(model=model)
+            result = a.assist("Read state", LOGICAL, CUTOFF, client=client)
+            self.assertEqual(result["reason"], "native-subllm-required")
+            self.assertFalse(client.calls)
+
+    def test_question_profile_is_versioned_and_hash_bound(self):
+        profile, metadata = a.question_profile("evidence-gap")
+        self.assertEqual(metadata["version"], "1.0.0")
+        self.assertEqual(metadata["sha256"], a.digest(profile))
+        self.assertEqual(metadata["authority"], "local-advisory-proposal")
+        self.assertEqual(set(profile["questions"]), {"first_gap", "gap_state", "missing_evidence", "reason_category"})
+        with patch.object(a.demo, "fixed", return_value=b"{}"):
+            with self.assertRaisesRegex(a.AssistantError, "question-profile-pin-mismatch"):
+                a.question_profile("evidence-gap")
+
+    def test_installed_native_contract_drift_is_hold(self):
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "decisions.py"
+            source.write_text("# deliberately changed source\n")
+            module = SimpleNamespace(__file__=str(source))
+            with patch.object(a.importlib, "import_module", return_value=module):
+                with self.assertRaisesRegex(a.AssistantError, "subllm-contract-pin-mismatch"):
+                    a._pinned_module("subllm.decisions", a.SUBLLM_DECISIONS_SHA256)
+
+    def test_provisional_probability_and_optional_confidence_trigger_abstention(self):
+        profile = a.question_profile("operation-routing")[0]
+        for p, confidence, expected in ((.8, None, "CLASSIFIED"), (.74, .99, "ABSTAIN"),
+                                         (.9, .74, "ABSTAIN"), (.75, .75, "CLASSIFIED")):
+            answer = dict(choice="urt", probabilities={"urt": p, "validate": 1 - p, "run": 0, "abstain": 0})
+            if confidence is not None:
+                answer["confidence"] = confidence
+            result = a.choice_advice({"operation": answer}, profile)
+            self.assertEqual(result["status"], expected)
+            self.assertFalse(result["confidence_calibrated"])
+            self.assertFalse(result["authorization"])
 
 if __name__ == "__main__":
     unittest.main()
