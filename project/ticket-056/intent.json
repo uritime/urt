@@ -1,0 +1,80 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-056",
+  "summary": "Separate deliberate resolver timeouts from ordinary loopback checks (PLF-44672)",
+  "workstream": "application",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-056/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "tests/test_urt_007_resolver_signatures.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "7dc36e65c53461aeaf9dc0cc54d8c21100db82c8",
+    "outcome": "Preserve URT-007 error codes for ordinary responses delayed beyond 150 ms while keeping a real short timeout on the stalled loopback route.",
+    "nonGoals": [
+      "No resolver, permission, delivery, Graph, package or CI policy changes.",
+      "No new release, deployment or device operation."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Give normal fixture requests a bounded response window. Limit the short deadline to the deliberately stalled request. Preserve signature, cache, redirect and no-execution assertions.",
+      "components": [
+        {
+          "name": "resolver-tests",
+          "paths": [
+            "tests/test_urt_007_resolver_signatures.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the fixture change through a reviewed pull request."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q tests/test_urt_007_resolver_signatures.py"
+        ],
+        "evidence": "Reproduce the two wrong error codes with a controlled loopback delay on the original test. Check the same delay and intentional timeout on the revised test."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "Repeat the paired controls and the complete repository checks. Keep runtime files, Graph, distribution and workflows unchanged."
+      }
+    ]
+  }
+}
