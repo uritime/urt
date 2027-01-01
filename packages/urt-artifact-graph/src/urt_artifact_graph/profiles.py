@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import re
 
-from . import demo
+from . import demo, profile_bundle as owner
 from .demo import fixed, strict_load
 from .replay import context_key, digest, history, instant, observation, query, replay, scope, seconds, shift
 
@@ -208,7 +208,49 @@ def _evidence_comparison(log, q, source_replay, expected):
     return comparison
 
 
-def compare_profile(log, q, profile_state, *, catalog=None, lock=None):
+def _owner_request(q, policy):
+    require(set(q) <= {"subject", "context", "as_of", "allowed_scopes", "policy_sha256",
+                       "max_age_seconds"}, "profile-query-schema")
+    require(q.get("policy_sha256") == policy["sha256"], "profile-policy-mismatch")
+    age = q.get("max_age_seconds")
+    require(type(age) is int and age == policy["max_age_seconds"], "profile-age-mismatch")
+    # Replay has an integer-hour input. Use it for candidate selection only.
+    # Check the precise limit on the selected state before exposing any result.
+    query = dict(q)
+    del query["max_age_seconds"], query["policy_sha256"]
+    query["max_age_hours"] = (age + 3599) // 3600
+    return query
+
+
+def _owner_replay(log, q, policy):
+    result = replay(log, q)
+    if result["metadata"] != "READY":
+        return result
+    sub = q["subject"]
+    cutoff = instant(q["as_of"])
+    require(all(digest(row["payload"]["subject"]) == digest(sub) for row in log
+                if instant(row["observed_at"]) <= cutoff
+                and row["payload"]["subject"] == sub), "profile-review-subject-mismatch")
+    url = f'https://github.com/{sub["repository"]}/pull/{sub["pr"]}#pullrequestreview-'
+    require(isinstance(result.get("review_url"), str)
+            and re.fullmatch(re.escape(url) + r"[1-9][0-9]*", result["review_url"]),
+            "profile-review-subject-mismatch")
+    history = [item for item in result["visible_history"] if item["state"] == result["state"]]
+    require(bool(history), "profile-missing-report")
+    age = policy["max_age_seconds"]
+    if any(cutoff - instant(row[key]) > age for row in history for key in ("event_at", "observed_at")):
+        return dict(GATE, metadata="UNKNOWN/HOLD", reason="stale-report",
+                    visible_history=result["visible_history"], projection_request=None)
+    # The demo projection has whole hours for age and seconds for time.
+    times = [q["as_of"]] + [item[key] for item in result["visible_history"]
+                            for key in ("event_at", "observed_at")]
+    if age % 3600 or any(value != seconds(value) for value in times):
+        result["projection_request"] = None
+    return result
+
+
+def compare_profile(log, q, profile_state, *, catalog=None, lock=None,
+                    profile_bundle=None, profile_sha256=None):
     """Compare a pinned profile, then delegate the evidence decision to replay."""
     out = dict(GATE, metadata="UNKNOWN/HOLD", profile_status="UNKNOWN/HOLD", actions=[],
                profile=None, request_comparison=None, evidence_comparison=None,
@@ -216,9 +258,17 @@ def compare_profile(log, q, profile_state, *, catalog=None, lock=None):
     try:
         require(demo.sources() == demo.PINS, "core-source-pin-mismatch")
         require((catalog is None) == (lock is None), "profile-catalog-lock-pair-required")
-        if catalog is None:
-            catalog, lock = load_profiles()
-        row = resolve_profile(profile_state, catalog, lock)
+        external = profile_bundle is not None or profile_sha256 is not None
+        if external:
+            require(catalog is None, "profile-source-conflict")
+            row = owner.resolve(profile_state, profile_bundle, profile_sha256)
+            out["profile_bundle_sha256"] = profile_sha256
+            require(isinstance(log, list) and isinstance(q, dict), "profile-query-schema")
+            q = _owner_request(q, row["content"]["policy"])
+        else:
+            if catalog is None:
+                catalog, lock = load_profiles()
+            row = resolve_profile(profile_state, catalog, lock)
         c = row["content"]
         out["profile"] = _profile_summary(row)
         require(isinstance(q, dict) and set(q) <= {"subject", "context", "allowed_scopes", "as_of", "max_age_hours"},
@@ -226,32 +276,45 @@ def compare_profile(log, q, profile_state, *, catalog=None, lock=None):
         require(isinstance(q.get("subject"), dict), "invalid-subject")
         require(q["subject"].get("repository") == c["repository"], "cross-project-profile")
         require(q.get("allowed_scopes") == [c["scope"]], "profile-scope-mismatch")
-        require(type(q.get("max_age_hours")) is int and q["max_age_hours"] == c["policy"]["max_age_hours"],
-                "profile-policy-mismatch")
+        if not external:
+            require(type(q.get("max_age_hours")) is int and q["max_age_hours"] == c["policy"]["max_age_hours"],
+                    "profile-policy-mismatch")
+        else:
+            out["profile"].update(source=deepcopy(c["source"]), policy=deepcopy(c["policy"]))
         expected = dict(correlation=q["context"]["correlation"], required_checks=deepcopy(c["required_checks"]),
                         required_checks_source=c["required_checks_source"])
         out["request_comparison"] = _comparison(q["context"], expected)
         require(out["request_comparison"]["match"], "profile-check-context-mismatch")
         out["profile_status"] = "MATCH"
-        result = replay(log, q)
+        def evaluate(request):
+            return _owner_replay(log, request, c["policy"]) if external else replay(log, request)
+
+        result = evaluate(q)
         out["source_replay"] = result
         out["evidence_comparison"] = _evidence_comparison(log, q, result, expected)
+        if external and out["evidence_comparison"] is not None:
+            out["evidence_comparison"]["authority"] = owner.AUTHORITY
         out["metadata"], out["reason"] = result["metadata"], result["reason"]
         if result["metadata"] == "READY":
             # Reuse replay for the precision check; do not clone its temporal rules.
             reduced_query = deepcopy(q)
             reduced_query["as_of"] = seconds(q["as_of"])
-            reduced = replay(log, reduced_query)
+            reduced = evaluate(reduced_query)
             original_choice = (result.get("metadata"), result.get("state"), result.get("merge"), result.get("visible_history"))
             reduced_choice = (reduced.get("metadata"), reduced.get("state"), reduced.get("merge"), reduced.get("visible_history"))
             if original_choice != reduced_choice:
+                if external:
+                    result["projection_request"] = None
                 return dict(out, metadata="UNKNOWN/HOLD", reason="projection-precision-loss",
                             projection_timing=dict(source_as_of=q["as_of"], projected_as_of=reduced_query["as_of"],
                                                    source_metadata=result["metadata"], projected_metadata=reduced["metadata"]))
+            if result["projection_request"] is None:
+                out["projection_reason"] = "policy-or-observation-precision-loss"
+                return out
             out["projection_request"] = deepcopy(result["projection_request"])
             out["projection_status"] = "DECLARED_ARGUMENTS_ONLY"
         return out
-    except ProfileError as exc:
+    except (ProfileError, owner.BundleError) as exc:
         reason = str(exc)
     except (KeyError, ValueError, TypeError, IndexError, AttributeError, OSError, OverflowError, RecursionError):
         reason = "invalid-profile-or-query"
@@ -328,10 +391,22 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--matrix", action="store_true", help="compare the bundled 22 fixtures")
     parser.add_argument("--json", action="store_true", help="print the matrix report as JSON")
+    parser.add_argument("--compare", type=Path, help="Local JSON with log, query and profile_state")
+    owner.arguments(parser)
     args = parser.parse_args(argv)
     try:
+        options = owner.options(args, explicit_input=args.compare is not None)
+        if args.compare is not None:
+            require(not args.matrix, "ambiguous-profile-input")
+            data = strict_load(owner.read_file(args.compare))
+            digest(data)
+            require(isinstance(data, dict) and set(data) == {"log", "query", "profile_state"},
+                    "invalid-comparison")
+            result = compare_profile(data["log"], data["query"], data["profile_state"], **options)
+            print(json.dumps(result, indent=2, allow_nan=False))
+            return 0 if result["metadata"] == "READY" else 2
         result = matrix_report()
-    except (ProfileError, ValueError, KeyError, TypeError, OSError):
+    except (ProfileError, ValueError, KeyError, TypeError, OSError, RecursionError, OverflowError):
         print(json.dumps(dict(GATE, metadata="UNKNOWN/HOLD", reason="profile-bundle-unavailable")))
         return 2
     if args.json:
