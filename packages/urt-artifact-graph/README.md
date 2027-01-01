@@ -1,8 +1,10 @@
-# URT Artifact Graph 0.6.0
+# URT Artifact Graph 0.7.0.dev1
 
 Read-only diagnostics for missing evidence before a merge, deterministic artifact replay, and optional native advisory decisions. Python 3.11 or newer. The core has no third-party runtime dependencies; real D1 inference uses an explicitly installed, pinned SubLLM contract.
 
-The repository location supplied by the owner is **`uritime/urt`, `packages/urt-artifact-graph`**. Package version 0.6.0 is independent of the root URT version. Upgrade instructions are in [UPGRADE-0.6.0.md](UPGRADE-0.6.0.md).
+The repository location supplied by the owner is **`uritime/urt`, `packages/urt-artifact-graph`**. The development package has its own version. The [0.6.0 source](https://github.com/uritime/urt/tree/399bacf0e0ccf336a2e371182b22b7c32b16124c/packages/urt-artifact-graph) and [upgrade instructions](UPGRADE-0.6.0.md) remain available for reproducing that release.
+
+[Registry identity checks](REGISTRY.md) consume an explicitly pinned export through Wellmanifest Registry and the existing discovery runtime. They do not register an operation, contact an endpoint or authorize execution.
 
 ## Installed commands
 
