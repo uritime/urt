@@ -1,0 +1,112 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-039",
+  "summary": "Add the URT artifact graph replay and planner (PLF-44629)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-039/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "packages/conftest.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/__init__.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/contracts.json",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/demo.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/fixture.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/implementations/__init__.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/implementations/scenario.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/implementations/summary.mjs",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/planner.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/public.json",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/registry.json",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/replay.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/requests.json",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/scenarios.json",
+    "packages/urt-artifact-graph/tests/test_demo.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "79976e38e1773cba545579fccafd7226525e5e99",
+    "outcome": "Add the read-only artifact impact planner and historical replay from URT Artifact Graph 0.5.0 in a separate package directory.",
+    "nonGoals": [
+      "No changes to the root package, its version, workflows or repository visibility.",
+      "No private laboratory inputs, external model calls, tags, package registry publication or deployment."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 15,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep the replay, planner and pinned public examples together. The repository test adapter exposes the nested source directory only during pytest. The installed uritime-urt distribution stays unchanged.",
+      "components": [
+        {
+          "name": "urt-artifact-graph",
+          "paths": [
+            "packages/conftest.py",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/__init__.py",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/contracts.json",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/demo.py",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/fixture.py",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/implementations/__init__.py",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/implementations/scenario.py",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/implementations/summary.mjs",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/planner.py",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/public.json",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/registry.json",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/replay.py",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/requests.json",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/scenarios.json",
+            "packages/urt-artifact-graph/tests/test_demo.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Read-only Python replay and artifact impact planning"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert this additive package change through a separate reviewed pull request."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "The repository suite collects the nested package tests and passes with the existing URT conformance and governance checks."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "cd packages/urt-artifact-graph && PYTHONPATH=src python3 -BS -m unittest discover -s tests",
+          "cd packages/urt-artifact-graph && PYTHONPATH=src python3 -BS -m urt_artifact_graph.demo --json",
+          "cd packages/urt-artifact-graph && PYTHONPATH=src python3 -BS -m urt_artifact_graph.demo --examples"
+        ],
+        "evidence": "The planner tests pass. Ten scenarios and five example queries replay locally with production on HOLD and dispatch disabled."
+      }
+    ]
+  }
+}
