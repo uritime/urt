@@ -1,0 +1,86 @@
+{
+  "schema": "urt-artifact-graph.project-profiles/v1-proposal",
+  "profiles": [
+    {
+      "id": "urn:demo:urt-artifact-graph:project-profile:cotutorial:cotutorial:v:1:sha256:c930f1f5a34321e4e272ecbc7ea931cc9a341e789e2e142fcff86b297be841ed",
+      "sha256": "c930f1f5a34321e4e272ecbc7ea931cc9a341e789e2e142fcff86b297be841ed",
+      "content": {
+        "profile_id": "cotutorial-public-review",
+        "logical_urn": "urn:demo:urt-artifact-graph:project-profile:cotutorial:cotutorial",
+        "version": 1,
+        "repository": "cotutorial/cotutorial",
+        "scope": "scope://github.com/cotutorial/cotutorial",
+        "authority": "declared-public-review-context",
+        "required_checks": [
+          "onedev/local-verify",
+          "governance / enforce",
+          "governance / remote lifecycle"
+        ],
+        "required_checks_source": "protected registry (env/request)",
+        "policy": {
+          "id": "public-review-metadata",
+          "version": 1,
+          "max_age_hours": 1
+        },
+        "source": {
+          "kind": "captured-public-review",
+          "url": "https://github.com/cotutorial/cotutorial/pull/458#pullrequestreview-6582471405",
+          "review_id": 6582471405,
+          "submitted_at": "2027-01-01T09:33:48Z",
+          "subject": {
+            "repository": "cotutorial/cotutorial",
+            "pr": 458,
+            "base": "a1e11e08112b126fbae064eac98ecbf48dea29c9",
+            "head": "9307d26c9cc99cbf2f66e0fe4d77c682c4af5e63"
+          },
+          "public_facts_sha256": "b1219539c922f7b9814f996a9a8fe8167dade05b4105443ad9c7e5b4f8d3a32b",
+          "fact_sha256": "4e07d9481881e4bc6b8f93b34274b754a5a557fd82f7e9dd2adf4e8c0caa6892",
+          "context_sha256": "f81cb76cd52fcd70287e3e5872a5b589cc087412ae85abafd4b66325367ec2d2"
+        }
+      }
+    },
+    {
+      "id": "urn:demo:urt-artifact-graph:project-profile:semcod:planfile:v:1:sha256:6412a299af17a4bd05a23181b87b625e72da83137e66f09b9a90d788288464fb",
+      "sha256": "6412a299af17a4bd05a23181b87b625e72da83137e66f09b9a90d788288464fb",
+      "content": {
+        "profile_id": "planfile-public-review",
+        "logical_urn": "urn:demo:urt-artifact-graph:project-profile:semcod:planfile",
+        "version": 1,
+        "repository": "semcod/planfile",
+        "scope": "scope://github.com/semcod/planfile",
+        "authority": "declared-public-review-context",
+        "required_checks": [
+          "ci-loop",
+          "notify",
+          "freshness",
+          "governance / remote lifecycle",
+          "governance / enforce",
+          "test (3.10)",
+          "test (3.13)",
+          "onedev/local-verify"
+        ],
+        "required_checks_source": "protected registry + GitHub applied rules (env/request)",
+        "policy": {
+          "id": "public-review-metadata",
+          "version": 1,
+          "max_age_hours": 1
+        },
+        "source": {
+          "kind": "captured-public-review",
+          "url": "https://github.com/semcod/planfile/pull/801#pullrequestreview-6580342207",
+          "review_id": 6580342207,
+          "submitted_at": "2027-01-01T01:24:23Z",
+          "subject": {
+            "repository": "semcod/planfile",
+            "pr": 801,
+            "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+            "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+          },
+          "public_facts_sha256": "b1219539c922f7b9814f996a9a8fe8167dade05b4105443ad9c7e5b4f8d3a32b",
+          "fact_sha256": "6a36b5ed136467bc3e32ca5a3e49046a6aeff534afcb30f7dea1e74c3379a976",
+          "context_sha256": "b6a9712e9db5bef45402f646b7558cdebd95fa143f7e2b4ce3f4b69e7e38e537"
+        }
+      }
+    }
+  ]
+}

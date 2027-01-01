@@ -1,0 +1,11 @@
+include README.md pyproject.toml
+include src/urt_artifact_graph/*.json
+include src/urt_artifact_graph/implementations/summary.mjs
+recursive-include tests test_*.py
+recursive-include tests assistant_cases.json
+prune .private
+prune lab
+prune docs
+prune reports
+prune tools
+global-exclude *.pyc

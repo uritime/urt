@@ -1,0 +1,27 @@
+{
+  "schema": "urt-artifact-graph.project-profile-lock/v1-proposal",
+  "authority": "local-content-pin-not-acceptance",
+  "public_facts_sha256": "b1219539c922f7b9814f996a9a8fe8167dade05b4105443ad9c7e5b4f8d3a32b",
+  "source_page": {
+    "title": "URT 0.4.0 — wyniki Docker Compose i plan refaktoryzacji z Wellmanifest",
+    "page_id": "page_59a04c1b5c708191b3334fa8a3ddd30d",
+    "sha256": "009710a0dbb02d43772e2a5caa8189311cf337b31aaad97aa8fe04ed0006a5b0",
+    "status": "USER_PROVIDED_PLAN_NOT_EXECUTION_PROOF"
+  },
+  "profiles": [
+    {
+      "profile_id": "cotutorial-public-review",
+      "logical_urn": "urn:demo:urt-artifact-graph:project-profile:cotutorial:cotutorial",
+      "version": 1,
+      "state_urn": "urn:demo:urt-artifact-graph:project-profile:cotutorial:cotutorial:v:1:sha256:c930f1f5a34321e4e272ecbc7ea931cc9a341e789e2e142fcff86b297be841ed",
+      "content_sha256": "c930f1f5a34321e4e272ecbc7ea931cc9a341e789e2e142fcff86b297be841ed"
+    },
+    {
+      "profile_id": "planfile-public-review",
+      "logical_urn": "urn:demo:urt-artifact-graph:project-profile:semcod:planfile",
+      "version": 1,
+      "state_urn": "urn:demo:urt-artifact-graph:project-profile:semcod:planfile:v:1:sha256:6412a299af17a4bd05a23181b87b625e72da83137e66f09b9a90d788288464fb",
+      "content_sha256": "6412a299af17a4bd05a23181b87b625e72da83137e66f09b9a90d788288464fb"
+    }
+  ]
+}

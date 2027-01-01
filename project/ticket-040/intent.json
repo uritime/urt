@@ -1,0 +1,114 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-040",
+  "summary": "Package URT Artifact Graph 0.5.0 with versioned profiles and local assistance (PLF-44629)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-040/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "packages/urt-artifact-graph/MANIFEST.in",
+    "packages/urt-artifact-graph/README.md",
+    "packages/urt-artifact-graph/pyproject.toml",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/assistant.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/profiles.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/project-profiles.json",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/project-profiles.lock.json",
+    "packages/urt-artifact-graph/tests/assistant_cases.json",
+    "packages/urt-artifact-graph/tests/test_assistant.py",
+    "packages/urt-artifact-graph/tests/test_profiles.py",
+    "packages/urt-artifact-graph/tests/test_replay.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "bcce5b4c8ab284e592a62c69aa0e643a3c4681d4",
+    "outcome": "Complete the separate URT Artifact Graph 0.5.0 distribution with pinned project profiles, optional local assistance and three read-only commands.",
+    "nonGoals": [
+      "No changes to the root package, its version, workflows or repository visibility.",
+      "No private laboratory inputs, external model calls, tags, package registry publication or deployment."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 11,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 3,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Reuse the reviewed deterministic replay. Keep the optional local model behind explicit user input and package only the allowlisted public sources. Leave the existing URT package and its release configuration unchanged.",
+      "components": [
+        {
+          "name": "urt-artifact-graph",
+          "paths": [
+            "packages/urt-artifact-graph/MANIFEST.in",
+            "packages/urt-artifact-graph/README.md",
+            "packages/urt-artifact-graph/pyproject.toml",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/assistant.py",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/profiles.py",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/project-profiles.json",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/project-profiles.lock.json",
+            "packages/urt-artifact-graph/tests/assistant_cases.json",
+            "packages/urt-artifact-graph/tests/test_assistant.py",
+            "packages/urt-artifact-graph/tests/test_profiles.py",
+            "packages/urt-artifact-graph/tests/test_replay.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "urt-replay",
+        "urt-assist",
+        "urt-profile"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert this additive package change through a separate reviewed pull request."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "The repository suite collects the nested package tests and passes with the existing URT conformance and governance checks."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "cd packages/urt-artifact-graph && PYTHONPATH=src python3 -BS -m unittest discover -s tests",
+          "cd packages/urt-artifact-graph && PYTHONPATH=src python3 -BS -m urt_artifact_graph.profiles --matrix --json",
+          "cd packages/urt-artifact-graph && PYTHONPATH=src python3 -BS -m urt_artifact_graph.assistant --offline-demo"
+        ],
+        "evidence": "All 99 export tests pass. The 22 cases include six ready metadata views and sixteen holds. No response grants execution, acceptance or dispatch."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "cd packages/urt-artifact-graph && python -m build --no-isolation",
+          "cd packages/urt-artifact-graph && python -m twine check dist/*"
+        ],
+        "evidence": "Build and inspect both archives in a clean directory, install the wheel without an index and smoke-test all three commands. The 25 export files retain their approved bytes."
+      }
+    ]
+  }
+}
