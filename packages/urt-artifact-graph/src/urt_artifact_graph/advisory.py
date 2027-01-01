@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import time
 
-from . import assistant as a
+from . import assistant as a, profile_bundle as owner
 from .replay import digest, instant
 
 SCHEMA = "urn:urt-artifact-graph:advisory:1"
@@ -40,6 +40,8 @@ def _time_value(value):
 def _envelope(trace, diagnosis, event_at, observed_at):
     profile, profile_meta = a.question_profile("evidence-gap")
     state = {"trace": deepcopy(trace)}
+    if "project_profile" in diagnosis:
+        state["project_profile"] = deepcopy(diagnosis["project_profile"])
     encoded = json.dumps(state, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
     a._require(len(encoded) <= 131072, "decision-state-too-large")
     a._require(isinstance(trace, dict), "invalid-diagnostic-trace")
@@ -61,6 +63,8 @@ def _envelope(trace, diagnosis, event_at, observed_at):
                      question_profile="package:urt_artifact_graph/question-profiles.json"),
         limitations=list(LIMITATIONS),
     )
+    if "project_profile" in state:
+        envelope["sources"]["project_profile"] = deepcopy(state["project_profile"])
     return state, profile, envelope
 
 
@@ -79,7 +83,8 @@ def _classification(advice):
     return "CLASSIFIED", values, []
 
 
-def advise(trace, *, client=None, use_model=True, event_at=None, observed_at=None):
+def advise(trace, *, client=None, use_model=True, event_at=None, observed_at=None,
+           profile_bundle=None, profile_sha256=None):
     """Classify one trace without replacing its deterministic result or authority.
 
     ``use_model=False`` guarantees no model call. ``client`` is an explicit test
@@ -89,13 +94,16 @@ def advise(trace, *, client=None, use_model=True, event_at=None, observed_at=Non
     started = time.monotonic()
     used, reached = client, False
     try:
-        diagnosis = _diagnostics().diagnose(trace)
+        diagnosis = _diagnostics().diagnose(trace, profile_bundle=profile_bundle,
+                                            profile_sha256=profile_sha256)
         state, profile, result = _envelope(trace, diagnosis, event_at, observed_at)
         result.update(a._model_state())
         result["advisory"] = dict(status="NOT_RUN", classification=None, reason="model-not-requested",
                                   threshold=deepcopy(profile["threshold"]), confidence_calibrated=False)
         result["evidence_scope"] = "deterministic-diagnosis-without-model"
-        if use_model:
+        if diagnosis.get("status") == "INVALID_PROFILE":
+            result["advisory"]["reason"] = "invalid-project-profile"
+        elif use_model:
             a._require(diagnosis.get("status") == "DIAGNOSED", "invalid-diagnostic-trace")
             used = used if used is not None else a.NativeDecisionClient()
             result["model"]["requested_tag"] = getattr(used, "requested_model", a.DEFAULT_MODEL)
@@ -225,8 +233,10 @@ def main(argv=None):
     parser.add_argument("--timeout", type=float, default=30)
     parser.add_argument("--event-at")
     parser.add_argument("--observed-at")
+    owner.arguments(parser)
     args = parser.parse_args(argv)
     try:
+        options = owner.options(args, explicit_input=args.trace is not None)
         if args.offline_demo:
             result = offline_demo()
         else:
@@ -243,12 +253,14 @@ def main(argv=None):
                     a._require(args.trace.is_file() and args.trace.stat().st_size <= 131072, "invalid-trace-file")
                     trace = a._json(args.trace.read_bytes())
                 result = advise(trace, client=client, use_model=not args.no_model,
-                                event_at=args.event_at, observed_at=args.observed_at)
+                                event_at=args.event_at, observed_at=args.observed_at, **options)
     except a.AssistantError as exc:
         result = dict(GATE, schema=SCHEMA, status="HOLD", reason=str(exc), **a._model_state())
-    except (ValueError, TypeError, KeyError, OSError):
+    except (ValueError, TypeError, KeyError, OSError, RecursionError, OverflowError):
         result = dict(GATE, schema=SCHEMA, status="HOLD", reason="local-advisory-unavailable", **a._model_state())
     print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+    if (result.get("deterministic") or {}).get("status") in {"INVALID_TRACE", "INVALID_PROFILE"}:
+        return 2
     if args.offline_demo or args.no_model:
         return 0 if result.get("deterministic") is not None or result.get("status") == "COMPLETED" else 2
     return 0 if result.get("model_inference_confirmed") or result.get("model_quality_status") == "MEASURED_ON_SUPPLIED_CASES" else 2
