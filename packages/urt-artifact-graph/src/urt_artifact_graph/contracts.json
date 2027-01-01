@@ -1,0 +1,420 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://demo.invalid/contracts.json",
+  "$defs": {
+    "validateInput": {
+      "type": "object",
+      "properties": {
+        "scenario_urn": {
+          "type": "string",
+          "pattern": "^(urn:demo:urt\\-artifact\\-graph:scenario:(?:pf801|ct458):s[0-9]{2}:v:[1-9][0-9]*:sha256:[0-9a-f]{64})$"
+        },
+        "urt": {
+          "type": "object",
+          "properties": {
+            "as_of": {
+              "type": "string",
+              "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,18})?Z)$"
+            }
+          },
+          "required": [
+            "as_of"
+          ],
+          "additionalProperties": false
+        },
+        "expected_sha256": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        }
+      },
+      "required": [
+        "scenario_urn",
+        "urt",
+        "expected_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "validateOutput": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "execution_allowed": {
+              "const": false
+            },
+            "acceptance_granted": {
+              "const": false
+            },
+            "production_gate": {
+              "const": "HOLD"
+            },
+            "dispatched": {
+              "const": false
+            },
+            "retry": {
+              "const": false
+            },
+            "status": {
+              "const": "UNKNOWN"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "execution_allowed",
+            "acceptance_granted",
+            "production_gate",
+            "dispatched",
+            "retry",
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "execution_allowed": {
+              "const": false
+            },
+            "acceptance_granted": {
+              "const": false
+            },
+            "production_gate": {
+              "const": "HOLD"
+            },
+            "dispatched": {
+              "const": false
+            },
+            "retry": {
+              "const": false
+            },
+            "state_urn": {
+              "type": "string",
+              "pattern": "^(urn:demo:urt\\-artifact\\-graph:scenario:(?:pf801|ct458):s[0-9]{2}:v:[1-9][0-9]*:sha256:[0-9a-f]{64})$"
+            },
+            "scenario_urn": {
+              "type": "string",
+              "pattern": "^(urn:demo:urt\\-artifact\\-graph:scenario:(?:pf801|ct458):s[0-9]{2})$"
+            },
+            "status": {
+              "enum": [
+                "MATCH",
+                "MISMATCH"
+              ]
+            },
+            "actual_sha256": {
+              "type": "string",
+              "pattern": "^([0-9a-f]{64})$"
+            },
+            "expected_sha256": {
+              "type": "string",
+              "pattern": "^([0-9a-f]{64})$"
+            }
+          },
+          "required": [
+            "execution_allowed",
+            "acceptance_granted",
+            "production_gate",
+            "dispatched",
+            "retry",
+            "state_urn",
+            "scenario_urn",
+            "status",
+            "actual_sha256",
+            "expected_sha256"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "urtInput": {
+      "type": "object",
+      "properties": {
+        "scenario_urn": {
+          "type": "string",
+          "pattern": "^(urn:demo:urt\\-artifact\\-graph:scenario:(?:pf801|ct458):s[0-9]{2}|urn:demo:urt\\-artifact\\-graph:scenario:(?:pf801|ct458):s[0-9]{2}:v:[1-9][0-9]*:sha256:[0-9a-f]{64})$"
+        },
+        "urt": {
+          "type": "object",
+          "properties": {
+            "as_of": {
+              "type": "string",
+              "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,18})?Z)$"
+            }
+          },
+          "required": [
+            "as_of"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "scenario_urn",
+        "urt"
+      ],
+      "additionalProperties": false
+    },
+    "urtOutput": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "execution_allowed": {
+              "const": false
+            },
+            "acceptance_granted": {
+              "const": false
+            },
+            "production_gate": {
+              "const": "HOLD"
+            },
+            "dispatched": {
+              "const": false
+            },
+            "retry": {
+              "const": false
+            },
+            "status": {
+              "const": "UNKNOWN"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "execution_allowed",
+            "acceptance_granted",
+            "production_gate",
+            "dispatched",
+            "retry",
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "execution_allowed": {
+              "const": false
+            },
+            "acceptance_granted": {
+              "const": false
+            },
+            "production_gate": {
+              "const": "HOLD"
+            },
+            "dispatched": {
+              "const": false
+            },
+            "retry": {
+              "const": false
+            },
+            "state_urn": {
+              "type": "string",
+              "pattern": "^(urn:demo:urt\\-artifact\\-graph:scenario:(?:pf801|ct458):s[0-9]{2}:v:[1-9][0-9]*:sha256:[0-9a-f]{64})$"
+            },
+            "scenario_urn": {
+              "type": "string",
+              "pattern": "^(urn:demo:urt\\-artifact\\-graph:scenario:(?:pf801|ct458):s[0-9]{2})$"
+            },
+            "status": {
+              "const": "KNOWN"
+            },
+            "urt": {
+              "type": "object",
+              "properties": {
+                "event_at": {
+                  "type": "string",
+                  "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,18})?Z)$"
+                },
+                "observed_at": {
+                  "type": "string",
+                  "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,18})?Z)$"
+                },
+                "source": {
+                  "const": "synthetic-catalog"
+                }
+              },
+              "required": [
+                "event_at",
+                "observed_at",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            "evidence_as_of": {
+              "type": "string",
+              "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,18})?Z)$"
+            },
+            "evidence_history": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          },
+          "required": [
+            "execution_allowed",
+            "acceptance_granted",
+            "production_gate",
+            "dispatched",
+            "retry",
+            "state_urn",
+            "scenario_urn",
+            "status",
+            "urt",
+            "evidence_as_of",
+            "evidence_history"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "runInput": {
+      "type": "object",
+      "properties": {
+        "scenario_urn": {
+          "type": "string",
+          "pattern": "^(urn:demo:urt\\-artifact\\-graph:scenario:(?:pf801|ct458):s[0-9]{2}:v:[1-9][0-9]*:sha256:[0-9a-f]{64})$"
+        },
+        "urt": {
+          "type": "object",
+          "properties": {
+            "as_of": {
+              "type": "string",
+              "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,18})?Z)$"
+            }
+          },
+          "required": [
+            "as_of"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "scenario_urn",
+        "urt"
+      ],
+      "additionalProperties": false
+    },
+    "runOutput": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "execution_allowed": {
+              "const": false
+            },
+            "acceptance_granted": {
+              "const": false
+            },
+            "production_gate": {
+              "const": "HOLD"
+            },
+            "dispatched": {
+              "const": false
+            },
+            "retry": {
+              "const": false
+            },
+            "status": {
+              "const": "UNKNOWN"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "execution_allowed",
+            "acceptance_granted",
+            "production_gate",
+            "dispatched",
+            "retry",
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "execution_allowed": {
+              "const": false
+            },
+            "acceptance_granted": {
+              "const": false
+            },
+            "production_gate": {
+              "const": "HOLD"
+            },
+            "dispatched": {
+              "const": false
+            },
+            "retry": {
+              "const": false
+            },
+            "state_urn": {
+              "type": "string",
+              "pattern": "^(urn:demo:urt\\-artifact\\-graph:scenario:(?:pf801|ct458):s[0-9]{2}:v:[1-9][0-9]*:sha256:[0-9a-f]{64})$"
+            },
+            "scenario_urn": {
+              "type": "string",
+              "pattern": "^(urn:demo:urt\\-artifact\\-graph:scenario:(?:pf801|ct458):s[0-9]{2})$"
+            },
+            "status": {
+              "const": "EVALUATED-OFFLINE"
+            },
+            "result": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "execution_allowed",
+            "acceptance_granted",
+            "production_gate",
+            "dispatched",
+            "retry",
+            "state_urn",
+            "scenario_urn",
+            "status",
+            "result"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "summaryInput": {
+      "type": "object",
+      "properties": {
+        "scenario_urn": {
+          "type": "string",
+          "pattern": "^(urn:demo:urt\\-artifact\\-graph:scenario:(?:pf801|ct458):s[0-9]{2})$"
+        }
+      },
+      "required": [
+        "scenario_urn"
+      ],
+      "additionalProperties": false
+    },
+    "summaryOutput": {
+      "type": "object",
+      "properties": {
+        "scenario_urn": {
+          "type": "string",
+          "pattern": "^(urn:demo:urt\\-artifact\\-graph:scenario:(?:pf801|ct458):s[0-9]{2})$"
+        },
+        "production_gate": {
+          "const": "HOLD"
+        }
+      },
+      "required": [
+        "scenario_urn",
+        "production_gate"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

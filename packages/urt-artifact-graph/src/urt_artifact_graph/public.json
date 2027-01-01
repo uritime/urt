@@ -1,0 +1,86 @@
+[
+  {
+    "subject": {
+      "repository": "semcod/planfile",
+      "pr": 801,
+      "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+      "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+    },
+    "context": {
+      "correlation": "local-semcod-planfile-pr-801-ticket-524",
+      "required_checks": [
+        "ci-loop",
+        "notify",
+        "freshness",
+        "governance / remote lifecycle",
+        "governance / enforce",
+        "test (3.10)",
+        "test (3.13)",
+        "onedev/local-verify"
+      ],
+      "required_checks_source": "protected registry + GitHub applied rules (env/request)"
+    },
+    "review": {
+      "url": "https://github.com/semcod/planfile/pull/801#pullrequestreview-6580342207",
+      "id": 6580342207,
+      "commit_id": "8b46150c7ffad8be83b5ce288d01597dc1f7f214",
+      "state": "APPROVED",
+      "decision": "D-524-2910",
+      "submitted_at": "2027-01-01T01:24:23Z",
+      "observed_checks": [
+        "notify=PASS",
+        "governance / enforce=PASS",
+        "governance / remote lifecycle=PASS",
+        "test (3.13)=PASS",
+        "test (3.10)=PASS",
+        "freshness=PASS",
+        "ci-loop=PASS",
+        "onedev/local-verify=PASS"
+      ],
+      "superseded_checks": [],
+      "reported_change_digest": "3d34e3bf3e3293bdb076888de2de9f776da493296ad69e7bbc25020e2aeb231c"
+    },
+    "merge": {
+      "url": "https://github.com/semcod/planfile/pull/801",
+      "sha": "4138015e37e961bdccd8a455fdbf02c23eca3e65",
+      "merged_at": "2027-01-01T01:24:44Z"
+    }
+  },
+  {
+    "subject": {
+      "repository": "cotutorial/cotutorial",
+      "pr": 458,
+      "base": "a1e11e08112b126fbae064eac98ecbf48dea29c9",
+      "head": "9307d26c9cc99cbf2f66e0fe4d77c682c4af5e63"
+    },
+    "context": {
+      "correlation": "local-cotutorial-cotutorial-pr-458-ticket-346",
+      "required_checks": [
+        "onedev/local-verify",
+        "governance / enforce",
+        "governance / remote lifecycle"
+      ],
+      "required_checks_source": "protected registry (env/request)"
+    },
+    "review": {
+      "url": "https://github.com/cotutorial/cotutorial/pull/458#pullrequestreview-6582471405",
+      "id": 6582471405,
+      "commit_id": "9307d26c9cc99cbf2f66e0fe4d77c682c4af5e63",
+      "state": "APPROVED",
+      "decision": "D-346-8336",
+      "submitted_at": "2027-01-01T09:33:48Z",
+      "observed_checks": [
+        "governance / remote lifecycle=PASS",
+        "governance / enforce=PASS",
+        "onedev/local-verify=PASS"
+      ],
+      "superseded_checks": [],
+      "reported_change_digest": "259dbe919c0345d6664def197a37c173ae5cbb4c06b58049b3b8639bd422c4fe"
+    },
+    "merge": {
+      "url": "https://github.com/cotutorial/cotutorial/pull/458",
+      "sha": "6bb35f406e1468735032fc48fec714ce40e63685",
+      "merged_at": "2027-01-01T09:34:11Z"
+    }
+  }
+]

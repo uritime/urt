@@ -1,0 +1,477 @@
+[
+  {
+    "id": "urn:demo:urt-artifact-graph:scenario:pf801:s01",
+    "slug": "before-publication",
+    "versions": [
+      {
+        "id": "urn:demo:urt-artifact-graph:scenario:pf801:s01:v:1:sha256:6c1b649b022bb60267f44454816cedc39137c12afe36792367bb330f67da5147",
+        "sha256": "6c1b649b022bb60267f44454816cedc39137c12afe36792367bb330f67da5147",
+        "content": {
+          "scenario_urn": "urn:demo:urt-artifact-graph:scenario:pf801:s01",
+          "version": 1,
+          "query": {
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "context": {
+              "correlation": "local-semcod-planfile-pr-801-ticket-524",
+              "required_checks": [
+                "ci-loop",
+                "notify",
+                "freshness",
+                "governance / remote lifecycle",
+                "governance / enforce",
+                "test (3.10)",
+                "test (3.13)",
+                "onedev/local-verify"
+              ],
+              "required_checks_source": "protected registry + GitHub applied rules (env/request)"
+            },
+            "allowed_scopes": [
+              "scope://github.com/semcod/planfile"
+            ],
+            "as_of": "2027-01-01T01:24:22Z",
+            "max_age_hours": 1
+          }
+        },
+        "urt": {
+          "event_at": "2027-01-02T00:00:00.000000001Z",
+          "observed_at": "2027-01-02T00:00:00.100000001Z",
+          "source": "synthetic-catalog"
+        }
+      }
+    ]
+  },
+  {
+    "id": "urn:demo:urt-artifact-graph:scenario:pf801:s02",
+    "slug": "published-before-import",
+    "versions": [
+      {
+        "id": "urn:demo:urt-artifact-graph:scenario:pf801:s02:v:1:sha256:33da62e67f0e8cd891002932223e74bcbeafe1dd6b10319ef53721ac7ecd35d2",
+        "sha256": "33da62e67f0e8cd891002932223e74bcbeafe1dd6b10319ef53721ac7ecd35d2",
+        "content": {
+          "scenario_urn": "urn:demo:urt-artifact-graph:scenario:pf801:s02",
+          "version": 1,
+          "query": {
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "context": {
+              "correlation": "local-semcod-planfile-pr-801-ticket-524",
+              "required_checks": [
+                "ci-loop",
+                "notify",
+                "freshness",
+                "governance / remote lifecycle",
+                "governance / enforce",
+                "test (3.10)",
+                "test (3.13)",
+                "onedev/local-verify"
+              ],
+              "required_checks_source": "protected registry + GitHub applied rules (env/request)"
+            },
+            "allowed_scopes": [
+              "scope://github.com/semcod/planfile"
+            ],
+            "as_of": "2027-01-01T01:24:23.125000000Z",
+            "max_age_hours": 1
+          }
+        },
+        "urt": {
+          "event_at": "2027-01-02T00:00:00.000000001Z",
+          "observed_at": "2027-01-02T00:00:00.100000001Z",
+          "source": "synthetic-catalog"
+        }
+      },
+      {
+        "id": "urn:demo:urt-artifact-graph:scenario:pf801:s02:v:2:sha256:986481ceadb40afeb217a6f94555f7c198316443e789545d96927a9d9d53bce0",
+        "sha256": "986481ceadb40afeb217a6f94555f7c198316443e789545d96927a9d9d53bce0",
+        "content": {
+          "scenario_urn": "urn:demo:urt-artifact-graph:scenario:pf801:s02",
+          "version": 2,
+          "query": {
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "context": {
+              "correlation": "local-semcod-planfile-pr-801-ticket-524",
+              "required_checks": [
+                "ci-loop",
+                "notify",
+                "freshness",
+                "governance / remote lifecycle",
+                "governance / enforce",
+                "test (3.10)",
+                "test (3.13)",
+                "onedev/local-verify"
+              ],
+              "required_checks_source": "protected registry + GitHub applied rules (env/request)"
+            },
+            "allowed_scopes": [
+              "scope://github.com/semcod/planfile"
+            ],
+            "as_of": "2027-01-01T01:24:23.125000000Z",
+            "max_age_hours": 2
+          }
+        },
+        "urt": {
+          "event_at": "2027-01-02T00:00:00.100000002Z",
+          "observed_at": "2027-01-02T00:00:01.100000002Z",
+          "source": "synthetic-catalog"
+        }
+      }
+    ]
+  },
+  {
+    "id": "urn:demo:urt-artifact-graph:scenario:pf801:s03",
+    "slug": "exact-pair",
+    "versions": [
+      {
+        "id": "urn:demo:urt-artifact-graph:scenario:pf801:s03:v:1:sha256:0c66c875519651e219750918b28b60764d41195bfe786e8988737a847699b3d5",
+        "sha256": "0c66c875519651e219750918b28b60764d41195bfe786e8988737a847699b3d5",
+        "content": {
+          "scenario_urn": "urn:demo:urt-artifact-graph:scenario:pf801:s03",
+          "version": 1,
+          "query": {
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "context": {
+              "correlation": "local-semcod-planfile-pr-801-ticket-524",
+              "required_checks": [
+                "ci-loop",
+                "notify",
+                "freshness",
+                "governance / remote lifecycle",
+                "governance / enforce",
+                "test (3.10)",
+                "test (3.13)",
+                "onedev/local-verify"
+              ],
+              "required_checks_source": "protected registry + GitHub applied rules (env/request)"
+            },
+            "allowed_scopes": [
+              "scope://github.com/semcod/planfile"
+            ],
+            "as_of": "2027-01-01T01:24:24Z",
+            "max_age_hours": 1
+          }
+        },
+        "urt": {
+          "event_at": "2027-01-02T00:00:00.000000001Z",
+          "observed_at": "2027-01-02T00:00:00.100000001Z",
+          "source": "synthetic-catalog"
+        }
+      }
+    ]
+  },
+  {
+    "id": "urn:demo:urt-artifact-graph:scenario:pf801:s04",
+    "slug": "counterfactual-base",
+    "versions": [
+      {
+        "id": "urn:demo:urt-artifact-graph:scenario:pf801:s04:v:1:sha256:821a11752f9f20d6a1afb6683cd2e71e449d7b3d7df9fcddf7e9e2a08e59ab34",
+        "sha256": "821a11752f9f20d6a1afb6683cd2e71e449d7b3d7df9fcddf7e9e2a08e59ab34",
+        "content": {
+          "scenario_urn": "urn:demo:urt-artifact-graph:scenario:pf801:s04",
+          "version": 1,
+          "query": {
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "0ea281fd1b5d71695f561ae5897e6d2c05310232",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "context": {
+              "correlation": "local-semcod-planfile-pr-801-ticket-524",
+              "required_checks": [
+                "ci-loop",
+                "notify",
+                "freshness",
+                "governance / remote lifecycle",
+                "governance / enforce",
+                "test (3.10)",
+                "test (3.13)",
+                "onedev/local-verify"
+              ],
+              "required_checks_source": "protected registry + GitHub applied rules (env/request)"
+            },
+            "allowed_scopes": [
+              "scope://github.com/semcod/planfile"
+            ],
+            "as_of": "2027-01-01T01:24:24Z",
+            "max_age_hours": 1
+          }
+        },
+        "urt": {
+          "event_at": "2027-01-02T00:00:00.000000001Z",
+          "observed_at": "2027-01-02T00:00:00.100000001Z",
+          "source": "synthetic-catalog"
+        }
+      }
+    ]
+  },
+  {
+    "id": "urn:demo:urt-artifact-graph:scenario:pf801:s05",
+    "slug": "after-merge",
+    "versions": [
+      {
+        "id": "urn:demo:urt-artifact-graph:scenario:pf801:s05:v:1:sha256:d1d211b025cc0bd1c4bc2c61db6ebceda8cc8b8c2fe3e070450b487fafd55ffe",
+        "sha256": "d1d211b025cc0bd1c4bc2c61db6ebceda8cc8b8c2fe3e070450b487fafd55ffe",
+        "content": {
+          "scenario_urn": "urn:demo:urt-artifact-graph:scenario:pf801:s05",
+          "version": 1,
+          "query": {
+            "subject": {
+              "repository": "semcod/planfile",
+              "pr": 801,
+              "base": "dd9bac4e64b56b154d50fa9b0f3bc11d9976270a",
+              "head": "8b46150c7ffad8be83b5ce288d01597dc1f7f214"
+            },
+            "context": {
+              "correlation": "local-semcod-planfile-pr-801-ticket-524",
+              "required_checks": [
+                "ci-loop",
+                "notify",
+                "freshness",
+                "governance / remote lifecycle",
+                "governance / enforce",
+                "test (3.10)",
+                "test (3.13)",
+                "onedev/local-verify"
+              ],
+              "required_checks_source": "protected registry + GitHub applied rules (env/request)"
+            },
+            "allowed_scopes": [
+              "scope://github.com/semcod/planfile"
+            ],
+            "as_of": "2027-01-01T01:24:45Z",
+            "max_age_hours": 1
+          }
+        },
+        "urt": {
+          "event_at": "2027-01-02T00:00:00.000000001Z",
+          "observed_at": "2027-01-02T00:00:00.100000001Z",
+          "source": "synthetic-catalog"
+        }
+      }
+    ]
+  },
+  {
+    "id": "urn:demo:urt-artifact-graph:scenario:ct458:s01",
+    "slug": "before-publication",
+    "versions": [
+      {
+        "id": "urn:demo:urt-artifact-graph:scenario:ct458:s01:v:1:sha256:c5be198939a0b0da871dba93e70b5d96bc643e65831d2d6caa9e982feb0395a1",
+        "sha256": "c5be198939a0b0da871dba93e70b5d96bc643e65831d2d6caa9e982feb0395a1",
+        "content": {
+          "scenario_urn": "urn:demo:urt-artifact-graph:scenario:ct458:s01",
+          "version": 1,
+          "query": {
+            "subject": {
+              "repository": "cotutorial/cotutorial",
+              "pr": 458,
+              "base": "a1e11e08112b126fbae064eac98ecbf48dea29c9",
+              "head": "9307d26c9cc99cbf2f66e0fe4d77c682c4af5e63"
+            },
+            "context": {
+              "correlation": "local-cotutorial-cotutorial-pr-458-ticket-346",
+              "required_checks": [
+                "onedev/local-verify",
+                "governance / enforce",
+                "governance / remote lifecycle"
+              ],
+              "required_checks_source": "protected registry (env/request)"
+            },
+            "allowed_scopes": [
+              "scope://github.com/cotutorial/cotutorial"
+            ],
+            "as_of": "2027-01-01T09:33:47Z",
+            "max_age_hours": 1
+          }
+        },
+        "urt": {
+          "event_at": "2027-01-02T00:00:00.000000001Z",
+          "observed_at": "2027-01-02T00:00:00.100000001Z",
+          "source": "synthetic-catalog"
+        }
+      }
+    ]
+  },
+  {
+    "id": "urn:demo:urt-artifact-graph:scenario:ct458:s02",
+    "slug": "published-before-import",
+    "versions": [
+      {
+        "id": "urn:demo:urt-artifact-graph:scenario:ct458:s02:v:1:sha256:2751d8dfc509c68dc3cb43678ee4de083cc6310441de1752a3f3ce39f08c97f3",
+        "sha256": "2751d8dfc509c68dc3cb43678ee4de083cc6310441de1752a3f3ce39f08c97f3",
+        "content": {
+          "scenario_urn": "urn:demo:urt-artifact-graph:scenario:ct458:s02",
+          "version": 1,
+          "query": {
+            "subject": {
+              "repository": "cotutorial/cotutorial",
+              "pr": 458,
+              "base": "a1e11e08112b126fbae064eac98ecbf48dea29c9",
+              "head": "9307d26c9cc99cbf2f66e0fe4d77c682c4af5e63"
+            },
+            "context": {
+              "correlation": "local-cotutorial-cotutorial-pr-458-ticket-346",
+              "required_checks": [
+                "onedev/local-verify",
+                "governance / enforce",
+                "governance / remote lifecycle"
+              ],
+              "required_checks_source": "protected registry (env/request)"
+            },
+            "allowed_scopes": [
+              "scope://github.com/cotutorial/cotutorial"
+            ],
+            "as_of": "2027-01-01T09:33:48.125000000Z",
+            "max_age_hours": 1
+          }
+        },
+        "urt": {
+          "event_at": "2027-01-02T00:00:00.000000001Z",
+          "observed_at": "2027-01-02T00:00:00.100000001Z",
+          "source": "synthetic-catalog"
+        }
+      }
+    ]
+  },
+  {
+    "id": "urn:demo:urt-artifact-graph:scenario:ct458:s03",
+    "slug": "exact-pair",
+    "versions": [
+      {
+        "id": "urn:demo:urt-artifact-graph:scenario:ct458:s03:v:1:sha256:5e3f4f9d8a2c623a83ca377adde83867fe19ff27902c8abdcb1e66b2afdd1984",
+        "sha256": "5e3f4f9d8a2c623a83ca377adde83867fe19ff27902c8abdcb1e66b2afdd1984",
+        "content": {
+          "scenario_urn": "urn:demo:urt-artifact-graph:scenario:ct458:s03",
+          "version": 1,
+          "query": {
+            "subject": {
+              "repository": "cotutorial/cotutorial",
+              "pr": 458,
+              "base": "a1e11e08112b126fbae064eac98ecbf48dea29c9",
+              "head": "9307d26c9cc99cbf2f66e0fe4d77c682c4af5e63"
+            },
+            "context": {
+              "correlation": "local-cotutorial-cotutorial-pr-458-ticket-346",
+              "required_checks": [
+                "onedev/local-verify",
+                "governance / enforce",
+                "governance / remote lifecycle"
+              ],
+              "required_checks_source": "protected registry (env/request)"
+            },
+            "allowed_scopes": [
+              "scope://github.com/cotutorial/cotutorial"
+            ],
+            "as_of": "2027-01-01T09:33:49Z",
+            "max_age_hours": 1
+          }
+        },
+        "urt": {
+          "event_at": "2027-01-02T00:00:00.000000001Z",
+          "observed_at": "2027-01-02T00:00:00.100000001Z",
+          "source": "synthetic-catalog"
+        }
+      }
+    ]
+  },
+  {
+    "id": "urn:demo:urt-artifact-graph:scenario:ct458:s04",
+    "slug": "counterfactual-base",
+    "versions": [
+      {
+        "id": "urn:demo:urt-artifact-graph:scenario:ct458:s04:v:1:sha256:1fa712b181fc75de73e1e4ad6ff6f5f260d081772bc487e3740226d6ab250bd5",
+        "sha256": "1fa712b181fc75de73e1e4ad6ff6f5f260d081772bc487e3740226d6ab250bd5",
+        "content": {
+          "scenario_urn": "urn:demo:urt-artifact-graph:scenario:ct458:s04",
+          "version": 1,
+          "query": {
+            "subject": {
+              "repository": "cotutorial/cotutorial",
+              "pr": 458,
+              "base": "e045eab42d51ddf7ecafb12b81b36ad0b3c02dd1",
+              "head": "9307d26c9cc99cbf2f66e0fe4d77c682c4af5e63"
+            },
+            "context": {
+              "correlation": "local-cotutorial-cotutorial-pr-458-ticket-346",
+              "required_checks": [
+                "onedev/local-verify",
+                "governance / enforce",
+                "governance / remote lifecycle"
+              ],
+              "required_checks_source": "protected registry (env/request)"
+            },
+            "allowed_scopes": [
+              "scope://github.com/cotutorial/cotutorial"
+            ],
+            "as_of": "2027-01-01T09:33:49Z",
+            "max_age_hours": 1
+          }
+        },
+        "urt": {
+          "event_at": "2027-01-02T00:00:00.000000001Z",
+          "observed_at": "2027-01-02T00:00:00.100000001Z",
+          "source": "synthetic-catalog"
+        }
+      }
+    ]
+  },
+  {
+    "id": "urn:demo:urt-artifact-graph:scenario:ct458:s05",
+    "slug": "after-merge",
+    "versions": [
+      {
+        "id": "urn:demo:urt-artifact-graph:scenario:ct458:s05:v:1:sha256:dbdb69380bed32ad281fea7456f4efdbfc3aba1c81aa059c2dcb2f5ef24b909f",
+        "sha256": "dbdb69380bed32ad281fea7456f4efdbfc3aba1c81aa059c2dcb2f5ef24b909f",
+        "content": {
+          "scenario_urn": "urn:demo:urt-artifact-graph:scenario:ct458:s05",
+          "version": 1,
+          "query": {
+            "subject": {
+              "repository": "cotutorial/cotutorial",
+              "pr": 458,
+              "base": "a1e11e08112b126fbae064eac98ecbf48dea29c9",
+              "head": "9307d26c9cc99cbf2f66e0fe4d77c682c4af5e63"
+            },
+            "context": {
+              "correlation": "local-cotutorial-cotutorial-pr-458-ticket-346",
+              "required_checks": [
+                "onedev/local-verify",
+                "governance / enforce",
+                "governance / remote lifecycle"
+              ],
+              "required_checks_source": "protected registry (env/request)"
+            },
+            "allowed_scopes": [
+              "scope://github.com/cotutorial/cotutorial"
+            ],
+            "as_of": "2027-01-01T09:34:12Z",
+            "max_age_hours": 1
+          }
+        },
+        "urt": {
+          "event_at": "2027-01-02T00:00:00.000000001Z",
+          "observed_at": "2027-01-02T00:00:00.100000001Z",
+          "source": "synthetic-catalog"
+        }
+      }
+    ]
+  }
+]

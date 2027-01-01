@@ -1,0 +1,48 @@
+[
+  {
+    "uri": "proc://urt-artifact-graph/scenario/validate",
+    "input": {
+      "scenario_urn": "urn:demo:urt-artifact-graph:scenario:pf801:s02:v:1:sha256:33da62e67f0e8cd891002932223e74bcbeafe1dd6b10319ef53721ac7ecd35d2",
+      "urt": {
+        "as_of": "2027-01-02T00:00:01Z"
+      },
+      "expected_sha256": "33da62e67f0e8cd891002932223e74bcbeafe1dd6b10319ef53721ac7ecd35d2"
+    }
+  },
+  {
+    "uri": "proc://urt-artifact-graph/scenario/urt",
+    "input": {
+      "scenario_urn": "urn:demo:urt-artifact-graph:scenario:pf801:s02",
+      "urt": {
+        "as_of": "2027-01-02T00:00:01Z"
+      }
+    }
+  },
+  {
+    "uri": "proc://urt-artifact-graph/scenario/urt",
+    "input": {
+      "scenario_urn": "urn:demo:urt-artifact-graph:scenario:pf801:s02",
+      "urt": {
+        "as_of": "2027-01-02T00:00:02Z"
+      }
+    }
+  },
+  {
+    "uri": "proc://urt-artifact-graph/scenario/run",
+    "input": {
+      "scenario_urn": "urn:demo:urt-artifact-graph:scenario:pf801:s02:v:1:sha256:33da62e67f0e8cd891002932223e74bcbeafe1dd6b10319ef53721ac7ecd35d2",
+      "urt": {
+        "as_of": "2027-01-02T00:00:01Z"
+      }
+    }
+  },
+  {
+    "uri": "proc://urt-artifact-graph/scenario/urt",
+    "input": {
+      "scenario_urn": "urn:demo:urt-artifact-graph:scenario:pf801:s03",
+      "urt": {
+        "as_of": "2027-01-02T00:00:02Z"
+      }
+    }
+  }
+]

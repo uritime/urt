@@ -1,0 +1,99 @@
+{
+  "schema": "demo-registry-projection/v2",
+  "operations": [
+    {
+      "uri": "proc://urt-artifact-graph/scenario/validate",
+      "input_contract": "https://demo.invalid/contracts.json#/$defs/validateInput",
+      "output_contract": "https://demo.invalid/contracts.json#/$defs/validateOutput",
+      "handler": "validate",
+      "implementation_urn": "urn:demo:urt-artifact-graph:implementation:python:v:2:sha256:4e318e7b8833d6d39cc91a9e1a21a15a509fd07240ca60fd0ac5363ee99806f0",
+      "policy": "fixture-only"
+    },
+    {
+      "uri": "proc://urt-artifact-graph/scenario/urt",
+      "input_contract": "https://demo.invalid/contracts.json#/$defs/urtInput",
+      "output_contract": "https://demo.invalid/contracts.json#/$defs/urtOutput",
+      "handler": "urt",
+      "implementation_urn": "urn:demo:urt-artifact-graph:implementation:python:v:2:sha256:4e318e7b8833d6d39cc91a9e1a21a15a509fd07240ca60fd0ac5363ee99806f0",
+      "policy": "fixture-only"
+    },
+    {
+      "uri": "proc://urt-artifact-graph/scenario/run",
+      "input_contract": "https://demo.invalid/contracts.json#/$defs/runInput",
+      "output_contract": "https://demo.invalid/contracts.json#/$defs/runOutput",
+      "handler": "run",
+      "implementation_urn": "urn:demo:urt-artifact-graph:implementation:python:v:2:sha256:4e318e7b8833d6d39cc91a9e1a21a15a509fd07240ca60fd0ac5363ee99806f0",
+      "policy": "fixture-only"
+    }
+  ],
+  "implementations": [
+    {
+      "artifact_urn": "urn:demo:urt-artifact-graph:implementation:python",
+      "state_urn": "urn:demo:urt-artifact-graph:implementation:python:v:2:sha256:4e318e7b8833d6d39cc91a9e1a21a15a509fd07240ca60fd0ac5363ee99806f0",
+      "repository": "demo/urt-artifact-graph",
+      "revision": "fixture-3.0.0",
+      "path": "implementations/scenario.py",
+      "sha256": "4e318e7b8833d6d39cc91a9e1a21a15a509fd07240ca60fd0ac5363ee99806f0",
+      "language": "python",
+      "runtime_manifest_urn": "urn:demo:urt-artifact-graph:runtime:python:sha256:cac744cd8e77401ddd5de468121965bb716e663186235bd7761a17f6465a0d9f",
+      "profile": "python-native-v1",
+      "visibility": "fixture-only",
+      "contracts": [
+        {
+          "uri": "proc://urt-artifact-graph/scenario/validate",
+          "input_contract": "https://demo.invalid/contracts.json#/$defs/validateInput",
+          "output_contract": "https://demo.invalid/contracts.json#/$defs/validateOutput"
+        },
+        {
+          "uri": "proc://urt-artifact-graph/scenario/urt",
+          "input_contract": "https://demo.invalid/contracts.json#/$defs/urtInput",
+          "output_contract": "https://demo.invalid/contracts.json#/$defs/urtOutput"
+        },
+        {
+          "uri": "proc://urt-artifact-graph/scenario/run",
+          "input_contract": "https://demo.invalid/contracts.json#/$defs/runInput",
+          "output_contract": "https://demo.invalid/contracts.json#/$defs/runOutput"
+        }
+      ]
+    },
+    {
+      "artifact_urn": "urn:demo:urt-artifact-graph:implementation:javascript",
+      "state_urn": "urn:demo:urt-artifact-graph:implementation:javascript:v:1:sha256:72515768ebdf2e422926ca4a74d3c74d851a6a6e775f076c1268820b6380d8ab",
+      "repository": "demo/urt-artifact-graph",
+      "revision": "fixture-3.0.0",
+      "path": "implementations/summary.mjs",
+      "sha256": "72515768ebdf2e422926ca4a74d3c74d851a6a6e775f076c1268820b6380d8ab",
+      "language": "javascript",
+      "runtime_manifest_urn": "urn:demo:urt-artifact-graph:runtime:javascript:sha256:84cb79dd121b4c3b46f14dfab82d660c3d095db603cc394103e9929877c71ade",
+      "profile": "poa-node-v1",
+      "visibility": "catalog-only",
+      "contracts": [],
+      "metadata_example": {
+        "uri": "proc://urt-artifact-graph/scenario/summary",
+        "input_contract": "https://demo.invalid/contracts.json#/$defs/summaryInput",
+        "output_contract": "https://demo.invalid/contracts.json#/$defs/summaryOutput",
+        "registered": false
+      }
+    }
+  ],
+  "runtime_manifests": [
+    {
+      "id": "urn:demo:urt-artifact-graph:runtime:python:sha256:cac744cd8e77401ddd5de468121965bb716e663186235bd7761a17f6465a0d9f",
+      "content": {
+        "language": "python",
+        "minimum": "3.11",
+        "dependencies": "stdlib"
+      }
+    },
+    {
+      "id": "urn:demo:urt-artifact-graph:runtime:javascript:sha256:84cb79dd121b4c3b46f14dfab82d660c3d095db603cc394103e9929877c71ade",
+      "content": {
+        "language": "javascript",
+        "minimum": "20",
+        "dependencies": "stdlib"
+      }
+    }
+  ],
+  "transport_endpoint": null,
+  "execution_allowed": false
+}
