@@ -1,56 +1,56 @@
-# URT Artifact Graph 0.5.0
+# URT Artifact Graph 0.6.0
 
-A deterministic impact planner and read-only URT history replay, with an optional local language adapter. Python 3.11 or newer; no third-party runtime dependencies. The full laboratory includes CoTutorial recipes, pinned upstream modules and a reproducible offline qualification runner.
+Read-only diagnostics for missing evidence before a merge, deterministic artifact replay, and optional native advisory decisions. Python 3.11 or newer. The core has no third-party runtime dependencies; real D1 inference uses an explicitly installed, pinned SubLLM contract.
 
-## Installed package
+The repository location supplied by the owner is **`uritime/urt`, `packages/urt-artifact-graph`**. Package version 0.6.0 is independent of the root URT version. Upgrade instructions are in [UPGRADE-0.6.0.md](UPGRADE-0.6.0.md).
+
+## Installed commands
 
 ```sh
-urt-replay
-urt-replay --examples
+urt-diagnose --cases --json
+urt-advise --offline-demo
+urt-advise --benchmark --no-model
 urt-profile --matrix
+urt-replay --examples
 urt-assist --offline-demo
-python3 -B -m urt_artifact_graph.fixture
 ```
 
-The offline assistant example exercises the boundary with a fixed synthetic selection. It does not contact a model or measure model quality.
+The diagnostic report follows eight stages: ticket, queue, decision, runner, checks, Validator, merge and receipt. It identifies the first evidence gap, exact subject/context discrepancies and the limits of each conclusion. No observation means UNKNOWN. Explicit evidence that a step was not run means NOT_RUN. All outputs retain production HOLD.
 
-For an already configured local Ollama server and caller-owned D1 tag:
+The case corpus combines separately identified synthetic traces, retrieved public PR metadata and owner-reported deployment observations. Merge metadata is not installation evidence. A measured interval requires both relevant timestamps; an unexplained interval is not attributed to a runner or Validator without evidence.
+
+## Native D1 and advisory boundaries
+
+The D1 path uses the existing **SubLLM `decisions.decide`** contract: `/v1/systemone`, named questions and typed answers. It does not route D1 through Chat API or choose a fallback model. The real runtime must match the pinned SubLLM source contract and have the requested local model. Missing runtime or model remains HOLD/NOT_RUN.
+
+The advisor consumes the same deterministic diagnostic input and uses a versioned question catalog. Its envelope records the input SHA, question profile, model metadata, sources, limitations and URT timestamps. Confidence is advisory; the initial threshold is an explicit policy proposal, not calibrated proof. Model output never grants merge, changes policy or turns a failed check into PASS.
+
+`urt-advise --benchmark --no-model` evaluates the deterministic side on the diagnostic corpus and records the model side as NOT_RUN with null accuracy. A real benchmark is a separate explicit invocation without `--no-model`. Offline examples and mock transport tests are not model-quality measurements.
+
+The legacy `urt-assist` command still accepts separate caller-supplied URN, `as_of` and expected content SHA. Its D1 selection uses the native decision path; generic Chat API tests use an explicitly different model tag. A model selects an operation or abstains; the existing pinned evaluator checks arguments and produces the read-only result.
+
+## Profiles, replay and standards
+
+CoTutorial and Planfile profiles preserve their declared public review context, exact version/state and source. Their 22-case matrix retains six READY metadata results and sixteen UNKNOWN/HOLD results, with production HOLD in every case. The replay core preserves independent event and observation times and full source precision. A lower-precision projection that changes the selected evidence is withheld.
+
+The full laboratory checks pinned POA, Test-POA, Scope and URIProcess schemas. Expected acceptance/rejection vectors can pass while overall Wellmanifest conformance remains INCOMPLETE. Candidate URIs remain unregistered and no migration is assumed. The schemas and proposal documents are not independent acceptance.
+
+## Qualification and repository integration
+
+In the full release archive:
 
 ```sh
-urt-assist --model d1:2b \
-  --text 'Show the historical state of the scenario' \
-  --scenario-urn urn:demo:urt-artifact-graph:scenario:pf801:s02 \
-  --as-of 2027-01-02T00:00:01Z
+python3 -BS tools/qualify_offline.py --include-standards --include-release
 ```
 
-The server must run with cloud features disabled (`OLLAMA_NO_CLOUD=1`). The adapter accepts literal loopback endpoints, checks exact model identity, and rejects declared remote/cloud model metadata. A loopback connection and a digest reported by a server are not proof of where inference ran. No model is downloaded and no fallback provider is selected.
+The optional flags require already installed `jsonschema`, `pip`, `setuptools` and `wheel`. The laboratory includes an eight-stage integration CoTutorial, the pinned upstream Markdown parser, separate native-run status, source binding and historical reports. Owner-reported native CoTutorial/Autodo results for 0.5.0 are kept distinct from local 0.6.0 evidence.
 
-The model may select `urt`, `validate`, `run` or `abstain`. Here `run` means evaluating an existing historical scenario offline. URN, as-of time and expected SHA-256 are separate caller inputs; the existing deterministic evaluator validates them. Invalid output, a missing model or an incomplete response produces HOLD without retry. A timed-out request may have reached the server; attempted and confirmed response states remain distinct.
-
-`urt-assist --benchmark /path/to/assistant_cases.json` measures real model responses on an explicitly supplied labeled corpus. The full ZIP includes 24 PL/EN/DE cases. The benchmark reports completion, exact model metadata, false accepts and timings; an incomplete run never reports full accuracy. The source distribution places the corpus beside the exported tests; it is not installed as wheel package data.
-
-## Versioned project profiles
-
-The new profile boundary compares the caller-selected immutable profile state with captured review context for CoTutorial and semcod/planfile. Required checks, project scope and source of requirements are versioned and pinned. Missing, changed or ambiguous profiles produce HOLD. These are local proposal profiles derived from declared public review metadata; they are not current branch protection rules or execution authorization.
-
-The comparison reuses the existing replay. The 22-case matrix contains 11 scenarios per project, with three READY metadata views and eight UNKNOWN/HOLD results each. Production remains HOLD for every case. Full-precision event and observation times remain authoritative; a projection that would change the selected history by truncating seconds is withheld.
-
-The full laboratory checks two distinct pinned URI grammars: POA processUri and test-poa coverage URIs. Candidate URIs remain unregistered and migration is disabled. Optional schema checks use an installed Draft 2020-12 validator and are excluded from runtime dependencies.
-
-## Artifact and history semantics
-
-A logical URN identifies a resource; a versioned URN binds its content. A URL locates its source. Event and observation time remain independent. The planner identifies affected tests and explains reuse or a hold. Unknown effects remain in the history. No retries occur. Demo namespaces and procedure URIs are local examples. The evaluator does not dispatch procedures.
-
-Replay retains the previously captured public metadata for [Planfile #801](https://github.com/semcod/planfile/pull/801#pullrequestreview-6580342207) and [CoTutorial #458](https://github.com/cotutorial/cotutorial/pull/458#pullrequestreview-6582471405). Arrival times and changed-base cases are synthetic. READY describes metadata only. Tested production trees, runner identity and independent acceptance remain unverified.
-
-## Full laboratory and exported sources
-
-In the full ZIP, follow `START.md` and run `python3 -BS tools/qualify_offline.py`. `reports/qualification.json` distinguishes current local PASS from model inference, isolated Docker and native CoTutorial CLI that were not run. Reports from earlier releases are historical evidence. The separately reported 95-test Docker variant has a different archive hash and has not been reproduced from its unavailable original sources. The CoTutorial smoke check uses an unmodified pinned upstream Markdown parser; it does not replace the native CLI or Rust kernel.
-
-In the exported public source tree run:
+In this exported package directory:
 
 ```sh
 PYTHONPATH=src python3 -BS -m unittest discover -s tests
 ```
 
-The wheel and public source export exclude private qualification inputs, vendored laboratory modules and reports. All result paths retain `production_gate=HOLD`; model output never grants execution or acceptance.
+From the monorepo root, keep the existing repository test-discovery configuration. Do not replace root `pyproject.toml`, `pytest.ini`, workflows, Validator rules or the root URT version with files from this package.
+
+The update bundle in the full archive contains only public-export changes under `packages/urt-artifact-graph`, with exact before/after hashes and batches of at most 15 files. It first compares the complete 0.5.0 export. A partial first publication or unexpected local change stops application. The tool does not commit, push or merge.

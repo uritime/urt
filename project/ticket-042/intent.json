@@ -1,0 +1,108 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-042",
+  "summary": "Add native advisory support to URT Artifact Graph 0.6.0 (PLF-44629)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-042/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "packages/urt-artifact-graph/MANIFEST.in",
+    "packages/urt-artifact-graph/README.md",
+    "packages/urt-artifact-graph/UPGRADE-0.6.0.md",
+    "packages/urt-artifact-graph/pyproject.toml",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/advisory.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/assistant.py",
+    "packages/urt-artifact-graph/src/urt_artifact_graph/question-profiles.json",
+    "packages/urt-artifact-graph/tests/test_advisory.py",
+    "packages/urt-artifact-graph/tests/test_assistant.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "6fe0dc4d9dd8f899710dfb086371e11f30d18613",
+    "outcome": "Package URT Artifact Graph 0.6.0 with the native SubLLM advisory interface and versioned question profiles.",
+    "nonGoals": [
+      "No changes to the root package, its version, workflows or repository visibility.",
+      "No private laboratory inputs, external model calls, tags, package registry publication or deployment."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 9,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Reuse the accepted diagnostic resolver. The optional native advisor can abstain but cannot rewrite its evidence or invoke another model. Preserve the existing repository package, workflows and discovery.",
+      "components": [
+        {
+          "name": "urt-artifact-graph",
+          "paths": [
+            "packages/urt-artifact-graph/MANIFEST.in",
+            "packages/urt-artifact-graph/README.md",
+            "packages/urt-artifact-graph/UPGRADE-0.6.0.md",
+            "packages/urt-artifact-graph/pyproject.toml",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/advisory.py",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/assistant.py",
+            "packages/urt-artifact-graph/src/urt_artifact_graph/question-profiles.json",
+            "packages/urt-artifact-graph/tests/test_advisory.py",
+            "packages/urt-artifact-graph/tests/test_assistant.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "urt-diagnose",
+        "urt-advise"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Restore the prior manifest and package distribution through a separate reviewed pull request."
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src python -m pytest -q",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "The repository suite collects the nested package tests and passes with the existing URT conformance and governance checks."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "cd packages/urt-artifact-graph && PYTHONPATH=src python3 -BS -m unittest discover -s tests",
+          "cd packages/urt-artifact-graph && PYTHONPATH=src python3 -BS -m urt_artifact_graph.advisory --benchmark --no-model"
+        ],
+        "evidence": "All 161 package tests and 70 expected diagnoses pass. The offline run reports 70 model cases not run and no accuracy. Execution and acceptance stay disabled."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "cd packages/urt-artifact-graph && python -m build --no-isolation",
+          "cd packages/urt-artifact-graph && python -m twine check --strict dist/*"
+        ],
+        "evidence": "Verify the 33 manifest files, build both distributions offline, install the wheel without an index and smoke-test all five commands."
+      }
+    ]
+  }
+}

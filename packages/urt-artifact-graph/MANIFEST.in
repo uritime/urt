@@ -1,4 +1,4 @@
-include README.md pyproject.toml
+include README.md UPGRADE-0.6.0.md pyproject.toml
 include src/urt_artifact_graph/*.json
 include src/urt_artifact_graph/implementations/summary.mjs
 recursive-include tests test_*.py
