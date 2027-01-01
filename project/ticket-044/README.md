@@ -8,14 +8,15 @@
 
 ## Goal and scope
 
-Release the merged sources as 0.3.0. The 0.2.0 wheel predates half of the modules, so its
-number cannot be reused. The new wheel is built from the sources merged in ticket-043.
+Raise the version of the merged sources to 0.3.0. The 0.2.0 wheel predates half of the
+modules, so its number cannot be reused. A following governance ticket adds the 0.3.0
+wheel, README and CHANGELOG, because those paths belong to another workstream.
 
 Nothing is published to PyPI.
 
 ## Acceptance criteria
 
-- [x] AC-01: The offline wheel 0.3.0 contains exactly the files of src/uritime_urt and installs without a network.
+- [x] AC-01: The package metadata, VERSION and the reported version all say 0.3.0.
 - [x] AC-02: State written by the 0.2.0 wheel opens in 0.3.0 with unchanged references.
 
 ## Tracking boundary

@@ -12,15 +12,10 @@
     "project/ticket-044/**",
     "TODO.md",
     "project/TICKETS.md",
-    "CHANGELOG.md",
-    "MANIFEST.sha256",
-    "README.md",
     "UPGRADE.md",
     "VERSION",
     "docs/MIGRATION.md",
-    "pyproject.toml",
-    "wheelhouse/uritime_urt-0.2.0-py3-none-any.whl",
-    "wheelhouse/uritime_urt-0.3.0-py3-none-any.whl"
+    "pyproject.toml"
   ],
   "forbiddenPaths": [
     "project/ticket-*/user-*.md"
@@ -32,36 +27,32 @@
   "delivery": {
     "targetBranch": "main",
     "acceptedBaseSha": "4d112ff01a810f3d053066a6ae2620956ec1f9f0",
-    "outcome": "URT 0.3.0 is a release whose wheel, sources and documentation agree.",
+    "outcome": "The URT sources carry version 0.3.0, and the upgrade guide covers it.",
     "nonGoals": [
       "Publish to PyPI, tag or deploy",
       "Change packages/urt-artifact-graph",
-      "Change the URT v1 descriptor format"
+      "Change the URT v1 descriptor format",
+      "Replace the offline wheel, README and CHANGELOG; a governance ticket owns those paths"
     ],
-    "complexity": "M",
+    "complexity": "S",
     "estimatedMinutes": 30,
     "budgets": {
-      "maxImplementationFiles": 9,
+      "maxImplementationFiles": 4,
       "maxAffectedComponents": 1,
       "maxPublicInterfaceChanges": 0,
       "maxRuntimeDependencies": 0
     },
     "architecture": {
       "status": "accepted",
-      "decision": "Build the wheel from the merged sources, give it a new version and remove the older wheel instead of replacing its content.",
+      "decision": "Raise the version first, so that the wheel can be built from the merged commit.",
       "components": [
         {
-          "name": "uritime-urt-release",
+          "name": "uritime-urt-version",
           "paths": [
-            "CHANGELOG.md",
-            "MANIFEST.sha256",
-            "README.md",
             "UPGRADE.md",
             "VERSION",
             "docs/MIGRATION.md",
-            "pyproject.toml",
-            "wheelhouse/uritime_urt-0.2.0-py3-none-any.whl",
-            "wheelhouse/uritime_urt-0.3.0-py3-none-any.whl"
+            "pyproject.toml"
           ]
         }
       ],
@@ -73,16 +64,16 @@
         "states": [],
         "evidence": []
       },
-      "rollback": "Revert the commit; the 0.2.0 wheel returns with it."
+      "rollback": "Revert the commit."
     },
     "runtimeDependencies": [],
     "validation": [
       {
         "criterion": "AC-01",
         "commands": [
-          "python scripts/package.py --output /tmp/uritime-urt-0.3.0.zip"
+          "PYTHONPATH=src python -m pytest -q tests/test_package_release.py"
         ],
-        "evidence": "The offline wheel 0.3.0 contains exactly the files of src/uritime_urt and installs without a network."
+        "evidence": "The package metadata, VERSION and the reported version all say 0.3.0."
       },
       {
         "criterion": "AC-02",

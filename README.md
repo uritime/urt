@@ -1,25 +1,9 @@
-# URT 0.3.0 — wheel zgodny ze źródłami i nowe moduły czasu
+# URT 0.2.0 — trwałe horyzonty i integracja z Autodo
 
 Niezależny projekt dla `uritime/urt`: moduł `uritime_urt`, polecenie `urt`,
 dystrybucja `uritime-urt`. Profil adresowania czasu nadal ma wersję **URT v1**.
-Wydanie pakietu 0.3.0 nie zmienia normalizacji ani tożsamości jego deskryptorów.
-Repozytorium jest publiczne. Pakiet nie jest opublikowany w PyPI, a schemat nie
-jest zarejestrowany w IANA.
-
-## Nowości 0.3.0
-
-Wheel w `wheelhouse/` ma dokładnie tę samą treść co `src/uritime_urt`. Wheel 0.2.0
-powstał przed dodaniem tych modułów, choć źródła miały ten sam numer:
-
-- **Czas:** `Clock`, przedziały i ich sumy, selektory zdarzeń, `TemporalIntent`
-  i jego rozwiązywanie.
-- **Kalendarz:** import i eksport ograniczonego ICS, porównanie wersji tzdb.
-- **Stan:** kopie, migracje i odtwarzanie baz, wycofanie materializatora oraz
-  zastępowanie bindingów.
-- **Zgodność:** resolver treści z podpisami i zestaw zgodności Python/Node.
-
-`urt registration interoperability` działa tylko w kopii repozytorium, bo korzysta
-z plików w `tests/vectors` i `tools`, których wheel nie zawiera.
+Wydanie pakietu 0.2.0 nie zmienia normalizacji ani tożsamości jego deskryptorów.
+Zdalne repozytorium, PyPI i rejestracja IANA nie zostały opublikowane.
 
 ## Nowości 0.2.0
 
@@ -54,7 +38,7 @@ modelu ani Autodo do walidowania i rozwijania czasu. W katalogu projektu:
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install --no-index --find-links wheelhouse uritime-urt==0.3.0
+python -m pip install --no-index --find-links wheelhouse uritime-urt==0.2.0
 urt --version
 python examples/temporal_demo.py
 ```
