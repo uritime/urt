@@ -21,8 +21,8 @@ where = ["src"]
 uritime_urt = ["schemas/*.json", "py.typed"]
 
 [tool.wellmanifest]
-standard = "0.20.160"
-revision = "2b2b470ab9c720cc5e613199ee19a60b0715b8c0"
+standard = "0.20.199"
+revision = "1eeb6920c6527f30be8ddcb3e953f4332c58a3c5"
 gate = "project/governance-check.sh"
 
 [tool.pytest.ini_options]

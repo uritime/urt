@@ -23,7 +23,19 @@ OCCURRED_AT_RE = re.compile(
     r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
 )
 REWRITE_VERIFICATION = "git-ancestry-or-rewritten-patch-series"
+# A ticket whose pull request the owner closed without merging (work-registration
+# step 6). The decision binds the exact PR head; new commits on any ticket branch
+# after that head re-activate the reservation. The branch itself is preserved.
+OWNER_DECISION_VERIFICATION = "owner-decision"
+RECEIPT_FIELDS = frozenset({"receiptRef", "ticket", "outcome", "headSha", "terminalSha", "targetBranch", "occurredAt"})
+DECISION_FIELDS = frozenset({"pullRequest", "pullRequestState", "decidedBy", "decisionRef"})
+DECIDED_BY_RE = re.compile(r"^[A-Za-z0-9._:\[\]-]{1,100}$")
+DECISION_REF_RE = re.compile(r"^\S{1,500}$")
 DEFAULT_TARGET_BRANCH = "main"
+GITHUB_REPOSITORY_RE = re.compile(
+    r"(?:https://(?:[^/@]+@)?github\.com/|ssh://git@github\.com/|git@github\.com:)(?P<name>[\w.-]+/[\w.-]+?)(?:\.git)?/?"
+)
+TICKET_BRANCH_RE = re.compile(r"(?:[\w.-]+/)*ticket[/-](?P<number>\d{3,})(?!\d)")
 # status-projection stays the conservative default: an absent registry must not
 # be guessed away. git-ancestry is opt-in, for an adopter whose hand-edited
 # statuses have stopped tracking reality.
@@ -65,6 +77,8 @@ class ActivityReadBatch:
         self.files = {}
         self.ancestors = {}
         self.derived = {}
+        self.graphs = {}
+        self.ancestor_probes = {}
         self.branch_heads = None
         self.consulted_ticket_numbers = set()
         self.worktree_registration = ""
@@ -77,6 +91,8 @@ class ActivityReadBatch:
         self.files.clear()
         self.ancestors.clear()
         self.derived.clear()
+        self.graphs.clear()
+        self.ancestor_probes.clear()
         self.branch_heads = None
         self.consulted_ticket_numbers.clear()
         self.context_reset = _READ_BATCH.set(self)
@@ -140,9 +156,8 @@ class ActivityReadBatch:
                     for number in self.consulted_ticket_numbers:
                         if latest_heads.get(number, ()) != self.branch_heads.get(number, ()):
                             raise ActivityError("Git state changed during activity inspection; retry")
-                for (older, newer), expected in self.ancestors.items():
-                    if _run_ancestor(self.root, older, newer) != expected:
-                        raise ActivityError("Git state changed during activity inspection; retry")
+                if _revalidated_ancestors(self.root, self.ancestors, tuple(self.graphs)) != self.ancestors:
+                    raise ActivityError("Git state changed during activity inspection; retry")
                 for (path, operation), expected in self.files.items():
                     if _file_observation(path, operation) != expected:
                         raise ActivityError("activity document changed during inspection; retry")
@@ -153,6 +168,8 @@ class ActivityReadBatch:
             self.files.clear()
             self.ancestors.clear()
             self.derived.clear()
+            self.graphs.clear()
+            self.ancestor_probes.clear()
             self.branch_heads = None
             self.consulted_ticket_numbers.clear()
 
@@ -272,7 +289,7 @@ def _validate_terminal_outcomes(value):
     outcomes = value.get("terminalOutcomes")
     if not isinstance(outcomes, dict) or not outcomes:
         raise ActivityError("managed terminal outcomes are missing")
-    supported_verification = {"git-ancestry", REWRITE_VERIFICATION}
+    supported_verification = {"git-ancestry", REWRITE_VERIFICATION, OWNER_DECISION_VERIFICATION}
     for name, rule in outcomes.items():
         if (
             not isinstance(name, str)
@@ -361,10 +378,25 @@ def projection_status(ticket_dir: Path) -> str | None:
     return next(iter(statuses), None)
 
 
+def _validate_decision(decision):
+    if not isinstance(decision, dict) or set(decision) != DECISION_FIELDS:
+        raise ActivityError("terminal receipt decision fields are invalid")
+    number = decision.get("pullRequest")
+    if not isinstance(number, int) or isinstance(number, bool) or number < 1:
+        raise ActivityError("terminal receipt decision pull request is invalid")
+    if decision.get("pullRequestState") != "closed-unmerged":
+        raise ActivityError("terminal receipt decision requires a pull request closed without merge")
+    if not isinstance(decision.get("decidedBy"), str) or DECIDED_BY_RE.fullmatch(decision["decidedBy"]) is None:
+        raise ActivityError("terminal receipt decision actor is invalid")
+    if not isinstance(decision.get("decisionRef"), str) or DECISION_REF_RE.fullmatch(decision["decisionRef"]) is None:
+        raise ActivityError("terminal receipt decision reference is invalid")
+
+
 def _validate_terminal_receipt(receipt, seen):
-    fields = {"receiptRef", "ticket", "outcome", "headSha", "terminalSha", "targetBranch", "occurredAt"}
-    if not isinstance(receipt, dict) or set(receipt) != fields:
+    if not isinstance(receipt, dict) or set(receipt) not in (RECEIPT_FIELDS, RECEIPT_FIELDS | {"decision"}):
         raise ActivityError("terminal receipt fields are invalid")
+    if "decision" in receipt:
+        _validate_decision(receipt["decision"])
     if not isinstance(receipt.get("receiptRef"), str) or RECEIPT_REF_RE.fullmatch(receipt["receiptRef"]) is None:
         raise ActivityError("terminal receipt reference is invalid")
     if receipt["receiptRef"] in seen:
@@ -398,6 +430,104 @@ def _validate_registry(value: Any, expected_repository: str) -> list[dict[str, s
     return receipts
 
 
+def _registry_receipts_by_ticket(root: Path, path: Path) -> dict[str, list[dict[str, str]]]:
+    """Validated receipts grouped by ticket, in registry order.
+
+    A batch reads the registry text once, so every ticket of one inspection
+    shares one parse and one full validation of that exact text. Any invalid
+    receipt still rejects every resolution, as an uncached read would.
+    """
+    try:
+        text = _read_text(path)
+    except OSError as error:
+        raise ActivityError(f"invalid activity document {path}: {error}") from error
+    expected = repository_ref(root)
+    batch = _READ_BATCH.get()
+    key = ("registry_receipts", path.absolute(), expected, text)
+    if batch is not None and key in batch.derived:
+        return batch.derived[key]
+    try:
+        value = json.loads(text)
+    except json.JSONDecodeError as error:
+        raise ActivityError(f"invalid activity document {path}: {error}") from error
+    grouped: dict[str, list[dict[str, str]]] = {}
+    for receipt in _validate_registry(value, expected):
+        grouped.setdefault(receipt["ticket"], []).append(receipt)
+    if batch is not None:
+        batch.derived[key] = grouped
+    return grouped
+
+
+def _run_graph(root: Path, newer: str) -> tuple[dict[str, tuple[str, ...]], dict[str, int]] | None:
+    """The commit graph reachable from `newer` in topological order, or None if unreadable.
+
+    Children precede parents, so every ancestor of a commit has a larger index.
+    """
+    result = subprocess.run(
+        ["git", "-C", str(root), "rev-list", "--topo-order", "--parents", newer, "--"],
+        capture_output=True, check=False, timeout=60,
+        env={key: value for key, value in os.environ.items() if not key.startswith("GIT_")},
+    )
+    if result.returncode:
+        return None
+    parents: dict[str, tuple[str, ...]] = {}
+    order: dict[str, int] = {}
+    for index, line in enumerate(result.stdout.decode("ascii", errors="replace").splitlines()):
+        commit, *rest = line.split()
+        parents[commit] = tuple(rest)
+        order[commit] = index
+    return parents, order
+
+
+def _graph_ancestor(graph, older: str, newer: str) -> bool | None:
+    """Answer `merge-base --is-ancestor older newer` from a graph containing `newer`.
+
+    None means the graph cannot answer because `newer` is outside it. Every
+    ancestor of `newer` is in the graph, so an absent `older` is not one.
+    """
+    if graph is None:
+        return None
+    parents, order = graph
+    if newer not in order:
+        return None
+    limit = order.get(older)
+    if limit is None or order[newer] > limit:
+        return False
+    stack, seen = [newer], {newer}
+    while stack:
+        commit = stack.pop()
+        if commit == older:
+            return True
+        for parent in parents[commit]:
+            # A commit after `older` in topological order cannot reach it.
+            if parent not in seen and order.get(parent, limit + 1) <= limit:
+                seen.add(parent)
+                stack.append(parent)
+    return False
+
+
+def _answer_from_graphs(graphs, older: str, newer: str) -> bool | None:
+    if not (SHA_RE.fullmatch(older) and SHA_RE.fullmatch(newer)):
+        return None
+    if newer in graphs and graphs[newer] is None:
+        return False  # `newer` is unreadable, so merge-base fails as well.
+    for graph in graphs.values():
+        answer = _graph_ancestor(graph, older, newer)
+        if answer is not None:
+            return answer
+    return None
+
+
+def _revalidated_ancestors(root: Path, observed: dict[tuple[str, str], bool], graph_roots) -> dict[tuple[str, str], bool]:
+    """Re-answer every observed relation from freshly read Git state."""
+    graphs = {newer: _run_graph(root, newer) for newer in graph_roots}
+    current: dict[tuple[str, str], bool] = {}
+    for older, newer in observed:
+        answer = _answer_from_graphs(graphs, older, newer)
+        current[(older, newer)] = _run_ancestor(root, older, newer) if answer is None else answer
+    return current
+
+
 def _run_ancestor(root: Path, older: str, newer: str) -> bool:
     result = subprocess.run(
         ["git", "-C", str(root), "merge-base", "--is-ancestor", older, newer],
@@ -415,27 +545,55 @@ def _ancestor(root: Path, older: str, newer: str) -> bool:
         raise ActivityError("activity read batch cannot cross checkouts")
     key = (older, newer)
     if key not in batch.ancestors:
-        batch.ancestors[key] = _run_ancestor(root, older, newer)
+        # One probe stays one merge-base. From the second question about the
+        # same full commit ID, read its history once; any later question
+        # about a commit inside that history is answered from the graph.
+        answer = _answer_from_graphs(batch.graphs, older, newer)
+        if answer is None:
+            probes = batch.ancestor_probes.get(newer, 0) + 1
+            batch.ancestor_probes[newer] = probes
+            if probes > 1 and SHA_RE.fullmatch(newer) and SHA_RE.fullmatch(older):
+                batch.graphs[newer] = _run_graph(root, newer)
+                answer = _answer_from_graphs(batch.graphs, older, newer)
+        batch.ancestors[key] = _run_ancestor(root, older, newer) if answer is None else answer
     return batch.ancestors[key]
 
 
 def _linear_series(root: Path, base: str, head: str) -> list[str] | None:
     """Return the exact single-parent chain from base to head, or fail closed."""
-    raw = _git(root, "rev-list", "--reverse", "--ancestry-path", f"{base}..{head}", check=False)
-    commits = raw.splitlines() if raw else []
-    if not commits:
+    if not (SHA_RE.fullmatch(base) and SHA_RE.fullmatch(head)):
         return None
+    raw = _git(
+        root,
+        "rev-list",
+        "--reverse",
+        "--ancestry-path",
+        "--parents",
+        f"{base}..{head}",
+        "--",
+        check=False,
+    )
+    lines = raw.splitlines() if raw else []
+    if not lines:
+        return None
+    commits: list[str] = []
     previous = base
-    for commit in commits:
-        parents = _git(root, "show", "-s", "--format=%P", commit, check=False).split()
-        if parents != [previous]:
+    seen = {base}
+    for line in lines:
+        parts = line.split()
+        if len(parts) != 2:
             return None
+        commit, parent = parts
+        if not SHA_RE.fullmatch(commit) or commit in seen or parent != previous:
+            return None
+        commits.append(commit)
+        seen.add(commit)
         previous = commit
     return commits if previous == head else None
 
 
-def _stable_patch_id(payload: bytes, env: dict[str, str]) -> str | None:
-    """Return Git's stable patch identity for one non-empty diff payload."""
+def _identify_patches(payload: bytes, env: dict[str, str]) -> bytes:
+    """Keep the original commit IDs alongside Git's stable patch IDs."""
     identified = subprocess.run(
         ["git", "patch-id", "--stable"],
         input=payload,
@@ -444,9 +602,12 @@ def _stable_patch_id(payload: bytes, env: dict[str, str]) -> str | None:
         timeout=20,
         env=env,
     )
-    if identified.returncode:
-        return None
-    fields = identified.stdout.decode("utf-8", errors="strict").split()
+    return b"" if identified.returncode else identified.stdout
+
+
+def _stable_patch_id(payload: bytes, env: dict[str, str]) -> str | None:
+    """Return Git's stable patch identity for one non-empty diff payload."""
+    fields = _identify_patches(payload, env).decode("utf-8", errors="strict").split()
     return fields[0] if len(fields) >= 2 and SHA_RE.fullmatch(fields[0]) else None
 
 
@@ -456,20 +617,21 @@ def _stable_patch_id(payload: bytes, env: dict[str, str]) -> str | None:
 GENERATED_INDEX_PATHSPEC = ("--", ":(top)", ":(top,exclude)project/TICKETS.md")
 
 
-def _patch_id(root: Path, commit: str) -> str | None:
-    """Return Git's stable patch identity for one non-empty commit."""
-    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+def _show_patches(root: Path, env: dict[str, str], *commits: str) -> bytes | None:
+    """Use the same path filters and binary representation for both readers."""
+    order = ["--no-walk=unsorted"] if len(commits) > 1 else []
     shown = subprocess.run(
         [
             "git",
             "-C",
             str(root),
             "show",
+            *order,
             "--no-ext-diff",
             "--pretty=format:%H",
             "--binary",
             "--full-index",
-            commit,
+            *commits,
             *GENERATED_INDEX_PATHSPEC,
         ],
         capture_output=True,
@@ -477,9 +639,14 @@ def _patch_id(root: Path, commit: str) -> str | None:
         timeout=20,
         env=env,
     )
-    if shown.returncode:
-        return None
-    return _stable_patch_id(shown.stdout, env)
+    return None if shown.returncode else shown.stdout
+
+
+def _patch_id(root: Path, commit: str) -> str | None:
+    """Return Git's stable patch identity for one non-empty commit."""
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    shown = _show_patches(root, env, commit)
+    return None if shown is None else _stable_patch_id(shown, env)
 
 
 def _range_patch_id(root: Path, base: str, head: str) -> str | None:
@@ -538,7 +705,55 @@ def _squashed_patch(root: Path, head_sha: str, terminal_sha: str) -> bool:
     return original_id is not None and original_id == terminal_id
 
 
+def _single_rewrite(root: Path, head: str, terminal: str) -> bool | None:
+    """Prove the two one-commit ranges together, or defer to the full walk."""
+    batch = _READ_BATCH.get()
+    if batch is None or not batch.graphs:
+        return None
+
+    # Both parents are observed again at batch exit. If the sole parent of
+    # the unmerged head is already on the published parent, it is necessarily
+    # the merge base. Neither range can hide an intermediate commit.
+    pairs = _git(
+        root, "rev-list", "--no-walk=unsorted", "--parents", head, terminal, "--", check=False
+    ).splitlines()
+    if len(pairs) != 2:
+        return False
+    source, target = (row.split() for row in pairs)
+    if not source or not target or source[0] != head or target[0] != terminal:
+        return False
+    if len(source) != 2 or len(target) != 2:
+        return None
+    if not SHA_RE.fullmatch(source[1]) or not SHA_RE.fullmatch(target[1]):
+        return False
+    # Record the relation through the regular, revalidated ancestry path.
+    if not _ancestor(root, source[1], target[1]):
+        return None
+
+    return _same_patch_pair(root, head, terminal)
+
+
+def _same_patch_pair(root: Path, head: str, terminal: str) -> bool:
+    """Compare two stable Git patches without losing their commit bindings."""
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    shown = _show_patches(root, env, head, terminal)
+    if shown is None:
+        return False
+    rows = _identify_patches(shown, env).decode("ascii", errors="replace").splitlines()
+    if len(rows) != 2:
+        return False
+    left, right = (row.split() for row in rows)
+    if len(left) != 2 or len(right) != 2 or left[1] != head or right[1] != terminal:
+        return False
+    if not SHA_RE.fullmatch(left[0]) or not SHA_RE.fullmatch(right[0]):
+        return False
+    return left[0] == right[0] or _squashed_patch(root, head, terminal)
+
+
 def _rewritten_patch(root: Path, head_sha: str, terminal_sha: str) -> bool:
+    single = _single_rewrite(root, head_sha, terminal_sha)
+    if single is not None:
+        return single
     return _rebased_patch_series(root, head_sha, terminal_sha) or _squashed_patch(
         root, head_sha, terminal_sha
     )
@@ -553,6 +768,10 @@ def _terminal_verified(
     if rule is None or target is None:
         return False
     head_sha, terminal_sha = receipt["headSha"], receipt["terminalSha"]
+    if rule.get("verification") == OWNER_DECISION_VERIFICATION:
+        return _owner_decision_verified(root, receipt, target)
+    if "decision" in receipt:
+        return False
     if not _ancestor(root, terminal_sha, target):
         return False
     integrated = _ancestor(root, head_sha, terminal_sha)
@@ -560,6 +779,29 @@ def _terminal_verified(
         integrated = _rewritten_patch(root, head_sha, terminal_sha)
     return integrated and not _advanced_ticket_branch(
         root, receipt["ticket"], head_sha, terminal_sha
+    )
+
+
+def _commit_exists(root: Path, sha: str) -> bool:
+    return _git(root, "rev-parse", "--verify", "--quiet", f"{sha}^{{commit}}", check=False) == sha
+
+
+def _owner_decision_verified(root: Path, receipt: dict[str, Any], target: str) -> bool:
+    """Owner closed the ticket PR unmerged at headSha; no later ticket work exists.
+
+    terminalSha is the target branch tip observed with the decision and must
+    still be on the target. The decided head must exist locally, so a receipt
+    cannot name work this clone never saw. Any ticket branch (local or origin)
+    that has advanced past the decided head makes the ticket active again.
+    """
+    if "decision" not in receipt:
+        return False
+    head_sha, terminal_sha = receipt["headSha"], receipt["terminalSha"]
+    if not _commit_exists(root, head_sha) or not _ancestor(root, terminal_sha, target):
+        return False
+    return not any(
+        head != head_sha and _ancestor(root, head_sha, head)
+        for head in _ticket_branch_heads(root, receipt["ticket"])
     )
 
 
@@ -604,6 +846,11 @@ def _branch_heads_by_ticket(listed: str) -> dict[str, tuple[str, ...]]:
 
 def _unmerged_ticket_branch(root: Path, ticket: str, target: str) -> bool:
     """Keep supported outstanding ticket branches active from a strict inventory."""
+    return any(not _ancestor(root, head, target) for head in _ticket_branch_heads(root, ticket))
+
+
+def _ticket_branch_heads(root: Path, ticket: str) -> tuple[str, ...]:
+    """Heads of every local and origin branch naming the ticket."""
     batch = _READ_BATCH.get()
     if batch is not None:
         if root.resolve() != batch.root:
@@ -631,7 +878,7 @@ def _unmerged_ticket_branch(root: Path, ticket: str, target: str) -> bool:
                 ticket,
             )
         )
-    return any(not _ancestor(root, head, target) for head in heads)
+    return heads
 
 
 def _target_tree_entries(root: Path, spec: str) -> frozenset[str]:
@@ -772,6 +1019,13 @@ def delivery_landed(root: Path, ticket_dir: Path, target: str) -> bool:
     return name in delivered_names or (number is not None and number in delivered_numbers)
 
 
+def _linked_checkout(root: Path) -> bool:
+    """True only for a verified linked worktree, whose Git dir differs from the common dir."""
+    git_dir = _git(root, "rev-parse", "--path-format=absolute", "--git-dir", check=False)
+    common = _git(root, "rev-parse", "--path-format=absolute", "--git-common-dir", check=False)
+    return bool(git_dir and common) and Path(git_dir).resolve() != Path(common).resolve()
+
+
 def resolve(root: Path, ticket_dir: Path, active_statuses: set[str], *, status_override: str | None = None) -> ActivityResolution:
     root = root.resolve()
     ticket = ticket_dir.name
@@ -783,6 +1037,15 @@ def resolve(root: Path, ticket_dir: Path, active_statuses: set[str], *, status_o
         policy = load_policy(root)
     except ActivityPolicyMissing:
         return ActivityResolution(ticket, True, status, "status-projection", reason="policy-not-adopted")
+    except ActivityError:
+        if not _linked_checkout(root):
+            raise
+        # A linked checkout can carry a newer managed policy than this code
+        # (an unmerged standard adoption). Keep its ticket reserved instead of
+        # aborting the observation of every other checkout; the primary
+        # checkout's own policy still fails closed.
+        return ActivityResolution(ticket, True, status, "status-projection",
+                                  reason="checkout-policy-unsupported")
     derive = policy["registry"]["missingPolicy"] == "git-ancestry"
     default_target = _target_ref(root, DEFAULT_TARGET_BRANCH) if derive else None
     path = registry_path(root, policy)
@@ -792,8 +1055,7 @@ def resolve(root: Path, ticket_dir: Path, active_statuses: set[str], *, status_o
                 ticket, False, status, "git-ancestry", reason="delivery-on-target",
             )
         return ActivityResolution(ticket, True, status, "status-projection", reason="registry-absent")
-    receipts = _validate_registry(_load(path), repository_ref(root))
-    matching = [item for item in receipts if item["ticket"] == ticket]
+    matching = _registry_receipts_by_ticket(root, path).get(ticket, [])
     for receipt in reversed(matching):
         rule = policy["terminalOutcomes"].get(receipt["outcome"])
         if rule is None:
@@ -850,6 +1112,41 @@ def record(root: Path, receipt: dict[str, str]) -> Path:
     return path
 
 
+def pull_request_receipt(root: Path, number: int) -> dict[str, str]:
+    """Read the receipt of a merged pull request from GitHub.
+
+    This only spares copying the fields by hand: `record` still verifies the
+    receipt against the policy and the local Git ancestry.
+    """
+    origin = GITHUB_REPOSITORY_RE.fullmatch(_git(root, "remote", "get-url", "origin", check=False).strip())
+    if origin is None:
+        raise ActivityError("the origin remote is not a GitHub repository; use --receipt")
+    repository = origin["name"]
+    fields = "state,headRefName,headRefOid,baseRefName,mergedAt,mergeCommit"
+    try:
+        answer = subprocess.run(
+            ["gh", "pr", "view", str(number), "--repo", repository, "--json", fields],
+            check=True, capture_output=True, text=True, timeout=60,
+        )
+        pull = json.loads(answer.stdout)
+        state, branch, merge = pull["state"], pull["headRefName"], pull["mergeCommit"]
+        receipt = {
+            "receiptRef": f"receipt:github-pr:{repository}:{number}", "outcome": "merged",
+            "headSha": pull["headRefOid"], "targetBranch": pull["baseRefName"], "occurredAt": pull["mergedAt"],
+        }
+    except subprocess.CalledProcessError as error:
+        raise ActivityError(f"GitHub did not return pull request {number}: {error.stderr.strip()[:300]}") from error
+    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError) as error:
+        raise ActivityError(f"pull request {number} could not be read: {type(error).__name__}") from error
+    if state != "MERGED" or not isinstance(merge, dict):
+        # A closed pull request needs the owner's decision in a prepared receipt.
+        raise ActivityError(f"pull request {number} is {str(state).lower()}, not merged")
+    ticket = TICKET_BRANCH_RE.match(branch)
+    if ticket is None:
+        raise ActivityError(f"branch {branch} of pull request {number} names no ticket")
+    return {**receipt, "ticket": f"ticket-{ticket['number']}", "terminalSha": merge.get("oid", "")}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=Path.cwd())
@@ -859,7 +1156,9 @@ def main() -> int:
     resolver.add_argument("--active-status", action="append", required=True)
     sub.add_parser("validate")
     recorder = sub.add_parser("record")
-    recorder.add_argument("--receipt", type=Path, required=True)
+    source = recorder.add_mutually_exclusive_group(required=True)
+    source.add_argument("--receipt", type=Path, help="prepared receipt document")
+    source.add_argument("--pull-request", type=int, metavar="NUMBER", help="read a merged pull request of origin from GitHub")
     args = parser.parse_args()
     try:
         if args.command == "resolve":
@@ -873,9 +1172,11 @@ def main() -> int:
                 _validate_registry(_load(path), repository_ref(args.root))
             print(json.dumps({"status": "valid", "registry": str(path), "present": path.exists()}))
             return 0
-        receipt = _load(args.receipt)
-        path = record(args.root.resolve(), receipt)
-        print(json.dumps({"status": "recorded", "registry": str(path), "receiptRef": receipt["receiptRef"]}))
+        root = args.root.resolve()
+        receipt = _load(args.receipt) if args.pull_request is None else pull_request_receipt(root, args.pull_request)
+        path = record(root, receipt)
+        print(json.dumps({"status": "recorded", "registry": str(path), "receiptRef": receipt["receiptRef"],
+                          "ticket": receipt["ticket"]}))
         return 0
     except ActivityError as error:
         print(f"{error.code}: {error}", file=sys.stderr)

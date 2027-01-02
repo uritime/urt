@@ -37,6 +37,7 @@ try:
     try:
         from ticket_activity import (ActivityError, ActivityReadBatch, delivery_landed,
                                      parse_ticket_state_text as _shared_ticket_state,
+                                     registry_path as activity_registry_path,
                                      resolve as resolve_ticket_activity)
     except ModuleNotFoundError:
         _activity_spec = importlib.util.spec_from_file_location(
@@ -51,6 +52,7 @@ try:
         ActivityReadBatch = _activity_module.ActivityReadBatch
         delivery_landed = _activity_module.delivery_landed
         resolve_ticket_activity = _activity_module.resolve
+        activity_registry_path = _activity_module.registry_path
         _shared_ticket_state = _activity_module.parse_ticket_state_text
 finally:
     sys.dont_write_bytecode = _previous_bytecode_policy
@@ -95,6 +97,13 @@ POLICY_DSL_LOCK = {
 }
 ACTIVE_DEFAULT = {"IN_PROGRESS"}
 TICKET_ACTIVITY_ERROR = "GOV-TICKET-ACTIVITY-001"
+# Another worktree changed the shared Git state while tickets were inspected.
+# A changed ticket document is not listed: this gate has already read it.
+ACTIVITY_TRANSIENT_ERRORS = frozenset({
+    "Git state changed during activity inspection; retry",
+    "ticket inventory changed during activity inspection; retry",
+})
+ACTIVITY_ATTEMPTS = 3
 EXECUTABLE_SUFFIXES = {
     ".bat", ".c", ".cc", ".cmd", ".cpp", ".go", ".java", ".js", ".jsx",
     ".mjs", ".php", ".ps1", ".py", ".rb", ".rs", ".sh", ".ts", ".tsx",
@@ -108,11 +117,27 @@ SECRET_FIELD_NAME_RE = re.compile(
 )
 SAFE_SECRET_VALUES = re.compile(r"(?i)^(example|placeholder|changeme|your[_-]|\$\{|<|xxx|test)")
 GENERATED_SECRET_PLACEHOLDER_RE = re.compile(r"^__GENERATE_[A-Z0-9_]+__$")
+ENV_CONST_IDENTIFIER_RE = re.compile(r"^[A-Z][A-Z0-9_]{11,}$")
+ENV_EXPRESSION_VALUE_RE = re.compile(
+    r"^(?:process\.env\.[A-Za-z_][A-Za-z0-9_]*|"
+    r"import\.meta\.env\.[A-Za-z_][A-Za-z0-9_]*|"
+    r"Deno\.env\.get\b|"
+    r"os\.environ(?:\.[A-Za-z_][A-Za-z0-9_]*)?)$"
+)
+ENV_READ_SOURCE_FRAGMENT = (
+    r"(?:\bprocess\.env\b|\bimport\.meta\.env\b|\bDeno\.env\b"
+    r"|\benvString\s*\(|\benvOptional\s*\(|\bos\.environ\b"
+    r"|\bos\.getenv\s*\(|\bgetenv\s*\(|\bstd::env::var\b)"
+)
+JS_SUFFIXES = (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts")
+JS_NAME_PATH_RE = re.compile(r"([A-Za-z_$][\w$]*)(?:\.[A-Za-z_$][\w$]*)*(?![\w$/+=-])")
 LOCAL_PATH_RE = re.compile(r"(?:[A-Za-z]:[\\/](?:Users|Documents|Desktop)[\\/]|/(?:home|Users)/[^/\s]+/)")
 IMMUTABLE_IMAGE_RE = re.compile(r"^[^@\s]+@sha256:[a-f0-9]{64}$")
 COMPOSE_IMAGE_RE = re.compile(
     r"^\s*image\s*:\s*(?:\"([^\"]+)\"|'([^']+)'|([^\s#]+))"
 )
+COMPOSE_LITERAL_KEY_RE = re.compile(r"([A-Za-z0-9_.-]+):(?:[ \t]+(.*))?")
+COMPOSE_LOCAL_CONTEXTS = {".", '"."', "'.'"}
 DOMAIN_CONTRACTS_CQRS = {
     "mode": "cqrs",
     "commandsAndQueries": "operations/index.json",
@@ -151,6 +176,7 @@ class Report:
         self.findings: list[Finding] = []
         self.snapshot_migrations: dict[str, dict[str, Any]] = {}
         self.cached: bool = False
+        self.published_pr: PublishedPrCheck | None = None
 
     def record_timing(self, phase: str, duration: float) -> None:
         if self.timing:
@@ -360,6 +386,39 @@ def safe_repo_path(root: Path, raw: str) -> Path:
     return candidate
 
 
+def checkout_content_digest(root: Path, path: Path) -> str:
+    """Digest the committed bytes of a working-tree file.
+
+    Windows checkouts (core.autocrlf or text=auto attributes) write CRLF for
+    blobs stored with LF. The managed digest contract covers committed
+    content, so the conversion is undone only when Git itself reports an LF
+    index blob and a CRLF working-tree file for exactly this path; any other
+    byte difference still changes the digest.
+    """
+    content = path.read_bytes()
+    if b"\r\n" not in content:
+        return content_digest(content)
+    try:
+        relative = path.resolve().relative_to(root.resolve()).as_posix()
+        report = git_output(root, ["ls-files", "--eol", "-z", "--", f":(literal){relative}"])
+    except (ValueError, OSError, subprocess.CalledProcessError):
+        return content_digest(content)
+    entries = [entry for entry in report.split(b"\0") if entry]
+    if len(entries) != 1 or b"\t" not in entries[0]:
+        return content_digest(content)
+    info, listed = entries[0].split(b"\t", 1)
+    if listed.decode("utf-8", "surrogateescape") != relative or info.split()[:2] != [b"i/lf", b"w/crlf"]:
+        return content_digest(content)
+    try:
+        # Git must see no change against the LF index blob, i.e. the CRLF
+        # bytes are its own checkout conversion rather than a local edit.
+        git_output(root, ["diff", "--quiet", "--no-ext-diff", "--no-textconv", "--",
+                          f":(literal){relative}"])
+    except (OSError, subprocess.CalledProcessError):
+        return content_digest(content)
+    return content_digest(content.replace(b"\r\n", b"\n"))
+
+
 def resolve_policy_dsl_dependency(root: Path) -> tuple[Path, dict[str, Any]]:
     """Resolve and byte-verify the reviewed Policy DSL runtime without network I/O."""
     managed_lock = root / POLICY_DSL_LOCK["installation"]["lockTargetPath"]
@@ -375,7 +434,7 @@ def resolve_policy_dsl_dependency(root: Path) -> tuple[Path, dict[str, Any]]:
         raise ValueError("Policy DSL lock differs from the reviewed closed dependency record")
     if not checker_path.is_file():
         raise ValueError("Policy DSL checker is missing")
-    actual = hashlib.sha256(checker_path.read_bytes()).hexdigest()
+    actual = checkout_content_digest(root, checker_path)
     expected = POLICY_DSL_LOCK["dependency"]["sourceSha256"]
     if actual != expected:
         raise ValueError(f"Policy DSL checker digest differs: expected={expected}, actual={actual}")
@@ -1114,7 +1173,10 @@ def standard_adoption_error(value: Any) -> str | None:
         return "delivery standardAdoption managed target paths cannot be both takeover and restoration"
     if set(transition_paths) & (set(takeover_paths) | set(restoration_paths)):
         return "delivery standardAdoption target-owned transitions cannot overlap managed target bindings"
-    if value["fromRevision"] is None and (takeover_paths or restoration_paths or transition_paths):
+    # An initial adoption may take over pre-existing targets it replaces with
+    # the managed payload (issue #631); each takeover is bound to the exact
+    # base digest. Restorations and target-owned transitions need a base lock.
+    if value["fromRevision"] is None and (restoration_paths or transition_paths):
         return "initial standard adoption cannot declare target bindings"
     return None
 
@@ -1357,7 +1419,8 @@ def git_output(root: Path, args: list[str]) -> bytes:
     ).stdout
 
 
-def changed_paths(root: Path, base: str | None, head: str, explicit: list[str]) -> list[str]:
+def changed_paths(root: Path, base: str | None, head: str, explicit: list[str],
+                  include_worktree: bool = False) -> list[str]:
     if explicit:
         normalized = sorted({path.replace("\\", "/").removeprefix("./") for path in explicit if path})
         for path in normalized:
@@ -1366,6 +1429,11 @@ def changed_paths(root: Path, base: str | None, head: str, explicit: list[str]) 
     try:
         if base:
             raw = git_output(root, ["diff", "--name-only", "-z", f"{base}...{head}"])
+            if include_worktree:
+                # A bare local run before the first commit must judge the same
+                # work its PR will carry, not an empty committed range.
+                raw += git_output(root, ["diff", "--name-only", "-z", "HEAD"])
+                raw += git_output(root, ["ls-files", "--others", "--exclude-standard", "-z"])
             paths = raw.decode("utf-8", "surrogateescape").split("\0")
         else:
             tracked = git_output(root, ["diff", "--name-only", "-z", "HEAD"])
@@ -1374,6 +1442,43 @@ def changed_paths(root: Path, base: str | None, head: str, explicit: list[str]) 
         return sorted({path for path in paths if path})
     except (subprocess.CalledProcessError, FileNotFoundError) as error:
         raise RuntimeError("Git could not determine the changed-path set") from error
+
+
+def uncommitted_worktree_paths(root: Path) -> list[str]:
+    """Return tracked-dirty or untracked repo-relative paths excluded by committed --base...HEAD diffs."""
+    try:
+        tracked = git_output(root, ["diff", "--name-only", "-z", "HEAD"])
+        untracked = git_output(root, ["ls-files", "--others", "--exclude-standard", "-z"])
+    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
+        return []
+    raw_paths = (tracked + untracked).decode("utf-8", "surrogateescape").split("\0")
+    return sorted({
+        path for path in raw_paths
+        if path and not path.startswith(".subactor/cache/")
+    })
+
+
+def warn_uncommitted_excluded_by_base(args: argparse.Namespace, root: Path) -> None:
+    """Warn on stderr when explicit --base skips staged or working-tree changes."""
+    if (
+        not args.base
+        or args.changed_file
+        or getattr(args, "include_worktree", False)
+        or args.head != "HEAD"
+        or args.actor == "ci"
+    ):
+        return
+    uncommitted = uncommitted_worktree_paths(root)
+    if not uncommitted:
+        return
+    preview = ", ".join(uncommitted[:5])
+    extra = f" (+{len(uncommitted) - 5} more)" if len(uncommitted) > 5 else ""
+    print(
+        f"governance-check: warning: --base {args.base} validates committed {args.base}...HEAD only; "
+        f"{len(uncommitted)} uncommitted path(s) were not checked ({preview}{extra}). "
+        "Run ./project/governance-check.sh without --base (or pass --changed-file) before committing.",
+        file=sys.stderr,
+    )
 
 
 def check_history_order(
@@ -1702,7 +1807,7 @@ def check_managed_file(root: Path, raw_path: str, expected: str, report: Report)
     except ValueError as error:
         report.add("GOV-SYNC-001", str(error), "Use repository-relative managed paths.", [raw_path])
         return
-    actual = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+    actual = checkout_content_digest(root, path) if path.is_file() else None
     if actual != expected:
         report.add(
             "GOV-SYNC-001", f"Managed governance file digest differs: {raw_path}",
@@ -2037,14 +2142,24 @@ def active_ticket_records(
     projected = [record for record in records if record.status in active_statuses]
     if not projected:
         return []
-    try:
-        with ActivityReadBatch(root):
-            return _resolve_active_ticket_records(root, config, projected, report)
-    except ActivityError as error:
-        # Inactivity is accepted only after the whole batch revalidates. A
-        # changed input invalidates every terminal result from this inspection.
-        _report_activity_error(root, projected[0], error, report)
-        return projected
+    for attempt in range(ACTIVITY_ATTEMPTS):
+        # An invalidated inspection contributes nothing, not even its findings.
+        observed = None if report is None else Report(root)
+        try:
+            with ActivityReadBatch(root):
+                active = _resolve_active_ticket_records(root, config, projected, observed)
+        except ActivityError as error:
+            # Inactivity is accepted only after the whole batch revalidates. A
+            # changed input invalidates every terminal result from this inspection.
+            if str(error) in ACTIVITY_TRANSIENT_ERRORS and attempt + 1 < ACTIVITY_ATTEMPTS:
+                time.sleep(0.2 * (attempt + 1))
+                continue
+            _report_activity_error(root, projected[0], error, report)
+            return projected
+        if report is not None and observed is not None:
+            report.findings.extend(observed.findings)
+        return active
+    return projected
 
 
 def _report_activity_error(
@@ -2091,6 +2206,38 @@ def repository_files(root: Path, changed: list[str]) -> list[str]:
     except (subprocess.CalledProcessError, FileNotFoundError):
         files = [rel(root, path) for path in root.rglob("*") if path.is_file() and ".git" not in path.parts]
     return sorted({*files, *changed} - {""})
+
+
+def check_unowned_repository_paths(
+    files: list[str],
+    workstreams: dict[str, Any],
+    governance_patterns: list[str],
+    report: Report,
+) -> None:
+    """Warn about repository paths no workstream owns.
+
+    In workstream mode every implementation change must be owned by the
+    ticket's workstream (GOV-WORKSTREAM-003), so a tracked path outside all
+    ownedPaths can never be changed by any ticket. Adopters inherit a default
+    map that does not know their layout; surface the gap before a ticket
+    discovers it as a hard stop.
+    """
+    owned = [
+        pattern
+        for workstream in workstreams.values() if isinstance(workstream, dict)
+        for pattern in workstream.get("ownedPaths", []) if isinstance(pattern, str)
+    ]
+    unowned = [
+        path for path in files
+        if not matches(path, governance_patterns) and not matches(path, owned)
+    ]
+    if unowned:
+        report.add(
+            "GOV-WORKSTREAM-005",
+            f"{len(unowned)} repository path(s) have no owning workstream; no ticket can change them.",
+            "Add the paths to a workstream's ownedPaths in the governance manifest through a governance ticket.",
+            unowned[:20], {"unownedCount": len(unowned)}, severity="warning",
+        )
 
 
 def valid_active_tickets(
@@ -2332,6 +2479,82 @@ WELLMAN_SCAFFOLD_VERSION_RE = re.compile(
     r"(?:\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?"
     r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?\Z"
 )
+LEGACY_TICKET_CARRIER_KEYS = frozenset({
+    "activeStatuses",
+    "closedStatuses",
+    "directoryPattern",
+    "implementationStates",
+    "intentFile",
+    "nonActiveStatuses",
+    "requiredAgentFiles",
+    "requiredFiles",
+    "root",
+})
+
+
+def _unique_scaffold_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate key")
+        result[key] = value
+    return result
+
+
+def _is_valid_legacy_ticket_carrier(ticket: Any) -> bool:
+    return (
+        isinstance(ticket, dict)
+        and set(ticket) == LEGACY_TICKET_CARRIER_KEYS
+        and all(isinstance(ticket[key], str) for key in ("directoryPattern", "intentFile", "root"))
+        and all(
+            isinstance(ticket[key], list) and all(isinstance(item, str) for item in ticket[key])
+            for key in (
+                "activeStatuses",
+                "closedStatuses",
+                "implementationStates",
+                "nonActiveStatuses",
+                "requiredAgentFiles",
+                "requiredFiles",
+            )
+        )
+    )
+
+
+CONTAINER_FILE_RE = re.compile(
+    r"(?:Dockerfile(?:\.[A-Za-z0-9_-]+)?|[A-Za-z0-9_-]+\.Dockerfile"
+    r"|(?:docker-)?compose(?:\.[A-Za-z0-9_-]+)?\.ya?ml)"
+)
+
+
+def initial_adoption_container_paths(root: Path, base: str, manifest: dict[str, Any]) -> set[str]:
+    """Pre-existing container files a first adoption must pin (GOV-DOCKER-002).
+
+    GOV-DOCKER-002 checks every manifest-declared Dockerfile/Compose file even
+    when docker.required is false, and no ticket can own them before adoption.
+    Only root files of a closed container shape that are already committed at
+    the accepted base, with no native governance there, are bound (#715).
+    """
+    if not isinstance(base, str) or re.fullmatch(r"[a-f0-9]{40}", base) is None:
+        return set()
+    native = [".governance/manifest.lock.json", ".governance/package-manifest.json",
+              ".governance/manifest.base.json"]
+    if git_output(root, ["ls-tree", "-z", base, "--", *native]):
+        return set()
+    docker = manifest.get("docker", {})
+    if not isinstance(docker, dict):
+        return set()
+    paths: set[str] = set()
+    for field in ("dockerfiles", "composeFiles"):
+        candidates = docker.get(field, [])
+        if not isinstance(candidates, list):
+            continue
+        for name in candidates:
+            if not isinstance(name, str) or CONTAINER_FILE_RE.fullmatch(name) is None:
+                continue
+            row = git_output(root, ["ls-tree", "-z", base, "--", name])
+            if row.split(b" ", 1)[0] in {b"100644", b"100755"} and row.endswith(b"\t" + name.encode() + b"\0"):
+                paths.add(name)
+    return paths
 
 
 def initial_adoption_seed_paths(root: Path, base: str, revision: str,
@@ -2349,9 +2572,22 @@ def initial_adoption_seed_paths(root: Path, base: str, revision: str,
     if legacy:
         if legacy.split(b" ", 1)[0] not in {b"100644", b"100755"}:
             return set()
-        original = json.loads(git_output(root, ["show", base + ":.governance/manifest.json"]))
+        try:
+            original = json.loads(
+                git_output(root, ["show", base + ":.governance/manifest.json"]).decode("utf-8"),
+                object_pairs_hook=_unique_scaffold_pairs,
+            )
+        except (UnicodeDecodeError, ValueError):
+            return set()
         standard = original.get("standard", {}) if isinstance(original, dict) else {}
-        if (not isinstance(original, dict) or set(original) != {"schema", "standard"}
+        allowed_keys = {"schema", "standard"}
+        if (
+            isinstance(original, dict)
+            and set(original) == {"schema", "standard", "ticket"}
+            and _is_valid_legacy_ticket_carrier(original.get("ticket"))
+        ):
+            allowed_keys = {"schema", "standard", "ticket"}
+        if (not isinstance(original, dict) or set(original) != allowed_keys
                 or original.get("schema") != "wellmanifest.manifest/v1"
                 or not isinstance(standard, dict) or set(standard) != {"id", "version"}
                 or standard.get("id") not in WELLMAN_SCAFFOLD_PROFILES
@@ -2367,7 +2603,7 @@ def initial_adoption_seed_paths(root: Path, base: str, revision: str,
             or lock.get("standard", {}).get("publicationStatus") != "published"):
         return set()
     base_path = safe_repo_path(root, ".governance/manifest.base.json")
-    if content_digest(base_path.read_bytes()) != lock.get("managedFiles", {}).get(
+    if checkout_content_digest(root, base_path) != lock.get("managedFiles", {}).get(
             ".governance/manifest.base.json"):
         return set()
     published = load_json(base_path)
@@ -2413,6 +2649,11 @@ def atomic_adoption_binding_paths(
                 root, delivery.get("acceptedBaseSha"), revision, manifest))
         except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
             pass  # Incomplete seed evidence grants no cross-workstream scope.
+        try:
+            bindings.update(initial_adoption_container_paths(
+                root, delivery.get("acceptedBaseSha"), manifest))
+        except (OSError, ValueError, TypeError, subprocess.SubprocessError):
+            pass  # Unproven container evidence grants no cross-workstream scope.
     return bindings
 
 
@@ -2679,6 +2920,7 @@ def check_coordination(
         root, manifest, config, workstreams, governance_patterns, files,
         valid_active, verified_adoption_paths, report,
     )
+    check_unowned_repository_paths(files, workstreams, governance_patterns, report)
     if coordination["rejectActiveScopeOverlap"]:
         check_scope_overlaps(valid_active, files, governance_patterns, report)
 
@@ -3161,6 +3403,48 @@ def _enclosing_subpackage_version(
     return None, None, False
 
 
+_PEP440_RE = re.compile(
+    r"^\s*v?(?:(?P<epoch>[0-9]+)!)?(?P<release>[0-9]+(?:\.[0-9]+)*)"
+    r"(?P<pre>[-_.]?(?P<pre_l>a|b|c|rc|alpha|beta|pre|preview)[-_.]?(?P<pre_n>[0-9]+)?)?"
+    r"(?P<post>(?:-(?P<post_n1>[0-9]+))|(?:[-_.]?(?P<post_l>post|rev|r)[-_.]?(?P<post_n2>[0-9]+)?))?"
+    r"(?P<dev>[-_.]?(?P<dev_l>dev)[-_.]?(?P<dev_n>[0-9]+)?)?"
+    r"(?:\+(?P<local>[a-z0-9]+(?:[-_.][a-z0-9]+)*))?\s*$",
+    re.IGNORECASE,
+)
+_PEP440_PRE = {"a": "a", "alpha": "a", "b": "b", "beta": "b", "c": "rc", "rc": "rc", "pre": "rc", "preview": "rc"}
+
+
+def _pep440_key(value: str) -> tuple[Any, ...] | None:
+    """PEP 440 equality key: 0.1.0-dev == 0.1.0.dev0 and 1.0 == 1.0.0, without dependencies."""
+    match = _PEP440_RE.match(value)
+    if match is None:
+        return None
+    release = [int(part) for part in match.group("release").split(".")]
+    while len(release) > 1 and release[-1] == 0:
+        release.pop()
+    pre = None
+    if match.group("pre"):
+        pre = (_PEP440_PRE[match.group("pre_l").lower()], int(match.group("pre_n") or 0))
+    post = None
+    if match.group("post"):
+        post = int(match.group("post_n1") or match.group("post_n2") or 0)
+    dev = int(match.group("dev_n") or 0) if match.group("dev") else None
+    local = None
+    if match.group("local"):
+        # Local segments compare numerically when all-digit (1.0+01 == 1.0+1), else case-insensitively.
+        local = tuple(int(part) if part.isdigit() else part
+                      for part in re.split(r"[-_.]", match.group("local").lower()))
+    return (int(match.group("epoch") or 0), tuple(release), pre, post, dev, local)
+
+
+def python_versions_equal(left: str, right: str) -> bool:
+    """Python declarations are equal when their PEP 440 forms are equal; others compare exactly."""
+    left_key, right_key = _pep440_key(left), _pep440_key(right)
+    if left_key is None or right_key is None:
+        return left == right
+    return left_key == right_key
+
+
 def check_version_parity(root: Path, manifest: dict[str, Any], report: Report) -> None:
     try:
         version_path = safe_repo_path(root, "VERSION")
@@ -3195,7 +3479,7 @@ def check_version_parity(root: Path, manifest: dict[str, Any], report: Report) -
         if pyproject_path.is_file():
             content = pyproject_path.read_text(encoding="utf-8")
             pyproject_version = _extract_pyproject_version(content)
-            if pyproject_version and pyproject_version != raw_version:
+            if pyproject_version and not python_versions_equal(pyproject_version, raw_version):
                 report.add(
                     "GOV-VERSION-001",
                     f"Declared pyproject.toml version '{pyproject_version}' does not match authoritative VERSION '{raw_version}'.",
@@ -3211,7 +3495,7 @@ def check_version_parity(root: Path, manifest: dict[str, Any], report: Report) -
         if setup_path.is_file():
             content = setup_path.read_text(encoding="utf-8")
             setup_version = _extract_setup_py_version(content)
-            if setup_version and setup_version != raw_version:
+            if setup_version and not python_versions_equal(setup_version, raw_version):
                 report.add(
                     "GOV-VERSION-001",
                     f"Declared setup.py version '{setup_version}' does not match authoritative VERSION '{raw_version}'.",
@@ -3295,7 +3579,7 @@ def check_version_parity(root: Path, manifest: dict[str, Any], report: Report) -
                 if failed:
                     continue
                 if sub_v is not None and sub_source is not None:
-                    if found_v != sub_v:
+                    if not python_versions_equal(found_v, sub_v):
                         rel_p = rel(root, init_file)
                         report.add(
                             "GOV-VERSION-001",
@@ -3303,7 +3587,7 @@ def check_version_parity(root: Path, manifest: dict[str, Any], report: Report) -
                             f"Synchronize __version__ in {rel_p} with {sub_source} or use dynamic version discovery.",
                             [rel_p, sub_source],
                         )
-                elif found_v != raw_version:
+                elif not python_versions_equal(found_v, raw_version):
                     rel_p = rel(root, init_file)
                     report.add(
                         "GOV-VERSION-001",
@@ -3354,11 +3638,63 @@ def dockerfile_image_references(path: Path) -> list[tuple[int, str]]:
     return references
 
 
-def compose_image_references(path: Path) -> list[tuple[int, str]]:
+def literal_compose_mapping(lines, indent):
+    """Recognize a narrow block-mapping form for local image declarations."""
+    entries = {}
+    children = None
+    for line_number, line in lines:
+        depth = len(line) - len(line.lstrip(" "))
+        if depth > indent and children is not None:
+            children.append((line_number, line))
+            continue
+        if depth != indent:
+            return None
+        entry = COMPOSE_LITERAL_KEY_RE.fullmatch(line[indent:].split(" #", 1)[0].rstrip())
+        if entry is None or entry[1] in entries:
+            return None
+        children = []
+        entries[entry[1]] = line_number, entry[2] or "", children
+    return entries
+
+
+def compose_local_image_lines(lines):
+    root = literal_compose_mapping(lines, 0)
+    if not root or "include" in root or "services" not in root or root["services"][1]:
+        return set()
+    services = literal_compose_mapping(root["services"][2], 2)
+    local_images = set()
+    for _, declaration, service_lines in (services or {}).values():
+        fields = literal_compose_mapping(service_lines, 4) if not declaration else None
+        if not fields or "extends" in fields or not {"image", "build", "pull_policy"} <= fields.keys():
+            continue
+        _, policy, policy_children = fields["pull_policy"]
+        if policy not in {"never", '"never"', "'never'"} or policy_children or fields["image"][2]:
+            continue
+
+        _, build, build_children = fields["build"]
+        if build in COMPOSE_LOCAL_CONTEXTS and not build_children:
+            local_images.add(fields["image"][0])
+        elif not build:
+            options = literal_compose_mapping(build_children, 6)
+            if not options or not options.keys() <= {"context", "dockerfile", "args"} or "context" not in options:
+                continue
+            _, context, context_children = options["context"]
+            _, dockerfile, dockerfile_children = options.get("dockerfile", (0, "Dockerfile", []))
+            if (context in COMPOSE_LOCAL_CONTEXTS and not context_children and not dockerfile_children
+                    and dockerfile in {"Dockerfile", '"Dockerfile"', "'Dockerfile'"}):
+                local_images.add(fields["image"][0])
+    return local_images
+
+
+def compose_image_references(path: Path, *, allow_local_builds: bool = False) -> list[tuple[int, str]]:
     references: list[tuple[int, str]] = []
-    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    lines = list(enumerate(path.read_text(encoding="utf-8").splitlines(), 1))
+    local = compose_local_image_lines([
+        (number, line) for number, line in lines if line.strip() and not line.lstrip().startswith("#")
+    ]) if allow_local_builds else set()
+    for line_number, line in lines:
         match = COMPOSE_IMAGE_RE.match(line)
-        if match:
+        if match and line_number not in local:
             references.append((line_number, next(value for value in match.groups() if value is not None)))
     return references
 
@@ -3374,19 +3710,22 @@ def check_docker_image_references(root: Path, manifest: dict[str, Any], report: 
                 for line_number, reference in dockerfile_image_references(path)
                 if not immutable_image_reference(reference)
             )
+    root_dockerfile = "Dockerfile" in docker["dockerfiles"] and safe_repo_path(root, "Dockerfile").is_file()
     for raw_path in docker["composeFiles"]:
         path = safe_repo_path(root, raw_path)
         if path.is_file():
             invalid.extend(
                 (raw_path, line_number, reference)
-                for line_number, reference in compose_image_references(path)
+                for line_number, reference in compose_image_references(
+                    path, allow_local_builds=root_dockerfile and path.parent == root
+                )
                 if not immutable_image_reference(reference)
             )
     if invalid:
         report.add(
             "GOV-DOCKER-002",
             "Docker image references are not pinned to immutable SHA-256 digests.",
-            "Pin external images as name@sha256:<64 lowercase hex>; for a local-only Compose build, omit image so no mutable tag can be pulled.",
+            "Pin external images as name@sha256:<64 lowercase hex>; for a local-only Compose build, omit image or build the checked root Dockerfile with pull_policy: never.",
             [f"{path}:{line_number}" for path, line_number, _ in invalid],
             {"references": [reference for _, _, reference in invalid]},
         )
@@ -3545,6 +3884,108 @@ def find_python_secrets(tree: ast.AST) -> list[str]:
     return sorted(set(fields))
 
 
+def _is_env_derived_constant_reference(text: str, name: str) -> bool:
+    if not ENV_CONST_IDENTIFIER_RE.fullmatch(name):
+        return False
+    pattern = re.compile(
+        rf"(?m)(?:^|[\s;{{(])(?:(?:export\s+)?(?:const|let|var)\s+)?{re.escape(name)}\b"
+        rf"(?:\s*:\s*[^=\n]+)?\s*=\s*(?:\n[ \t]*)?[^\n;]*?{ENV_READ_SOURCE_FRAGMENT}"
+    )
+    return bool(pattern.search(text))
+
+
+def _js_code_only(text: str) -> str:
+    """Return the text with comments, strings, templates and regexes blanked, at equal offsets."""
+    out = list(text)
+    blocks: list[int] = []  # open braces of each `${...}` that is being read
+    index, size, previous = 0, len(text), ""
+
+    def blank(start: int, end: int) -> int:
+        for position in range(start, min(end, size)):
+            if out[position] != "\n":
+                out[position] = " "
+        return min(end, size)
+
+    def literal_end(start: int, closing: str) -> int:
+        position, in_class = start, False
+        while position < size and text[position] != "\n":
+            char = text[position]
+            if char == "\\":
+                position += 2
+                continue
+            if closing == "/" and char in "[]":
+                in_class = char == "["
+            elif char == closing and not in_class:
+                return position + 1
+            position += 1
+        return position
+
+    def template_end(start: int) -> int:
+        position = start
+        while position < size:
+            if text[position] == "\\":
+                position += 2
+            elif text[position] == "`":
+                return position + 1
+            elif text.startswith("${", position):
+                blocks.append(0)
+                return position + 2
+            else:
+                position += 1
+        return position
+
+    while index < size:
+        char = text[index]
+        if text.startswith("//", index):
+            end = text.find("\n", index)
+            index = blank(index, size if end < 0 else end)
+            continue
+        if text.startswith("/*", index):
+            end = text.find("*/", index + 2)
+            index = blank(index, size if end < 0 else end + 2)
+            continue
+        if char in "'\"":
+            index = blank(index, literal_end(index + 1, char))
+        elif char == "`" or (char == "}" and blocks and blocks[-1] == 0):
+            if char == "}":
+                blocks.pop()
+            index = blank(index, template_end(index + 1))
+        elif char == "/" and (
+            not previous or previous in "(,=:[!&|?{};+"
+            or re.search(r"\b(?:return|typeof|case)\s*$", text[max(0, index - 12):index])
+        ):
+            index = blank(index, literal_end(index + 1, "/"))
+        else:
+            if blocks and char in "{}":
+                blocks[-1] += 1 if char == "{" else -1
+            index += 1
+        if not char.isspace():
+            previous = char
+    return "".join(out)
+
+
+def _is_js_name_reference(code: str, start: int, end: int) -> bool:
+    """True when code (not a string or comment) assigns a name that the same file declares."""
+    match = JS_NAME_PATH_RE.match(code, start)
+    if not match or match.end() < end:
+        return False
+    name = match.group(1)
+    position = code.find(name)
+    while position >= 0:
+        stop = position + len(name)
+        before = code[max(0, position - 200):position]
+        after = code[stop:stop + 200].lstrip()
+        if not code[stop:stop + 1].isalnum() and code[stop:stop + 1] not in ("_", "$"):
+            if re.search(r"(?<![\w$.])(?:const|let|var|function\*?|class|import)\s+$", before):
+                return True
+            if re.search(r"[({,]\s*(?:\.\.\.)?$", before) and after[:1] in (",", ")", "}", "="):
+                return True
+            if after.startswith("=>") and not re.search(r"[\w$.]$", before):
+                return True
+        position = code.find(name, stop)
+    return False
+
+
 def probable_secret_fields(text: str, filename: str = "") -> list[str]:
     if filename.endswith((".py", ".pyi", ".pyw")):
         try:
@@ -3552,15 +3993,23 @@ def probable_secret_fields(text: str, filename: str = "") -> list[str]:
             return find_python_secrets(tree)
         except SyntaxError:
             pass
+    js_code = _js_code_only(text) if filename.endswith(JS_SUFFIXES) else None
     fields = []
     for match in SECRET_RE.finditer(text):
         value = match.group(2)
+        is_quoted = match.start(2) > 0 and text[match.start(2) - 1] in ("'", '"')
         shell_assignment = text[match.end(2):].startswith("=")
         environment_reference = re.match(r"^[A-Z][A-Z0-9_]*=", value)
+        env_expression = not is_quoted and bool(ENV_EXPRESSION_VALUE_RE.fullmatch(value))
+        env_const_reference = not is_quoted and _is_env_derived_constant_reference(text, value)
+        js_name_reference = js_code is not None and _is_js_name_reference(js_code, match.start(2), match.end(2))
         safe_generated_placeholder = GENERATED_SECRET_PLACEHOLDER_RE.fullmatch(value)
         if (
             not shell_assignment
             and not environment_reference
+            and not env_expression
+            and not env_const_reference
+            and not js_name_reference
             and not SAFE_SECRET_VALUES.match(value)
             and not safe_generated_placeholder
         ):
@@ -3771,6 +4220,250 @@ def is_published_integration(root: Path, target: str, supplied_base: str | None)
         return False
 
 
+@dataclass(frozen=True)
+class PublishedPrCheck:
+    """Immutable subject of a delayed test run. Never a ticket reservation."""
+
+    ticket: TicketRecord
+    base: str
+    head: str
+    checkout: str
+    published: str
+    target_ref: str
+    event_digest: str
+
+
+def _synthetic_pr_event(
+    root: Path, base: str, ticket: str, *, require_merge_sha: bool = False,
+) -> tuple[str, str, str] | None:
+    env = os.environ
+    if (env.get("GITHUB_ACTIONS") != "true" or env.get("CI") != "true"
+            or env.get("GITHUB_EVENT_NAME") != "pull_request"):
+        return None
+    path = Path(env["GITHUB_EVENT_PATH"])
+    if not path.is_absolute() or path.is_symlink() or path.resolve().is_relative_to(root) or not path.is_file():
+        return None
+    raw = path.read_bytes()
+    event = json.loads(raw, object_pairs_hook=_unique_scaffold_pairs)
+    pr = event["pull_request"]
+    repo, number = env["GITHUB_REPOSITORY"], event["number"]
+    checkout, head, branch = env["GITHUB_SHA"], pr["head"]["sha"], pr["head"]["ref"]
+    if not (re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo)
+            and all(re.fullmatch(r"[0-9a-f]{40}", oid) for oid in (base, head, checkout))
+            and type(number) is int and number > 0 and type(pr["number"]) is int and pr["number"] == number
+            and env["GITHUB_REF"] == f"refs/pull/{number}/merge"
+            and pr["state"] == "open" and event["action"] in {"opened", "synchronize", "reopened"}
+            and (pr.get("merge_commit_sha") == checkout
+                 or (not require_merge_sha and pr.get("merge_commit_sha") is None))
+            and pr["base"]["sha"] == base and pr["base"]["ref"] == env["GITHUB_BASE_REF"] == "main"
+            and branch == env["GITHUB_HEAD_REF"]
+            and re.fullmatch(re.escape(ticket.replace("-", "/", 1)) + r"-[a-z0-9][a-z0-9-]*", branch)
+            and repo == event["repository"]["full_name"]
+            == pr["base"]["repo"]["full_name"] == pr["head"]["repo"]["full_name"]):
+        return None
+    origins = git_output(root, ["config", "--get-all", "remote.origin.url"]).decode().splitlines()
+    if len(origins) != 1 or origins[0].removesuffix(".git") not in {
+        f"https://github.com/{repo}", f"git@github.com:{repo}",
+    }:
+        return None
+    return head, checkout, hashlib.sha256(raw).hexdigest()
+
+
+def _verify_published_pr(root, record, config, changed, base):
+    event = _synthetic_pr_event(root, base, record.directory.name)
+    if not event:
+        return None
+    head, checkout, digest = event
+    target_ref = "refs/remotes/origin/main"
+    published = git_output(root, ["rev-parse", "--verify", target_ref + "^{commit}"]).decode().strip()
+    if published == checkout or git_output(root, ["branch", "--show-current"]).strip():
+        return None
+    for commit in (published, checkout):
+        parents = git_output(root, ["rev-list", "--parents", "-1", commit]).decode().split()
+        if parents != [commit, base, head]:
+            return None
+    trees = git_output(root, ["rev-parse", *(oid + "^{tree}" for oid in (published, checkout, head))]).split()
+    if len(trees) != 3 or len(set(trees)) != 1 or not _is_git_ancestor(root, base, head):
+        return None
+    if not _landed_pr_carrier(root, record, config, changed, base, head, checkout, target_ref, published):
+        return None
+    return PublishedPrCheck(record, base, head, checkout, published, target_ref, digest)
+
+
+def _landed_pr_carrier(root, record, config, changed, base, head, checkout, target_ref, published):
+    # The pytest integration supplies explicit paths. A subset, or a rename
+    # that conceals a deletion, must not narrow the historical validation.
+    raw = git_output(root, ["diff", "--name-only", "--no-renames", "-z", base, head, "--"])
+    if sorted(path for path in raw.decode().split("\0") if path) != sorted(changed):
+        return False
+    directory = rel(root, record.directory)
+    if git_output(root, ["ls-tree", base, "--", directory]):
+        return False
+    for name in ("README.md", config["intentFile"]):
+        carrier = record.directory / name
+        key = rel(root, carrier)
+        if (key not in changed or carrier.is_symlink()
+                or git_output(root, ["show", f"{head}:{key}"]) != carrier.read_bytes()):
+            return False
+    if load_ticket_records([record.directory], config) != [record]:
+        return False
+    resolution = resolve_ticket_activity(root, record.directory, set(config.get("activeStatuses", ACTIVE_DEFAULT)))
+    if (resolution.active or resolution.authority != "git-ancestry" or resolution.reason != "delivery-on-target"
+            or activity_registry_path(root).exists()):
+        return False
+    if git_output(root, ["status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none"]):
+        return False
+    if git_output(root, ["rev-parse", "HEAD", target_ref]).decode().split() != [checkout, published]:
+        return False
+    return True
+
+
+def _pr_carrier_record(args, config, records, changed, base):
+    if (not base or args.base != base
+            or args.enforce_approval or args.approved_ticket or args.approval_source or args.approval_evidence
+            or args.resolved_ticket_output or args.trusted_human_change or args.migration_authorization
+            or args.expected_head or args.expected_repository or args.expected_pull_request is not None):
+        return None
+    prefix = config["root"].rstrip("/") + "/"
+    names = {path[len(prefix):].split("/", 1)[0] for path in changed if path.startswith(prefix + "ticket-")}
+    if len(names) != 1:
+        return None
+    matching = [r for r in records if r.directory.name in names]
+    if len(matching) != 1:
+        return None
+    record = matching[0]
+    if (record.external or record.files is not None or record.intent_error or not record.intent
+            or record.intent.get("schema") != "new-project.intent/v3" or record.status != "IN_PROGRESS"):
+        return None
+    return record
+
+
+def published_pr_check(args, root, config, records, changed, base) -> PublishedPrCheck | None:
+    """Revalidate only a file-backed, newly introduced ticket in a test merge."""
+    if args.head != "HEAD" or args.actor not in {"agent", "ci"}:
+        return None
+    record = _pr_carrier_record(args, config, records, changed, base)
+    if record is None:
+        return None
+    delivery = record.intent.get("delivery")
+    if (not isinstance(delivery, dict) or delivery.get("targetBranch") != "main"
+            or delivery.get("acceptedBaseSha") != base):
+        return None
+    try:
+        return _verify_published_pr(root, record, config, changed, base)
+    except (ActivityError, KeyError, TypeError, AttributeError, OSError, ValueError, subprocess.CalledProcessError):
+        return None
+
+
+def _exact_squash_parent(root: Path, base: str, head: str, published: str, changed: list[str]) -> str | None:
+    """Return only the parent of an exact single-commit, disjoint squash."""
+    if (not changed or git_output(root, ["replace", "--list"])
+            or git_output(root, ["rev-list", "--parents", "-1", head]).decode().split() != [head, base]):
+        return None
+    parents = git_output(root, ["rev-list", "--parents", "-1", published]).decode().split()
+    if len(parents) != 2 or parents[0] != published:
+        return None
+    prior = parents[1]
+    if not _is_git_ancestor(root, base, prior):
+        return None
+
+    # Compare both sides of the integration by full object IDs, file modes
+    # and literal paths. A similar patch or an identical ticket name is insufficient.
+    def delta(start, end):
+        return git_output(root, ["diff", "--raw", "--no-abbrev", "--no-renames", "-z",
+                                 "--ignore-submodules=none", "--no-ext-diff", "--no-textconv", start, end, "--"])
+
+    if (delta(base, head) != delta(prior, published) or delta(base, prior) != delta(head, published)
+            or git_output(root, ["--literal-pathspecs", "rev-list", "--full-history", "--max-count=1",
+                                 f"{base}..{prior}", "--", *changed])):
+        return None
+    return prior
+
+
+def _direct_squash_evidence(root, config, record, changed, base, head):
+    """Diagnose an explicit PR head checked after its patch landed by squash."""
+    ticket = record.directory.name
+    event = _synthetic_pr_event(root, base, ticket, require_merge_sha=True)
+    if not event or event[0] != head or event[1] in (base, head):
+        return None
+    target = "refs/remotes/origin/main"
+    published = git_output(root, ["rev-parse", "--verify", target + "^{commit}"]).decode().strip()
+    if published in (base, head, event[1]) or git_output(root, ["branch", "--show-current"]).strip():
+        return None
+    prior = _exact_squash_parent(root, base, head, published, changed)
+    if not prior or git_output(root, ["ls-tree", prior, "--", rel(root, record.directory)]):
+        return None
+    # Git status alone ignores assume-unchanged or sparse index entries.
+    entries = git_output(root, ["ls-files", "-v", "-z"]).split(b"\0")
+    if any(entry and not entry.startswith(b"H ") for entry in entries):
+        return None
+    if not _landed_pr_carrier(root, record, config, changed, base, head, head, target, published):
+        return None
+    if (_synthetic_pr_event(root, base, ticket, require_merge_sha=True) != event
+            or git_output(root, ["branch", "--show-current"]).strip()
+            or git_output(root, ["rev-parse", "HEAD", target]).decode().split() != [head, published]):
+        return None
+    return {"reason": "direct-head-squash-on-target", "ticket": ticket, "baseSha": base,
+            "headSha": head, "targetParentSha": prior, "targetSha": published, "grantsAuthority": False}
+
+
+def explain_direct_squash(args, root, config, records, changed, base, finding):
+    """Only explain an existing error. Never choose a ticket or grant approval."""
+    try:
+        if (args.actor != "ci" or not re.fullmatch(r"[0-9a-f]{40}", args.head)
+                or args.changed_file or args.infer_ticket_base or args.base != base):
+            return
+        record = _pr_carrier_record(args, config, records, changed, base)
+        if not record or record.intent.get("ticket") != record.directory.name:
+            return
+        delivery = record.intent.get("delivery")
+        if "delivery" in record.intent and (not isinstance(delivery, dict)
+                or delivery.get("targetBranch") != "main" or delivery.get("acceptedBaseSha") != base):
+            return
+        if not ticket_owns_implementation(record, finding.paths):
+            return
+        evidence = _direct_squash_evidence(root, config, record, changed, base, args.head)
+    except (ActivityError, KeyError, TypeError, AttributeError, OSError, ValueError, subprocess.CalledProcessError):
+        return
+    if evidence:
+        finding.evidence.update(evidence)
+        finding.remediation = (
+            "The exact change already landed by squash on the observed target. Check the original PR, "
+            "its independent review and the integration receipt before considering another ticket. "
+            "This late check remains failed and grants no authority."
+        )
+
+
+def is_integrated_pr_head(
+    root: Path,
+    target_ref: str,
+    target: str,
+    supplied_base: str | None,
+    accepted_sha: str,
+) -> bool:
+    """A delayed PR job may see its own merge after fetching the remote target."""
+    if not supplied_base or not target_ref.startswith("refs/remotes/origin/"):
+        return False
+    try:
+        if git_output(root, ["branch", "--show-current"]).strip():
+            return False
+        head = git_output(root, ["rev-parse", "--verify", "HEAD^{commit}"]).decode().strip()
+        parents = git_output(root, ["rev-list", "--parents", "--max-count=1", target]).decode().split()
+        if parents != [target, supplied_base, head] or not _is_git_ancestor(root, accepted_sha, head):
+            return False
+
+        # A merge resolution or additional target change has its own tree.
+        trees = git_output(root, ["rev-parse", f"{target}^{{tree}}", f"{head}^{{tree}}"]).split()
+        if len(trees) != 2 or trees[0] != trees[1]:
+            return False
+        if git_output(root, ["status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none"]):
+            return False
+        observed = git_output(root, ["rev-parse", target_ref, "HEAD"]).decode().split()
+        return observed == [target, head]
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return False
+
+
 def observe_delivery_bases(root, delivery, accepted_sha, intent_path, base, report):
     observed: list[tuple[str, str]] = []
     if base:
@@ -3798,7 +4491,13 @@ def observe_delivery_bases(root, delivery, accepted_sha, intent_path, base, repo
         except (subprocess.CalledProcessError, FileNotFoundError):
             continue
         supplied_base = next((sha for source, sha in observed if source == "suppliedBase"), None)
-        if is_published_integration(root, current_target, supplied_base):
+        late = report.published_pr
+        if (late and late.target_ref == target_ref and late.published == current_target
+                and late.base == accepted_sha == supplied_base and late.ticket.intent["delivery"] is delivery):
+            break
+        if is_published_integration(root, current_target, supplied_base) or is_integrated_pr_head(
+            root, target_ref, current_target, supplied_base, accepted_sha,
+        ):
             # The accepted-to-supplied-base check below still detects changes
             # that landed on the target before this ticket was integrated.
             break
@@ -3819,12 +4518,31 @@ def _is_git_ancestor(root: Path, ancestor_sha: str, descendant_sha: str) -> bool
     return result.returncode == 0
 
 
-def check_observed_delivery_bases(root, accepted_commit, observed, component_patterns, record, intent_path, report) -> None:
+def check_observed_delivery_bases(
+    root,
+    accepted_commit,
+    observed,
+    component_patterns,
+    record,
+    intent_path,
+    report,
+    *,
+    allow_landed_skip: bool = False,
+) -> None:
     checked: set[str] = set()
     for source, observed_sha in observed:
         if observed_sha in checked or observed_sha == accepted_commit:
             continue
         checked.add(observed_sha)
+        if allow_landed_skip and source != "suppliedBase" and _is_clean_target_head(root, source, "HEAD"):
+            ticket_dir, _ = _record_ticket_dir_and_prefix(root, record)
+            if ticket_dir is not None:
+                try:
+                    landed = delivery_landed(root, ticket_dir, source)
+                except Exception:
+                    landed = False
+                if landed:
+                    continue
         if not _is_git_ancestor(root, accepted_commit, observed_sha):
             report.add(
                 "GOV-BASE-001",
@@ -3861,7 +4579,7 @@ def check_observed_delivery_bases(root, accepted_commit, observed, component_pat
             report.add(
                 "GOV-BASE-002",
                 f"Target branch changes overlap components approved for {record.directory.name}.",
-                "Refresh the branch, re-run validation and obtain fresh approval for the overlapping scope.",
+                "Refresh the branch, re-run validation and obtain fresh approval for the overlapping scope. If this ticket already merged on the target branch while its README still shows an active status, configure .governance/ticket-activity.override.json with missingPolicy set to git-ancestry so CI resolves landed tickets from Git ancestry.",
                 [intent_path, *overlap],
                 {
                     "acceptedBaseSha": accepted_commit,
@@ -3912,7 +4630,10 @@ def check_delivery_base(
         )
         return
 
-    check_observed_delivery_bases(root, accepted_commit, observed, component_patterns, record, intent_path, report)
+    check_observed_delivery_bases(
+        root, accepted_commit, observed, component_patterns, record, intent_path, report,
+        allow_landed_skip=(base is None),
+    )
 
 
 def map_implementation_components(
@@ -3975,6 +4696,27 @@ def check_delivery_architecture(
     return touched_components
 
 
+def managed_delivery_paths(root: Path) -> set[str]:
+    """Paths whose content the adoption lock pins to a published revision.
+
+    An adoption upgrade replaces exactly these files; the work is mechanical and
+    externally verified by the lock digests, so it must not consume the ticket's
+    authoring budget (ticket-488).
+    """
+    for relative in (".governance/manifest.lock.json", "governance/manifest.lock.json"):
+        path = root / relative
+        if not path.is_file() or path.is_symlink():
+            continue
+        try:
+            lock = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, ValueError):
+            continue
+        managed = lock.get("managedFiles") if isinstance(lock, dict) else None
+        if isinstance(managed, dict):
+            return set(managed)
+    return set()
+
+
 def check_actual_delivery_budget(
     policy: dict[str, Any],
     delivery: dict[str, Any],
@@ -3991,6 +4733,9 @@ def check_actual_delivery_budget(
     if migration:
         imported = set(migration["importedPaths"])
         implementation = [path for path in implementation if path not in imported]
+    pinned = managed_delivery_paths(report.root)
+    if pinned:
+        implementation = [path for path in implementation if path not in pinned]
     public_paths = [path for path in implementation if matches(path, policy["publicInterfacePaths"])]
     dependency_paths = [path for path in implementation if path in policy["dependencyManifestPaths"]]
     if (
@@ -4771,11 +5516,15 @@ def verify_managed_base(raw_path, base_content, base_strategies, base_hashes, in
                 )
             consumed_takeovers.add(raw_path)
     elif base_content is not None:
-        if initial:
-            # Installing the standard does not erase target ownership.
-            # A replaced path remains an ordinary implementation change.
-            return False
         observed_digest = content_digest(base_content)
+        if initial:
+            # Installing the standard does not erase target ownership: a
+            # replaced path stays an ordinary implementation change unless the
+            # approved intent explicitly takes over exactly this base content.
+            if takeovers.get(raw_path) != observed_digest:
+                return False
+            consumed_takeovers.add(raw_path)
+            return True
         if takeovers.get(raw_path) != observed_digest:
             raise ValueError(
                 f"new managed target already existed at base without matching takeover digest: {raw_path}"
@@ -4802,7 +5551,7 @@ def verify_adoption_transitions(root, base, changed, base_strategies, head_strat
             raise ValueError(f"target-owned transition must preserve an existing file: {raw_path}")
         if content_digest(base_content) != base_digest:
             raise ValueError(f"target-owned transition base hash differs: {raw_path}")
-        if content_digest(head_path.read_bytes()) != head_digest:
+        if checkout_content_digest(root, head_path) != head_digest:
             raise ValueError(f"target-owned transition head hash differs: {raw_path}")
         exempt.add(raw_path)
 
@@ -4827,7 +5576,7 @@ def verify_changed_managed_paths(
         if head_strategies.get(raw_path) != "managed":
             continue
         head_path = safe_repo_path(root, raw_path)
-        if not head_path.is_file() or content_digest(head_path.read_bytes()) != head_hashes[raw_path]:
+        if not head_path.is_file() or checkout_content_digest(root, head_path) != head_hashes[raw_path]:
             raise ValueError(f"head managed hash differs: {raw_path}")
         base_content = git_revision_file(root, base, raw_path)
         if not verify_managed_base(
@@ -4957,7 +5706,7 @@ def check_change_gate(
             report.add(
                 "GOV-MATERIAL-001",
                 "Changed paths contain only ticket tracking carriers.",
-                "Add a material source, test, configuration, standard or requested documentation change; if no material delta exists, emit an external no-change receipt without a commit or pull request.",
+                "Add a material source, test, configuration, standard or requested documentation change; if no material delta exists, emit an external no-change receipt without a commit or pull request. To reconcile already-merged tickets whose README still projects active in CI without a status-only commit, configure .governance/ticket-activity.override.json with missingPolicy set to git-ancestry.",
                 changed,
                 {"trackingCarriers": governance_patterns},
             )
@@ -5120,7 +5869,8 @@ def resolve_changed_paths(
     report: Report,
 ) -> list[str]:
     try:
-        return changed_paths(root, base, args.head, args.changed_file)
+        return changed_paths(root, base, args.head, args.changed_file,
+                             include_worktree=getattr(args, "include_worktree", False))
     except (RuntimeError, ValueError) as error:
         report.add(
             "GOV-DIFF-001", str(error),
@@ -5413,6 +6163,7 @@ def compute_preflight_cache_key(
         "head_sha": head_sha,
         "base_sha": base_sha,
         "dirty_digest": dirty_digest,
+        "include_worktree": bool(getattr(args, "include_worktree", False)),
         "manifest_sha": manifest_sha,
         "lock_sha": file_sha256_or_none(lock_path),
         "profiles_sha": file_sha256_or_none(profiles_path),
@@ -5515,6 +6266,7 @@ def run_governance_checks(
     manifest: dict[str, Any],
     report: Report,
 ) -> str | None:
+    report.published_pr = None
     lock_path = optional_repo_path(root, args.lock, "GOV-SYNC-001", "governance lock", report)
     profiles_path = optional_repo_path(root, args.stack_profiles, "GOV-MANIFEST-001", "stack-profile", report)
     repository_policy = selected_policy(manifest)
@@ -5564,18 +6316,46 @@ def run_governance_checks(
     timed_step(report, "check_domain_contracts", check_domain_contracts, root, manifest, report)
     timed_step(report, "check_docker_image_references", check_docker_image_references, root, manifest, report)
     timed_step(report, "check_stacks", check_stacks, root, manifest, profiles_path, report)
-    timed_step(report, "check_ticket_content", check_ticket_content, root, directories, active, manifest["ticket"], report, records)
+    # Keep the live set untouched. Historical evidence is scoped to the read-only
+    # content, coordination and delivery checks of this CI invocation.
+    scope = active
+    if not historical_tickets and os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
+        late = published_pr_check(args, root, manifest["ticket"], records, changed, base)
+        if late is not None:
+            if active:
+                report.add(
+                    "GOV-TICKET-005", "A delivered PR cannot be checked under a competing reservation.",
+                    "Reconcile the active ticket independently before retrying.", changed,
+                )
+            else:
+                report.published_pr = late
+                scope = [late.ticket]
+    timed_step(report, "check_ticket_content", check_ticket_content, root, directories, scope, manifest["ticket"], report, records)
     repair_changed = [path for path in changed if path not in verified_import_paths(report)]
-    timed_step(report, "check_coordination", check_coordination, root, manifest, records, repair_changed, adoption_paths, report, active)
+    timed_step(report, "check_coordination", check_coordination, root, manifest, records, repair_changed, adoption_paths, report, scope)
     timed_step(report, "check_change_lease", check_change_lease, root, report)
     timed_step(report, "check_changed_content", check_changed_content, root, changed, args.actor, args.trusted_human_change, report)
-    return timed_step(
+    selected = timed_step(
         report, "check_change_gate", check_change_gate,
         root, manifest, records, changed, base, args.head, args.approval_source,
         args.approved_ticket, args.approval_evidence, args.expected_repository,
         args.expected_pull_request, args.expected_head, args.enforce_approval,
-        args.elapsed_minutes, adoption_paths, report, active,
+        args.elapsed_minutes, adoption_paths, report, scope,
     )
+    if report.published_pr is None:
+        if selected is None and not active and not historical_tickets and not adoption_paths:
+            missing = [item for item in report.findings if item.code == "GOV-TICKET-001"]
+            if len(missing) == 1 and missing[0].severity == "error":
+                explain_direct_squash(args, root, manifest["ticket"], records, changed, base, missing[0])
+        return selected
+    if (selected != report.published_pr.ticket.directory.name
+            or published_pr_check(args, root, manifest["ticket"], records, changed, base) != report.published_pr):
+        report.add(
+            "GOV-TICKET-005", "The published pull request changed during validation.",
+            "Retry from the original clean, detached CI checkout and a stable target.", changed,
+        )
+    # A test of already delivered history must never emit a live approval subject.
+    return None
 
 
 def formatted_report(payload: dict[str, Any], output_format: str) -> str:
@@ -5651,8 +6431,11 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError:
         pass
 
+    args.include_worktree = False
     if args.infer_ticket_base and args.base is None and not args.changed_file:
         args.base = infer_ticket_branch_base(root, manifest_path, args.head, report)
+        args.include_worktree = bool(args.base) and args.head == "HEAD"
+    warn_uncommitted_excluded_by_base(args, root)
 
     if cache_allowed and manifest_path and manifest_path.is_file():
         cache_key = compute_preflight_cache_key(
