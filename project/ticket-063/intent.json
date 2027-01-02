@@ -1,0 +1,73 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-063",
+  "summary": "Add separate deployment manifest for urt-artifact-graph (PLF-44832)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-063/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "packages/urt-artifact-graph/deployment.json",
+    "packages/urt-artifact-graph/tests/test_deployment_manifest.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "4f54eed207fafebd9008f7a1f41764645f687a06",
+    "targetBranch": "main",
+    "outcome": "packages/urt-artifact-graph/deployment.json declares the standalone wellmanifest.deployment/v1 manifest for urt-artifact-graph 0.7.0.dev8 distinct from core uritime-urt 0.3.0, verified by stdlib unittest coverage.",
+    "nonGoals": [
+      "Do not modify root deployment.json or live venv bindings."
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Mirror the root wellmanifest.deployment/v1 manifest structure for urt-artifact-graph using exact recorded values from packages/urt-artifact-graph/pyproject.toml and .governance/deployment-bindings/urt-local-venv-nvidia.json, and enforce parity and distinct identity via unittest.",
+      "components": [
+        {
+          "name": "urt-artifact-graph-deployment",
+          "paths": [
+            "packages/urt-artifact-graph/deployment.json",
+            "packages/urt-artifact-graph/tests/test_deployment_manifest.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=packages/urt-artifact-graph/src:src python3 -m unittest discover -s packages/urt-artifact-graph/tests -v"
+        ],
+        "evidence": "All urt-artifact-graph unit tests including test_deployment_manifest pass with zero failures and zero skips."
+      }
+    ]
+  }
+}
